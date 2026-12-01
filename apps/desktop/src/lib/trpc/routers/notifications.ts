@@ -51,7 +51,7 @@ const showNativeInputSchema = z.object({
 	id: z.string().min(1).optional(),
 	/** Stacks a conversation's notifications; `closeGroup` removes them. */
 	groupId: z.string().min(1).optional(),
-	/** Adds an inline Reply; `replyTarget` comes back with the typed text. */
+	/** macOS: adds an inline Reply; `replyTarget` comes back with the typed text. */
 	replyTarget: z.string().min(1).optional(),
 });
 type ShowNativeInput = z.infer<typeof showNativeInputSchema>;
@@ -103,6 +103,9 @@ export const createNotificationsRouter = (
 					return { success: false as const, reason: "unsupported" as const };
 				}
 
+				// Only macOS has an inline reply; elsewhere a click opens the conversation.
+				const replyTarget =
+					process.platform === "darwin" ? input.replyTarget : undefined;
 				const notification = new Notification({
 					title: input.title,
 					subtitle: process.platform === "darwin" ? input.subtitle : undefined,
@@ -113,12 +116,11 @@ export const createNotificationsRouter = (
 					silent: input.silent,
 					id: input.id,
 					groupId: input.groupId,
-					hasReply: input.replyTarget !== undefined,
+					hasReply: replyTarget !== undefined,
 				});
 				const key = getNativeNotificationKey(input);
 				trackNativeNotification(key, notification);
 
-				const { replyTarget } = input;
 				if (replyTarget) {
 					notification.on("reply", (details) => {
 						const text = details.reply.trim();
