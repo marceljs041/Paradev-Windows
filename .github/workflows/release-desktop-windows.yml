@@ -22,6 +22,10 @@ jobs:
         shell: bash
 
     steps:
+      # Some source paths are longer than 260 characters.
+      - name: Allow long paths in git
+        run: git config --system core.longpaths true
+
       - name: Checkout code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
