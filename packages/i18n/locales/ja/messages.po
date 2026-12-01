@@ -188,6 +188,10 @@ msgstr "{0, plural, one {#台のホスト} other {#台のホスト}}"
 msgid "{0, plural, one {# label} other {# labels}}"
 msgstr "{0, plural, other {# 個のラベル}}"
 
+#. placeholder {0}: result.appBoundSkipped
+msgid "{0, plural, one {# login skipped because the browser locks it to itself (app-bound encryption)} other {# logins skipped because the browser locks them to itself (app-bound encryption)}}"
+msgstr "{0, plural, one {#件のログイン情報はブラウザに固定されているためスキップしました(アプリバウンド暗号化)} other {#件のログイン情報はブラウザに固定されているためスキップしました(アプリバウンド暗号化)}}"
+
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#件のログイン情報} other {#件のログイン情報}}"
@@ -1003,6 +1007,9 @@ msgstr "{count}台のホストがこのアプリより古いホストサービ�
 
 msgid "{count} selected"
 msgstr "{count}件を選択中"
+
+msgid "{count} unread"
+msgstr "{count}件の未読"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} 個の変数を保存できません。強調表示された行を確認してください"
@@ -3141,8 +3148,14 @@ msgstr "適用範囲"
 msgid "Applies to file paths in terminals, chat messages and tool calls, and task markdown."
 msgstr "ターミナル、チャットのメッセージとツール呼び出し、タスクのMarkdown内のファイルパスに適用されます。"
 
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open File Explorer."
+msgstr "ターミナル出力とチャットメッセージ内のフォルダパスに適用されます。フォルダはファイルビューアで開けないため、クリックするとサイドバーで表示するか、外部エディタまたはエクスプローラーで開きます。"
+
 msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open Finder."
 msgstr "ターミナル出力とチャットメッセージ内のフォルダパスに適用されます。フォルダはファイルビューアで開けないため、クリックするとサイドバーで表示するか、外部エディタまたはFinderで開きます。"
+
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open the file manager."
+msgstr "ターミナル出力とチャットメッセージ内のフォルダパスに適用されます。フォルダはファイルビューアで開けないため、クリックするとサイドバーで表示するか、外部エディタまたはファイルマネージャーで開きます。"
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "ファイルツリー、変更一覧、差分ヘッダーに適用されます。"
@@ -3485,8 +3498,8 @@ msgstr "環境変数 DISABLE_UPDATE_CHECK により自動アップデートは�
 msgid "Auto-updates are disabled in development mode."
 msgstr "開発モードでは自動アップデートは無効です。"
 
-msgid "Auto-updates are only available on macOS and Linux."
-msgstr "自動アップデートはmacOSとLinuxでのみ利用できます。"
+msgid "Auto-updates are only available on macOS, Windows, and Linux."
+msgstr "自動アップデートはmacOS、Windows、Linuxでのみ利用できます。"
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "補完が賢くなります。モデルが次の数トークンを提案しますが、人間がほとんどを打たなければ何も出荷されません。"
@@ -4142,6 +4155,12 @@ msgstr "現在接続できません"
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "リモートワークスペースのパスは外部エディタで開けません"
+
+msgid "Can't open remote workspace paths in File Explorer"
+msgstr "リモートワークスペースのパスはエクスプローラーで開けません"
+
+msgid "Can't open remote workspace paths in Files"
+msgstr "リモートワークスペースのパスは「ファイル」で開けません"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "リモートワークスペースのパスはFinderで開けません"
@@ -8803,9 +8822,14 @@ msgstr "{app}で開けませんでした: {message}"
 msgid "Failed to open in external editor"
 msgstr "外部エディタで開くのに失敗しました"
 
-#. placeholder {0}: errorMessage(error, "Unknown error")
-msgid "Failed to open in Finder: {0}"
-msgstr "Finderで開けませんでした: {0}"
+msgid "Failed to open in File Explorer: {reason}"
+msgstr "エクスプローラーで開けませんでした: {reason}"
+
+msgid "Failed to open in Files: {reason}"
+msgstr "「ファイル」で開けませんでした: {reason}"
+
+msgid "Failed to open in Finder: {reason}"
+msgstr "Finderで開けませんでした: {reason}"
 
 #. placeholder {0}: error.message
 msgid "Failed to open new window: {0}"
@@ -8898,12 +8922,14 @@ msgstr "デフォルトの復元に失敗しました"
 msgid "Failed to resume {0}"
 msgstr "{0}の再開に失敗しました"
 
+msgid "Failed to reveal in File Explorer"
+msgstr "エクスプローラーでの表示に失敗しました"
+
+msgid "Failed to reveal in File Explorer: {reason}"
+msgstr "エクスプローラーでの表示に失敗しました: {reason}"
+
 msgid "Failed to reveal in Finder"
 msgstr "Finderでの表示に失敗しました"
-
-#. placeholder {0}: errorMessage( error, t({ message: "Unknown error", }), )
-msgid "Failed to reveal in Finder: {0}"
-msgstr "Finderに表示できませんでした: {0}"
 
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "Finderでの表示に失敗しました: {reason}"
@@ -8955,6 +8981,12 @@ msgstr "色の設定に失敗しました"
 
 msgid "Failed to set icon"
 msgstr "アイコンの設定に失敗しました"
+
+msgid "Failed to show in Files"
+msgstr "「ファイル」での表示に失敗しました"
+
+msgid "Failed to show in Files: {reason}"
+msgstr "「ファイル」での表示に失敗しました: {reason}"
 
 msgid "Failed to sign in. Please try again."
 msgstr "サインインに失敗しました。もう一度お試しください。"
@@ -9102,6 +9134,9 @@ msgstr "ディスク上のファイルが変更されました"
 
 msgid "File changes undone"
 msgstr "ファイルの変更を取り消しました"
+
+msgid "File Explorer"
+msgstr "エクスプローラー"
 
 msgid "File is too large to preview"
 msgstr "ファイルが大きすぎてプレビューできません"
@@ -9318,6 +9353,9 @@ msgstr "旗"
 
 msgid "Flame"
 msgstr "炎"
+
+msgid "Flash the taskbar button"
+msgstr "タスクバーボタンを点滅させる"
 
 msgid "Fleets of agents plan, implement, review, and test each other's work. Humans set direction, arbitrate exceptions, and own taste. The unit of human attention is no longer the pull request. It is the decision."
 msgstr "エージェントのフリートが計画し、実装し、互いの仕事をレビューしテストします。人間は方向を定め、例外を裁定し、審美眼を担います。人間の注意の単位はもうプルリクエストではありません。意思決定です。"
@@ -9751,6 +9789,9 @@ msgstr "この場所では Git を実行できません。別の場所を選ん�
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Xcode のライセンスに同意するまで Git を実行できません。ターミナルで sudo xcodebuild -license を実行してから、もう一度お試しください。"
+
+msgid "Git is installed. If Paradev still cannot find it, restart Paradev."
+msgstr "Gitはインストール済みです。それでもParadevがGitを見つけられない場合は、Paradevを再起動してください。"
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "この Mac にはまだ Git がインストールされていません。Apple の Command Line Tools をインストールしてから、もう一度お試しください。"
@@ -10698,6 +10739,9 @@ msgstr "Command Line Toolsをインストール"
 msgid "Install failed"
 msgstr "インストールに失敗しました"
 
+msgid "Install Git"
+msgstr "Gitをインストール"
+
 msgid "Install Git first. See the message above."
 msgstr "先に Git をインストールしてください。上のメッセージを参照してください。"
 
@@ -10734,11 +10778,17 @@ msgstr "デスクトップアプリをインストール"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "接続したいリポジトリがある GitHub の組織またはアカウントごとに、Paradev GitHub App をインストールしてください。"
 
+msgid "Install with winget"
+msgstr "wingetでインストール"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "すべてのワークスペースにまたがるMCPサーバーのインストール、認可、スコープ設定を1か所で。OAuthも一元管理します。"
 
 msgid "Install."
 msgstr "インストール。"
+
+msgid "Installation didn't complete"
+msgstr "インストールが完了しませんでした"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -11837,6 +11887,9 @@ msgstr "ログイン未確認"
 msgid "Logins (cookies)"
 msgstr "ログイン情報(Cookie)"
 
+msgid "logins skipped (browser key unavailable)"
+msgstr "ログイン情報をスキップしました(ブラウザのキーを利用できません)"
+
 msgid "logins skipped (Keychain access denied)"
 msgstr "ログイン情報をスキップしました(キーチェーンへのアクセスが拒否されました)"
 
@@ -12093,11 +12146,14 @@ msgstr "準備完了にしています…"
 msgid "Match existing patterns"
 msgstr "既存のパターンに合わせて"
 
-msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
-msgstr "ショートカットをキーボードの刻印に合わせます(例: ⌘Zは常に「Z」と刻印されたキーで発火 — QWERTZでは物理KeyY)。オフの場合、ショートカットは物理キー位置に固定され、現在の入力ソースを無視します。"
+msgid "Match shortcuts to the labels on your keyboard (e.g. {undoShortcut} always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
+msgstr "ショートカットをキーボードの刻印に合わせます(例: {undoShortcut}は常に「Z」と刻印されたキーで発火 — QWERTZでは物理KeyY)。オフの場合、ショートカットは物理キー位置に固定され、現在の入力ソースを無視します。"
 
 msgid "Max"
 msgstr "最大"
+
+msgid "Maximize / Restore"
+msgstr "最大化 / 元のサイズに戻す"
 
 msgid "Maximum"
 msgstr "最大"
@@ -14057,8 +14113,8 @@ msgstr "プランを変更できるのは組織のオーナーのみです。オ
 msgid "Only an owner or admin can link this organization."
 msgstr "この組織をリンクできるのはオーナーまたは管理者のみです。"
 
-msgid "Only available on macOS."
-msgstr "macOSでのみ利用できます。"
+msgid "Only available on macOS and Windows."
+msgstr "macOSとWindowsでのみ利用できます。"
 
 msgid "Only channel admins can do that"
 msgstr "チャンネル管理者のみが実行できます"
@@ -14422,11 +14478,17 @@ msgstr "エディタで開く"
 msgid "Open in external browser"
 msgstr "外部ブラウザで開く"
 
+msgid "Open in File Explorer"
+msgstr "エクスプローラーで開く"
+
 msgid "Open in File pane"
 msgstr "ファイルペインで開く"
 
 msgid "Open in file viewer"
 msgstr "ファイルビューアで開く"
+
+msgid "Open in Files"
+msgstr "「ファイル」で開く"
 
 msgid "Open in Finder"
 msgstr "Finderで開く"
@@ -16213,6 +16275,9 @@ msgstr "{displayName}を完全に終了"
 msgid "Quit Completely"
 msgstr "完全に終了"
 
+msgid "Quit the source browser first so its logins are saved to disk. Recent Chrome and Edge versions lock most logins to the browser, and those cannot be imported."
+msgstr "ログイン情報がディスクに保存されるよう、先にコピー元のブラウザを終了してください。最近のChromeとEdgeでは大半のログイン情報がブラウザに固定されており、それらはインポートできません。"
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "ログイン情報をディスクに保存させるため、先に元のブラウザを終了してください。キーチェーンへのアクセス許可を求められます。"
 
@@ -17351,6 +17416,9 @@ msgstr "再利用可能なターミナル起動。クリックで編集、ドラ
 msgid "Reusing {keptName}"
 msgstr "{keptName} を再利用中"
 
+msgid "Reveal in File Explorer"
+msgstr "エクスプローラーで表示"
+
 msgid "Reveal in Finder"
 msgstr "Finderに表示"
 
@@ -17765,8 +17833,8 @@ msgstr "チェックポイントを保存"
 msgid "Save edits"
 msgstr "編集を保存"
 
-msgid "Save edits (⌘S)"
-msgstr "編集を保存 (⌘S)"
+msgid "Save edits ({saveShortcut})"
+msgstr "編集を保存 ({saveShortcut})"
 
 msgid "Save environment"
 msgstr "環境を保存"
@@ -18830,6 +18898,9 @@ msgstr "バーに表示"
 
 msgid "Show in chart"
 msgstr "チャートに表示"
+
+msgid "Show in Files"
+msgstr "「ファイル」で表示"
 
 msgid "Show in folder"
 msgstr "フォルダに表示"
@@ -22114,6 +22185,9 @@ msgstr "ランク外"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "{0}日分の使用実績がそろうまではランク外です。"
+
+msgid "Unread activity"
+msgstr "未読のアクティビティ"
 
 msgid "Unresolve"
 msgstr "解決を取り消す"

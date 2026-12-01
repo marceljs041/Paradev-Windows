@@ -188,6 +188,10 @@ msgstr "{0, plural, one {#台主機} other {#台主機}}"
 msgid "{0, plural, one {# label} other {# labels}}"
 msgstr "{0, plural, other {# 個標籤}}"
 
+#. placeholder {0}: result.appBoundSkipped
+msgid "{0, plural, one {# login skipped because the browser locks it to itself (app-bound encryption)} other {# logins skipped because the browser locks them to itself (app-bound encryption)}}"
+msgstr "{0, plural, one {已跳過#項登入資訊，因為瀏覽器將其鎖定為僅限自身使用（應用程式綁定加密）} other {已跳過#項登入資訊，因為瀏覽器將其鎖定為僅限自身使用（應用程式綁定加密）}}"
+
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#項登入資訊} other {#項登入資訊}}"
@@ -1003,6 +1007,9 @@ msgstr "{count} 台主機執行的主機服務比此應用程式舊"
 
 msgid "{count} selected"
 msgstr "已選取 {count} 個"
+
+msgid "{count} unread"
+msgstr "{count}則未讀"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "有 {count} 個變數無法儲存。請查看醒目標示的列"
@@ -3141,8 +3148,14 @@ msgstr "適用於"
 msgid "Applies to file paths in terminals, chat messages and tool calls, and task markdown."
 msgstr "適用於終端、聊天訊息和工具呼叫以及任務markdown中的檔案路徑。"
 
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open File Explorer."
+msgstr "適用於終端輸出和聊天訊息中的資料夾路徑。資料夾無法在檔案檢視器中開啟，因此點選會在側邊欄中定位、開啟外部編輯器或開啟檔案總管。"
+
 msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open Finder."
 msgstr "適用於終端輸出和聊天訊息中的資料夾路徑。資料夾無法在檔案檢視器中開啟，因此點選會在側邊欄中定位、開啟外部編輯器或開啟Finder。"
+
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open the file manager."
+msgstr "適用於終端輸出和聊天訊息中的資料夾路徑。資料夾無法在檔案檢視器中開啟，因此點選會在側邊欄中定位、開啟外部編輯器或開啟檔案管理員。"
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "適用於檔案樹、更改列表和差異標題。"
@@ -3485,8 +3498,8 @@ msgstr "自動更新已被 DISABLE_UPDATE_CHECK 環境變數停用。"
 msgid "Auto-updates are disabled in development mode."
 msgstr "開發模式下已停用自動更新。"
 
-msgid "Auto-updates are only available on macOS and Linux."
-msgstr "自動更新僅在macOS和Linux上可用。"
+msgid "Auto-updates are only available on macOS, Windows, and Linux."
+msgstr "自動更新僅在macOS、Windows和Linux上可用。"
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "自動補全變好了。模型會建議接下來的幾個token，但沒有哪次交付不是人敲出大部分程式碼的。"
@@ -4142,6 +4155,12 @@ msgstr "目前無法連線"
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "無法在外部編輯器中開啟遠端工作區路徑"
+
+msgid "Can't open remote workspace paths in File Explorer"
+msgstr "無法在檔案總管中開啟遠端工作區路徑"
+
+msgid "Can't open remote workspace paths in Files"
+msgstr "無法在「檔案」中開啟遠端工作區路徑"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "無法在Finder中開啟遠端工作區路徑"
@@ -8803,9 +8822,14 @@ msgstr "在{app}中開啟失敗：{message}"
 msgid "Failed to open in external editor"
 msgstr "在外部編輯器中開啟失敗"
 
-#. placeholder {0}: errorMessage(error, "Unknown error")
-msgid "Failed to open in Finder: {0}"
-msgstr "在Finder中開啟失敗：{0}"
+msgid "Failed to open in File Explorer: {reason}"
+msgstr "在檔案總管中開啟失敗：{reason}"
+
+msgid "Failed to open in Files: {reason}"
+msgstr "在「檔案」中開啟失敗：{reason}"
+
+msgid "Failed to open in Finder: {reason}"
+msgstr "在Finder中開啟失敗：{reason}"
 
 #. placeholder {0}: error.message
 msgid "Failed to open new window: {0}"
@@ -8898,12 +8922,14 @@ msgstr "恢復預設值失敗"
 msgid "Failed to resume {0}"
 msgstr "恢復{0}失敗"
 
+msgid "Failed to reveal in File Explorer"
+msgstr "在檔案總管中顯示失敗"
+
+msgid "Failed to reveal in File Explorer: {reason}"
+msgstr "在檔案總管中顯示失敗：{reason}"
+
 msgid "Failed to reveal in Finder"
 msgstr "在Finder中顯示失敗"
-
-#. placeholder {0}: errorMessage( error, t({ message: "Unknown error", }), )
-msgid "Failed to reveal in Finder: {0}"
-msgstr "在Finder中顯示失敗：{0}"
 
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "在Finder中顯示失敗：{reason}"
@@ -8955,6 +8981,12 @@ msgstr "設定顏色失敗"
 
 msgid "Failed to set icon"
 msgstr "設定圖示失敗"
+
+msgid "Failed to show in Files"
+msgstr "在「檔案」中顯示失敗"
+
+msgid "Failed to show in Files: {reason}"
+msgstr "在「檔案」中顯示失敗：{reason}"
 
 msgid "Failed to sign in. Please try again."
 msgstr "登入失敗。請重試。"
@@ -9102,6 +9134,9 @@ msgstr "磁碟上的檔案已變更"
 
 msgid "File changes undone"
 msgstr "檔案更改已撤銷"
+
+msgid "File Explorer"
+msgstr "檔案總管"
 
 msgid "File is too large to preview"
 msgstr "檔案過大，無法預覽"
@@ -9318,6 +9353,9 @@ msgstr "旗幟"
 
 msgid "Flame"
 msgstr "火焰"
+
+msgid "Flash the taskbar button"
+msgstr "閃爍工作列按鈕"
 
 msgid "Fleets of agents plan, implement, review, and test each other's work. Humans set direction, arbitrate exceptions, and own taste. The unit of human attention is no longer the pull request. It is the decision."
 msgstr "成群的代理程式規劃、實現、審查並測試彼此的工作。人類定方向、裁決例外、把握品味。人類注意力的單位不再是拉取請求，而是決策。"
@@ -9751,6 +9789,9 @@ msgstr "Git 無法在此位置執行。請選擇其他位置後再試一次。"
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "接受 Xcode 授權合約後才能執行 Git。請在終端機中執行 sudo xcodebuild -license，然後再試一次。"
+
+msgid "Git is installed. If Paradev still cannot find it, restart Paradev."
+msgstr "Git 已安裝。如果 Paradev 仍然找不到它，請重新啟動 Paradev。"
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "此 Mac 尚未安裝 Git。請安裝 Apple 的 Command Line Tools，然後再試一次。"
@@ -10698,6 +10739,9 @@ msgstr "安裝 Command Line Tools"
 msgid "Install failed"
 msgstr "安裝失敗"
 
+msgid "Install Git"
+msgstr "安裝 Git"
+
 msgid "Install Git first. See the message above."
 msgstr "請先安裝 Git。請參閱上方的訊息。"
 
@@ -10734,11 +10778,17 @@ msgstr "安裝桌面應用程式"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "在每個你想連接其儲存庫的 GitHub 組織或帳號上安裝 Paradev GitHub App。"
 
+msgid "Install with winget"
+msgstr "使用 winget 安裝"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "在一處為所有工作區安裝、授權並劃定MCP伺服器的權限範圍，OAuth集中管理。"
 
 msgid "Install."
 msgstr "安裝。"
+
+msgid "Installation didn't complete"
+msgstr "安裝未完成"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -11837,6 +11887,9 @@ msgstr "登入未驗證"
 msgid "Logins (cookies)"
 msgstr "登入資訊（cookie）"
 
+msgid "logins skipped (browser key unavailable)"
+msgstr "已跳過登入資訊（瀏覽器金鑰無法使用）"
+
 msgid "logins skipped (Keychain access denied)"
 msgstr "已跳過登入資訊（鑰匙圈存取被拒絕）"
 
@@ -12093,11 +12146,14 @@ msgstr "正在標記為就緒…"
 msgid "Match existing patterns"
 msgstr "沿用現有模式"
 
-msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
-msgstr "讓快速鍵匹配鍵盤上的標籤（例如⌘Z始終觸發標有「Z」的按鍵——在QWERTZ上是物理KeyY）。關閉後，快速鍵錨定在物理按鍵位置，忽略目前輸入源。"
+msgid "Match shortcuts to the labels on your keyboard (e.g. {undoShortcut} always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
+msgstr "讓快速鍵匹配鍵盤上的標籤（例如{undoShortcut}始終觸發標有「Z」的按鍵——在QWERTZ上是物理KeyY）。關閉後，快速鍵錨定在物理按鍵位置，忽略目前輸入源。"
 
 msgid "Max"
 msgstr "最大"
+
+msgid "Maximize / Restore"
+msgstr "最大化/還原"
 
 msgid "Maximum"
 msgstr "最大"
@@ -14057,8 +14113,8 @@ msgstr "只有組織擁有者才能變更方案，請聯絡擁有者升級。"
 msgid "Only an owner or admin can link this organization."
 msgstr "只有擁有者或管理員可以連結此組織。"
 
-msgid "Only available on macOS."
-msgstr "僅在macOS上可用。"
+msgid "Only available on macOS and Windows."
+msgstr "僅在macOS和Windows上可用。"
 
 msgid "Only channel admins can do that"
 msgstr "只有頻道管理員可以執行此操作"
@@ -14422,11 +14478,17 @@ msgstr "在編輯器中開啟"
 msgid "Open in external browser"
 msgstr "在外部瀏覽器中開啟"
 
+msgid "Open in File Explorer"
+msgstr "在檔案總管中開啟"
+
 msgid "Open in File pane"
 msgstr "在「檔案」面板中開啟"
 
 msgid "Open in file viewer"
 msgstr "在檔案檢視器中開啟"
+
+msgid "Open in Files"
+msgstr "在「檔案」中開啟"
 
 msgid "Open in Finder"
 msgstr "在Finder中開啟"
@@ -16213,6 +16275,9 @@ msgstr "完全退出{displayName}"
 msgid "Quit Completely"
 msgstr "完全退出"
 
+msgid "Quit the source browser first so its logins are saved to disk. Recent Chrome and Edge versions lock most logins to the browser, and those cannot be imported."
+msgstr "請先退出源瀏覽器，讓它把登入資訊寫入磁碟。新版 Chrome 和 Edge 會將大部分登入資訊鎖定在瀏覽器中，這些資訊無法匯入。"
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "請先退出源瀏覽器，讓它把登入資訊寫入磁碟。系統會請求你允許存取鑰匙圈。"
 
@@ -17351,6 +17416,9 @@ msgstr "可複用的終端啟動項。點選指令碼可編輯，拖曳可重新
 msgid "Reusing {keptName}"
 msgstr "正在重複使用 {keptName}"
 
+msgid "Reveal in File Explorer"
+msgstr "在檔案總管中顯示"
+
 msgid "Reveal in Finder"
 msgstr "在Finder中顯示"
 
@@ -17765,8 +17833,8 @@ msgstr "儲存檢查點"
 msgid "Save edits"
 msgstr "儲存編輯"
 
-msgid "Save edits (⌘S)"
-msgstr "儲存編輯 (⌘S)"
+msgid "Save edits ({saveShortcut})"
+msgstr "儲存編輯 ({saveShortcut})"
 
 msgid "Save environment"
 msgstr "儲存環境"
@@ -18830,6 +18898,9 @@ msgstr "在工具列顯示"
 
 msgid "Show in chart"
 msgstr "在圖表中顯示"
+
+msgid "Show in Files"
+msgstr "在「檔案」中顯示"
 
 msgid "Show in folder"
 msgstr "在資料夾中顯示"
@@ -22114,6 +22185,9 @@ msgstr "未上榜"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "在累計 {0} 天使用紀錄之前不參與排名。"
+
+msgid "Unread activity"
+msgstr "未讀活動"
 
 msgid "Unresolve"
 msgstr "取消解決"

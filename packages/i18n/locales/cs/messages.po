@@ -188,6 +188,10 @@ msgstr "{0, plural, one {# host} few {# hosty} many {# hostu} other {# hostů}}"
 msgid "{0, plural, one {# label} other {# labels}}"
 msgstr "{0, plural, one {# štítek} few {# štítky} many {# štítku} other {# štítků}}"
 
+#. placeholder {0}: result.appBoundSkipped
+msgid "{0, plural, one {# login skipped because the browser locks it to itself (app-bound encryption)} other {# logins skipped because the browser locks them to itself (app-bound encryption)}}"
+msgstr "{0, plural, one {# přihlášení přeskočeno, protože ho prohlížeč uzamkl jen pro sebe (šifrování vázané na aplikaci)} few {# přihlášení přeskočena, protože je prohlížeč uzamkl jen pro sebe (šifrování vázané na aplikaci)} many {# přihlášení přeskočeno, protože je prohlížeč uzamkl jen pro sebe (šifrování vázané na aplikaci)} other {# přihlášení přeskočeno, protože je prohlížeč uzamkl jen pro sebe (šifrování vázané na aplikaci)}}"
+
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# přihlášení} few {# přihlášení} many {# přihlášení} other {# přihlášení}}"
@@ -1003,6 +1007,9 @@ msgstr "{count} hostitelů používá starší službu hostitele než tato aplik
 
 msgid "{count} selected"
 msgstr "Vybráno: {count}"
+
+msgid "{count} unread"
+msgstr "Nepřečteno: {count}"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "Proměnné nelze uložit ({count}). Podívejte se na zvýrazněné řádky"
@@ -3141,8 +3148,14 @@ msgstr "Platí pro"
 msgid "Applies to file paths in terminals, chat messages and tool calls, and task markdown."
 msgstr "Platí pro cesty k souborům v terminálech, zprávách a voláních nástrojů v chatu a markdownu úkolů."
 
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open File Explorer."
+msgstr "Platí pro cesty ke složkám ve výstupu terminálu a ve zprávách chatu. Složky nejde otevřít v prohlížeči souborů, takže kliknutí je zobrazí v postranním panelu, otevře externí editor nebo Průzkumník souborů."
+
 msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open Finder."
 msgstr "Platí pro cesty ke složkám ve výstupu terminálu a ve zprávách chatu. Složky nejde otevřít v prohlížeči souborů, takže kliknutí je zobrazí v postranním panelu, otevře externí editor nebo Finder."
+
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open the file manager."
+msgstr "Platí pro cesty ke složkám ve výstupu terminálu a ve zprávách chatu. Složky nejde otevřít v prohlížeči souborů, takže kliknutí je zobrazí v postranním panelu, otevře externí editor nebo správce souborů."
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Platí pro strom souborů, seznam změn a hlavičku rozdílů."
@@ -3485,8 +3498,8 @@ msgstr "Automatické aktualizace jsou vypnuté proměnnou prostředí DISABLE_UP
 msgid "Auto-updates are disabled in development mode."
 msgstr "Automatické aktualizace jsou ve vývojovém režimu vypnuté."
 
-msgid "Auto-updates are only available on macOS and Linux."
-msgstr "Automatické aktualizace jsou dostupné jen na macOS a Linuxu."
+msgid "Auto-updates are only available on macOS, Windows, and Linux."
+msgstr "Automatické aktualizace jsou dostupné jen na macOS, Windows a Linuxu."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "Napovídání se zlepšuje. Model navrhne pár dalších tokenů, ale nic se nedodá, aniž by většinu napsal člověk."
@@ -4142,6 +4155,12 @@ msgstr "Teď se nelze připojit"
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Cesty vzdáleného pracovního prostoru nejde otevřít v externím editoru"
+
+msgid "Can't open remote workspace paths in File Explorer"
+msgstr "Cesty vzdáleného pracovního prostoru nejde otevřít v Průzkumníku souborů"
+
+msgid "Can't open remote workspace paths in Files"
+msgstr "Cesty vzdáleného pracovního prostoru nejde otevřít v aplikaci Soubory"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Cesty vzdáleného pracovního prostoru nejde otevřít ve Finderu"
@@ -8803,9 +8822,14 @@ msgstr "Nepodařilo se otevřít v {app}: {message}"
 msgid "Failed to open in external editor"
 msgstr "Nepodařilo se otevřít v externím editoru"
 
-#. placeholder {0}: errorMessage(error, "Unknown error")
-msgid "Failed to open in Finder: {0}"
-msgstr "Nepodařilo se otevřít ve Finderu: {0}"
+msgid "Failed to open in File Explorer: {reason}"
+msgstr "Nepodařilo se otevřít v Průzkumníku souborů: {reason}"
+
+msgid "Failed to open in Files: {reason}"
+msgstr "Nepodařilo se otevřít v aplikaci Soubory: {reason}"
+
+msgid "Failed to open in Finder: {reason}"
+msgstr "Nepodařilo se otevřít ve Finderu: {reason}"
 
 #. placeholder {0}: error.message
 msgid "Failed to open new window: {0}"
@@ -8898,12 +8922,14 @@ msgstr "Nepodařilo se obnovit výchozí nastavení"
 msgid "Failed to resume {0}"
 msgstr "Nepodařilo se obnovit {0}"
 
+msgid "Failed to reveal in File Explorer"
+msgstr "Nepodařilo se zobrazit v Průzkumníku souborů"
+
+msgid "Failed to reveal in File Explorer: {reason}"
+msgstr "Nepodařilo se zobrazit v Průzkumníku souborů: {reason}"
+
 msgid "Failed to reveal in Finder"
 msgstr "Nepodařilo se zobrazit ve Finderu"
-
-#. placeholder {0}: errorMessage( error, t({ message: "Unknown error", }), )
-msgid "Failed to reveal in Finder: {0}"
-msgstr "Nepodařilo se zobrazit ve Finderu: {0}"
 
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "Nepodařilo se zobrazit ve Finderu: {reason}"
@@ -8955,6 +8981,12 @@ msgstr "Nepodařilo se nastavit barvu"
 
 msgid "Failed to set icon"
 msgstr "Nepodařilo se nastavit ikonu"
+
+msgid "Failed to show in Files"
+msgstr "Nepodařilo se zobrazit v aplikaci Soubory"
+
+msgid "Failed to show in Files: {reason}"
+msgstr "Nepodařilo se zobrazit v aplikaci Soubory: {reason}"
 
 msgid "Failed to sign in. Please try again."
 msgstr "Přihlášení se nezdařilo. Zkuste to prosím znovu."
@@ -9102,6 +9134,9 @@ msgstr "Soubor na disku byl změněn"
 
 msgid "File changes undone"
 msgstr "Změny souborů vráceny"
+
+msgid "File Explorer"
+msgstr "Průzkumník souborů"
 
 msgid "File is too large to preview"
 msgstr "Soubor je pro náhled příliš velký"
@@ -9318,6 +9353,9 @@ msgstr "Vlajky"
 
 msgid "Flame"
 msgstr "Plamen"
+
+msgid "Flash the taskbar button"
+msgstr "Blikat tlačítkem na hlavním panelu"
 
 msgid "Fleets of agents plan, implement, review, and test each other's work. Humans set direction, arbitrate exceptions, and own taste. The unit of human attention is no longer the pull request. It is the decision."
 msgstr "Flotily agentů plánují, implementují, revidují a testují práci jeden druhého. Lidé určují směr, rozsuzují výjimky a vlastní vkus. Jednotkou lidské pozornosti už není pull request. Je jí rozhodnutí."
@@ -9751,6 +9789,9 @@ msgstr "Git v tomto umístění nemůže běžet. Vyberte jiné umístění a zk
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git nepoběží, dokud nepřijmete licenci Xcode. Spusťte v Terminálu sudo xcodebuild -license a zkuste to znovu."
+
+msgid "Git is installed. If Paradev still cannot find it, restart Paradev."
+msgstr "Git je nainstalovaný. Pokud ho Paradev stále nenajde, restartujte Paradev."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git na tomto Macu zatím není nainstalovaný. Nainstalujte Command Line Tools od Applu a zkuste to znovu."
@@ -10698,6 +10739,9 @@ msgstr "Nainstalovat Command Line Tools"
 msgid "Install failed"
 msgstr "Instalace selhala"
 
+msgid "Install Git"
+msgstr "Nainstalovat Git"
+
 msgid "Install Git first. See the message above."
 msgstr "Nejdřív nainstalujte Git. Viz zprávu výše."
 
@@ -10734,11 +10778,17 @@ msgstr "Nainstalujte desktopovou aplikaci"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Nainstalujte aplikaci Paradev GitHub App do každé organizace nebo účtu GitHub, jejichž repozitáře chcete připojit."
 
+msgid "Install with winget"
+msgstr "Nainstalovat pomocí winget"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Instalujte, autorizujte a omezujte MCP servery napříč všemi pracovními prostory z jednoho místa, s centrálním OAuth."
 
 msgid "Install."
 msgstr "Nainstalujte."
+
+msgid "Installation didn't complete"
+msgstr "Instalace se nedokončila"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -11837,6 +11887,9 @@ msgstr "Přihlášení neověřeno"
 msgid "Logins (cookies)"
 msgstr "Přihlášení (cookies)"
 
+msgid "logins skipped (browser key unavailable)"
+msgstr "přihlášení přeskočena (klíč prohlížeče není k dispozici)"
+
 msgid "logins skipped (Keychain access denied)"
 msgstr "přihlášení přeskočena (přístup ke Klíčence odepřen)"
 
@@ -12093,11 +12146,14 @@ msgstr "Označuje se jako připravený…"
 msgid "Match existing patterns"
 msgstr "Dodrž stávající vzory"
 
-msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
-msgstr "Přiřadit zkratky k popiskům na vaší klávesnici (např. ⌘Z se vždy spustí na klávese označené „Z“ — fyzicky KeyY na QWERTZ). Když je vypnuto, zkratky se vážou k fyzickým pozicím kláves a ignorují aktuální vstupní zdroj."
+msgid "Match shortcuts to the labels on your keyboard (e.g. {undoShortcut} always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
+msgstr "Přiřadit zkratky k popiskům na vaší klávesnici (např. {undoShortcut} se vždy spustí na klávese označené „Z“ — fyzicky KeyY na QWERTZ). Když je vypnuto, zkratky se vážou k fyzickým pozicím kláves a ignorují aktuální vstupní zdroj."
 
 msgid "Max"
 msgstr "Max"
+
+msgid "Maximize / Restore"
+msgstr "Maximalizovat / Obnovit"
 
 msgid "Maximum"
 msgstr "Maximum"
@@ -14057,8 +14113,8 @@ msgstr "Tarif může změnit jen vlastník organizace. Požádejte ho o přechod
 msgid "Only an owner or admin can link this organization."
 msgstr "Tuto organizaci může propojit jen vlastník nebo správce."
 
-msgid "Only available on macOS."
-msgstr "Dostupné jen na macOS."
+msgid "Only available on macOS and Windows."
+msgstr "Dostupné jen na macOS a Windows."
 
 msgid "Only channel admins can do that"
 msgstr "To mohou udělat jen správci kanálu"
@@ -14422,11 +14478,17 @@ msgstr "Otevřít v editoru"
 msgid "Open in external browser"
 msgstr "Otevřít v externím prohlížeči"
 
+msgid "Open in File Explorer"
+msgstr "Otevřít v Průzkumníku souborů"
+
 msgid "Open in File pane"
 msgstr "Otevřít v panelu souboru"
 
 msgid "Open in file viewer"
 msgstr "Otevřít v prohlížeči souborů"
+
+msgid "Open in Files"
+msgstr "Otevřít v aplikaci Soubory"
 
 msgid "Open in Finder"
 msgstr "Otevřít ve Finderu"
@@ -16213,6 +16275,9 @@ msgstr "Úplně ukončit {displayName}"
 msgid "Quit Completely"
 msgstr "Úplně ukončit"
 
+msgid "Quit the source browser first so its logins are saved to disk. Recent Chrome and Edge versions lock most logins to the browser, and those cannot be imported."
+msgstr "Nejprve zdrojový prohlížeč ukončete, aby se jeho přihlášení uložila na disk. Novější verze Chrome a Edge uzamykají většinu přihlášení jen pro prohlížeč a ta nejde importovat."
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Nejprve zdrojový prohlížeč ukončete, aby se jeho přihlášení uložila na disk. Budete požádáni o povolení přístupu ke Klíčence."
 
@@ -17351,6 +17416,9 @@ msgstr "Znovupoužitelná spuštění terminálu. Kliknutím skript upravíte, p
 msgid "Reusing {keptName}"
 msgstr "Znovu použito: {keptName}"
 
+msgid "Reveal in File Explorer"
+msgstr "Zobrazit v Průzkumníku souborů"
+
 msgid "Reveal in Finder"
 msgstr "Zobrazit ve Finderu"
 
@@ -17765,8 +17833,8 @@ msgstr "Uložit checkpoint"
 msgid "Save edits"
 msgstr "Uložit úpravy"
 
-msgid "Save edits (⌘S)"
-msgstr "Uložit úpravy (⌘S)"
+msgid "Save edits ({saveShortcut})"
+msgstr "Uložit úpravy ({saveShortcut})"
 
 msgid "Save environment"
 msgstr "Uložit prostředí"
@@ -18830,6 +18898,9 @@ msgstr "Zobrazit v liště"
 
 msgid "Show in chart"
 msgstr "Zobrazit v grafu"
+
+msgid "Show in Files"
+msgstr "Zobrazit v aplikaci Soubory"
 
 msgid "Show in folder"
 msgstr "Zobrazit ve složce"
@@ -22114,6 +22185,9 @@ msgstr "Bez pořadí"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "Bez pořadí, dokud nebude dní s aktivitou: {0}."
+
+msgid "Unread activity"
+msgstr "Nepřečtená aktivita"
 
 msgid "Unresolve"
 msgstr "Zrušit vyřešení"
