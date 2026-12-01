@@ -5,6 +5,7 @@ import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "../..";
 import { execWithShellEnv } from "../utils/shell-env";
 import { COMMAND_LINE_TOOLS_INSTALLER_PATH, detectGit } from "./detect-git";
+import { detectPackageManager } from "./detect-package-manager";
 
 const execFileAsync = promisify(execFile);
 
@@ -57,23 +58,6 @@ async function detectGhCli(): Promise<GhDetectResult> {
 	}
 
 	return { installed: true, authenticated, version, path: "gh" };
-}
-
-interface BrewDetectResult {
-	installed: boolean;
-	version: string | null;
-}
-
-async function detectBrew(): Promise<BrewDetectResult> {
-	try {
-		const { stdout } = await execWithShellEnv("brew", ["--version"], {
-			timeout: 5000,
-		});
-		const version = stdout.match(/Homebrew (\S+)/)?.[1] ?? null;
-		return { installed: true, version };
-	} catch {
-		return { installed: false, version: null };
-	}
 }
 
 const COMMAND_LINE_TOOLS_INSTALLER_BUNDLE_ID =
@@ -146,7 +130,14 @@ async function installCommandLineTools(): Promise<InstallCommandLineToolsResult>
 export const createSystemRouter = () => {
 	return router({
 		detectGhCli: publicProcedure.query(detectGhCli),
-		detectBrew: publicProcedure.query(detectBrew),
+		/** Homebrew on macOS/Linux, winget on Windows. */
+		detectBrew: publicProcedure.query(() =>
+			detectPackageManager({
+				platform: process.platform,
+				run: async (command, args) =>
+					(await execWithShellEnv(command, args, { timeout: 5000 })).stdout,
+			}),
+		),
 		detectGit: publicProcedure.query(() =>
 			detectGit({
 				platform: process.platform,
