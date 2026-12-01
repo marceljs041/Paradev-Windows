@@ -1,4 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { indexAcpSessions } from "./cursor";
 import { cursorEventsToEntries } from "./cursor-events";
 
 describe("cursorEventsToEntries", () => {
@@ -52,5 +56,26 @@ describe("cursorEventsToEntries", () => {
 			2000,
 		);
 		expect(entries).toHaveLength(0);
+	});
+});
+
+describe("indexAcpSessions", () => {
+	test("reads each chat session's folder and title from meta.json", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "cursor-acp-"));
+		try {
+			mkdirSync(join(dir, "s1"));
+			writeFileSync(
+				join(dir, "s1", "meta.json"),
+				JSON.stringify({ schemaVersion: 1, cwd: "/work/app", title: "Fix" }),
+			);
+			mkdirSync(join(dir, "broken"));
+			writeFileSync(join(dir, "broken", "meta.json"), "{");
+			const sessions = await indexAcpSessions(dir);
+			expect(sessions.get("s1")).toEqual({ cwd: "/work/app", title: "Fix" });
+			expect(sessions.has("broken")).toBe(false);
+			expect((await indexAcpSessions(join(dir, "missing"))).size).toBe(0);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });

@@ -42,6 +42,40 @@ export function cursorChatsDir(): string {
 	return join(homedir(), ".cursor", "chats");
 }
 
+/** Chats run over ACP (Paradev chat) are stored apart from terminal chats. */
+export function cursorAcpSessionsDir(): string {
+	return join(homedir(), ".cursor", "acp-sessions");
+}
+
+export async function indexAcpSessions(
+	dir: string,
+): Promise<Map<string, { cwd: string | null; title: string | null }>> {
+	const sessions = new Map<
+		string,
+		{ cwd: string | null; title: string | null }
+	>();
+	let ids: string[];
+	try {
+		ids = (await readdir(dir, { withFileTypes: true }))
+			.filter((entry) => entry.isDirectory())
+			.map((entry) => entry.name);
+	} catch {
+		return sessions;
+	}
+	for (const id of ids) {
+		try {
+			const meta = JSON.parse(
+				await readFile(join(dir, id, "meta.json"), "utf-8"),
+			) as { cwd?: unknown; title?: unknown };
+			sessions.set(id, {
+				cwd: typeof meta.cwd === "string" ? meta.cwd : null,
+				title: typeof meta.title === "string" && meta.title ? meta.title : null,
+			});
+		} catch {}
+	}
+	return sessions;
+}
+
 async function readAuthJsonToken(path: string): Promise<string | null> {
 	try {
 		const parsed = JSON.parse(await readFile(path, "utf-8")) as {
@@ -208,6 +242,7 @@ export async function collectCursorEntries(
 	sessionLabels?: Map<string, string>,
 	cwdCandidates: readonly string[] = [],
 	chatsDir: string = cursorChatsDir(),
+	acpSessionsDir: string = cursorAcpSessionsDir(),
 ): Promise<void> {
 	const token = await readCursorAccessToken();
 	if (!token) return;
@@ -229,6 +264,7 @@ export async function collectCursorEntries(
 
 	const { hashByConversation, dbByConversation } =
 		await indexChatsDir(chatsDir);
+	const acpSessions = await indexAcpSessions(acpSessionsDir);
 	const cwdByHash = new Map<string, string>();
 	for (const cwd of cwdCandidates) {
 		cwdByHash.set(createHash("md5").update(cwd).digest("hex"), cwd);
@@ -238,8 +274,14 @@ export async function collectCursorEntries(
 	const labeled = new Set<string>();
 	for (const entry of entries) {
 		const hash = hashByConversation.get(entry.sessionId);
+		const acp = acpSessions.get(entry.sessionId);
 		if (hash) {
 			entry.cwd = cwdByHash.get(hash) ?? null;
+		} else if (acp?.cwd) {
+			entry.cwd = cwdCandidates.find((cwd) => samePath(cwd, acp.cwd)) ?? null;
+		}
+		if (acp?.title && sessionLabels && !sessionLabels.has(entry.sessionId)) {
+			sessionLabels.set(entry.sessionId, acp.title);
 		}
 		if (
 			sessionLabels &&
@@ -257,4 +299,13 @@ export async function collectCursorEntries(
 		}
 		out.push(entry);
 	}
+}
+
+function samePath(a: string, b: string | null): boolean {
+	if (!b) return false;
+	const normalize = (path: string) =>
+		process.platform === "win32"
+			? path.replace(/\//g, "\\").replace(/\\+$/, "").toLowerCase()
+			: path.replace(/\/+$/, "");
+	return normalize(a) === normalize(b);
 }
