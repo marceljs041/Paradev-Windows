@@ -4,6 +4,7 @@ import { app, nativeImage } from "electron";
 import { env } from "main/env.main";
 import { prerelease } from "semver";
 import { getWorkspaceName } from "shared/env.shared";
+import { type AppIconVariant, getAppIconFileCandidates } from "./app-icon-file";
 
 type RGB = [number, number, number];
 
@@ -79,23 +80,26 @@ function getIconsDir(): string {
 	return join(__dirname, "../resources/build/icons");
 }
 
+function getIconVariant(): AppIconVariant {
+	if (env.NODE_ENV === "development") return "dev";
+	return isCanaryBuild() ? "canary" : "stable";
+}
+
 /**
- * Picks the icon PNG for the current build type, falling back to the stable
+ * Picks the app icon for the current build type, falling back to the stable
  * icon if a build-specific variant is missing. macOS shows it in the dock;
- * Linux windows carry it themselves.
+ * Windows and Linux windows and trays carry it themselves.
  */
-export function getIconPath(): string {
+export function getIconPath(
+	platform: NodeJS.Platform = process.platform,
+): string {
 	const dir = getIconsDir();
-
-	if (env.NODE_ENV === "development") {
-		const devIcon = join(dir, "icon-dev.png");
-		if (existsSync(devIcon)) return devIcon;
-	} else if (isCanaryBuild()) {
-		const canaryIcon = join(dir, "icon-canary.png");
-		if (existsSync(canaryIcon)) return canaryIcon;
-	}
-
-	return join(dir, "icon.png");
+	const candidates = getAppIconFileCandidates(platform, getIconVariant()).map(
+		(name) => join(dir, name),
+	);
+	return (
+		candidates.find((path) => existsSync(path)) ?? (candidates.at(-1) as string)
+	);
 }
 
 /**

@@ -243,6 +243,14 @@ const config: Configuration = {
 	win: {
 		...(existsSync(winIconPath) ? { icon: winIconPath } : {}),
 		...windowsSigningOptions(process.env),
+		// Windows, taskbar and tray icons; the top-level files exclude .ico.
+		files: [
+			{
+				from: join(pkg.resources, "build/icons"),
+				to: "resources/build/icons",
+				filter: ["icon.ico", "icon-canary.ico"],
+			},
+		],
 		target: [
 			{
 				target: "nsis",
