@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import {
+	appendFileSync,
 	closeSync,
 	lstatSync,
 	mkdirSync,
@@ -18,6 +19,8 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+	historyLinkerFor,
+	mergeAndLinkHistory,
 	mergeAndLinkSessionDir,
 	sameFilesystem,
 	shareableProfileDir,
@@ -44,7 +47,14 @@ function makeDirs(): { profile: string; main: string } {
 }
 
 function isLinkTo(path: string, target: string): boolean {
-	return lstatSync(path).isSymbolicLink() && readlinkSync(path) === target;
+	if (lstatSync(path).isSymbolicLink()) return readlinkSync(path) === target;
+	return isHardLinkOf(path, target);
+}
+
+function isHardLinkOf(path: string, target: string): boolean {
+	const info = lstatSync(path);
+	const targetInfo = lstatSync(target);
+	return info.isFile() && info.nlink > 1 && info.ino === targetInfo.ino;
 }
 
 function lstatOrNull(path: string) {
@@ -418,5 +428,48 @@ describe("shareCodexSessionState", () => {
 		expect(readFileSync(join(main, "auth.json"), "utf-8")).toBe(
 			'{"account":"personal"}',
 		);
+	});
+});
+
+describe("Windows links", () => {
+	const hardLink = historyLinkerFor("win32");
+
+	it("hard-links history so appends through either path are shared", () => {
+		const { profile, main } = makeDirs();
+		writeFileSync(join(main, "history.jsonl"), '{"from":"main"}\n');
+		writeFileSync(join(profile, "history.jsonl"), '{"from":"profile"}\n');
+		mergeAndLinkHistory(profile, main, "history.jsonl", hardLink);
+		expect(
+			isHardLinkOf(join(profile, "history.jsonl"), join(main, "history.jsonl")),
+		).toBe(true);
+		appendFileSync(join(profile, "history.jsonl"), '{"from":"later"}\n');
+		const merged = readFileSync(join(main, "history.jsonl"), "utf8");
+		expect(merged).toContain("main");
+		expect(merged).toContain("profile");
+		expect(merged).toContain("later");
+	});
+
+	it("re-links a hard-linked history the CLI replaced with a new file", () => {
+		const { profile, main } = makeDirs();
+		mergeAndLinkHistory(profile, main, "history.jsonl", hardLink);
+		unlinkSync(join(profile, "history.jsonl"));
+		writeFileSync(join(profile, "history.jsonl"), '{"t":"forked"}\n');
+		mergeAndLinkHistory(profile, main, "history.jsonl", hardLink);
+		expect(
+			isHardLinkOf(join(profile, "history.jsonl"), join(main, "history.jsonl")),
+		).toBe(true);
+		expect(readFileSync(join(main, "history.jsonl"), "utf8")).toContain(
+			"forked",
+		);
+	});
+
+	it("keeps main's files when a profile with linked dirs is removed", () => {
+		const { profile, main } = makeDirs();
+		mkdirSync(join(profile, "projects"));
+		writeFileSync(join(profile, "projects", "a.jsonl"), "x");
+		mergeAndLinkSessionDir(profile, main, "projects");
+		expect(lstatSync(join(profile, "projects")).isSymbolicLink()).toBe(true);
+		rmSync(profile, { recursive: true, force: true });
+		expect(readFileSync(join(main, "projects", "a.jsonl"), "utf8")).toBe("x");
 	});
 });
