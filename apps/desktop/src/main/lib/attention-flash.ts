@@ -5,7 +5,7 @@ export interface FlashableWindow {
 	once(event: "focus", listener: () => void): unknown;
 }
 
-export const ONCE_FLASH_MS = 3000;
+const ONCE_FLASH_MS = 3000;
 
 /** Windows' counterpart of a Dock bounce: flash the taskbar button. */
 export function flashForAttention(

@@ -1,4 +1,4 @@
-export const TRAY_DOUBLE_CLICK_MS = 250;
+const TRAY_DOUBLE_CLICK_MS = 250;
 
 export function isTraySupported(platform: NodeJS.Platform): boolean {
 	return platform === "darwin" || platform === "win32";
