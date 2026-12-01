@@ -10,7 +10,7 @@ import {
 } from "./pty-subprocess-ipc";
 import "./xterm-env-polyfill";
 
-const { Session } = await import("./session");
+const { Session, getDefaultShell } = await import("./session");
 
 class FakeStdout extends EventEmitter {
 	pauseCalls = 0;
@@ -97,6 +97,20 @@ function spawnAndReadySession(session: InstanceType<typeof Session>): void {
 	sendReady(fakeChildProcess);
 	sendSpawned(fakeChildProcess);
 }
+
+describe("getDefaultShell", () => {
+	it("falls back to the platform's own shell", () => {
+		expect(getDefaultShell("win32", {})).toBe("cmd.exe");
+		expect(getDefaultShell("win32", { COMSPEC: "C:\\cmd.exe" })).toBe(
+			"C:\\cmd.exe",
+		);
+		expect(getDefaultShell("darwin", {})).toBe("/bin/zsh");
+		expect(getDefaultShell("linux", {})).toBe("/bin/sh");
+		expect(getDefaultShell("linux", { SHELL: "/usr/bin/fish" })).toBe(
+			"/usr/bin/fish",
+		);
+	});
+});
 
 describe("Terminal Host Session shell args", () => {
 	beforeEach(() => {
