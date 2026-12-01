@@ -80,7 +80,7 @@ open apps/desktop/release
 
 ## Windows
 
-The desktop app builds on Windows, but terminals and some agent features do not work yet.
+The desktop app builds and runs on Windows: terminals use ConPTY with PowerShell, and WSL distros can be added as hosts. Windows release builds are not published yet, and the installer is unsigned unless signing variables are set (see `apps/desktop/scripts/windows-signing.ts`).
 
 ### Prerequisites
 
