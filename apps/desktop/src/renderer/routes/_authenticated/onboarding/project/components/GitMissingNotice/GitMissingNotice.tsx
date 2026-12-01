@@ -3,12 +3,14 @@ import { errorMessage } from "@superset/i18n/errors";
 import { Button } from "@superset/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { WingetGitInstallDialog } from "./components/WingetGitInstallDialog";
 
 const GIT_DOWNLOAD_URL = "https://git-scm.com/downloads";
 const GIT_MAC_DOWNLOAD_URL = "https://git-scm.com/downloads/mac";
 // Apple's installer window normally appears within a few seconds of
 // `xcode-select --install`; past this we treat it as never opened.
 const INSTALLER_APPEAR_TIMEOUT_MS = 20_000;
+const isWindows = navigator.platform.toLowerCase().startsWith("win");
 
 interface GitMissingNoticeProps {
 	needsCommandLineTools: boolean;
@@ -37,6 +39,15 @@ export function GitMissingNotice({
 	const appearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const installCommandLineTools =
 		electronTrpc.system.installCommandLineTools.useMutation();
+	const [wingetDialogOpen, setWingetDialogOpen] = useState(false);
+	const { data: packageManager } = electronTrpc.system.detectBrew.useQuery(
+		undefined,
+		{ enabled: isWindows && !needsCommandLineTools },
+	);
+	const wingetAvailable =
+		isWindows &&
+		packageManager?.manager === "winget" &&
+		packageManager.installed;
 
 	// Follow Apple's installer window: once we've seen it open, it closing
 	// while git is still missing means the user cancelled or the install failed.
@@ -80,21 +91,42 @@ export function GitMissingNotice({
 
 	if (!needsCommandLineTools) {
 		return (
-			<NoticeRow
-				title={t`Paradev needs Git to add a project.`}
-				detail={error ?? t`Install Git, then come back.`}
-				actions={
-					!error && (
-						<Button
-							size="sm"
-							className="shrink-0"
-							onClick={() => openExternal(GIT_DOWNLOAD_URL)}
-						>
-							{t`Get Git`}
-						</Button>
-					)
-				}
-			/>
+			<>
+				<NoticeRow
+					title={t`Paradev needs Git to add a project.`}
+					detail={error ?? t`Install Git, then come back.`}
+					actions={
+						!error && (
+							<>
+								{wingetAvailable && (
+									<Button
+										size="sm"
+										className="shrink-0"
+										onClick={() => setWingetDialogOpen(true)}
+									>
+										{t`Install with winget`}
+									</Button>
+								)}
+								<Button
+									size="sm"
+									variant={wingetAvailable ? "ghost" : "default"}
+									className="shrink-0"
+									onClick={() => openExternal(GIT_DOWNLOAD_URL)}
+								>
+									{t`Get Git`}
+								</Button>
+							</>
+						)
+					}
+				/>
+				{wingetDialogOpen && (
+					<WingetGitInstallDialog
+						open
+						onOpenChange={setWingetDialogOpen}
+						onExit={() => void utils.system.detectGit.invalidate()}
+					/>
+				)}
+			</>
 		);
 	}
 

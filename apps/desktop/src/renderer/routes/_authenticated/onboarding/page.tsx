@@ -31,7 +31,8 @@ function OnboardingDashboardPage() {
 		refetch: refetchGh,
 		isPending: isPendingGh,
 	} = electronTrpc.system.detectGhCli.useQuery(undefined, statusPolling);
-	const { data: brewStatus } = electronTrpc.system.detectBrew.useQuery();
+	const { data: packageManagerStatus } =
+		electronTrpc.system.detectBrew.useQuery();
 
 	const ghInstalled = ghStatus?.installed === true;
 	const ghReady = ghInstalled && ghStatus?.authenticated === true;
@@ -42,10 +43,10 @@ function OnboardingDashboardPage() {
 			? t`Not signed in`
 			: t`Not installed`;
 
-	const brewAvailable = brewStatus?.installed === true;
+	const packageManagerAvailable = packageManagerStatus?.installed === true;
 
 	const openGitHubInstall = () => {
-		if (brewAvailable) {
+		if (packageManagerAvailable) {
 			setGhDialogMode("install");
 			return;
 		}

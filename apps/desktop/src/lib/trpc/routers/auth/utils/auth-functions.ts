@@ -8,6 +8,7 @@ import {
 	SUPERSET_SENSITIVE_FILE_MODE,
 } from "main/lib/app-environment";
 import { isDeepLinkUrl } from "main/lib/deep-link";
+import { restrictToOwner } from "main/lib/owner-only-acl";
 import { lock } from "proper-lockfile";
 import { decrypt, encrypt } from "./crypto-storage";
 
@@ -189,6 +190,9 @@ async function atomicWriteToken(
 		// chmod before the commit rename: the open() mode is masked by umask,
 		// and a failure here must leave the previous token intact.
 		await fs.chmod(temporaryFile, SUPERSET_SENSITIVE_FILE_MODE);
+		await restrictToOwner(temporaryFile).catch((error) =>
+			console.warn("[auth] Failed to restrict the auth token ACL", error),
+		);
 		await fs.rename(temporaryFile, tokenFile);
 	} catch (error) {
 		await handle?.close().catch(() => {});

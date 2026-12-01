@@ -18,9 +18,15 @@ import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import stripAnsi from "strip-ansi";
 
-const GH_AUTH_COMMAND =
-	"gh auth login --hostname github.com --git-protocol https --web";
-const GH_INSTALL_COMMAND = `brew install gh && ${GH_AUTH_COMMAND}`;
+const GH_AUTH_ARGS =
+	"auth login --hostname github.com --git-protocol https --web";
+const GH_AUTH_COMMAND = `gh ${GH_AUTH_ARGS}`;
+const isWindows = navigator.platform.toLowerCase().startsWith("win");
+// The running shell keeps its old PATH after winget installs gh, so the
+// sign-in step calls the installed binary by its full path (cmd.exe syntax).
+const GH_INSTALL_COMMAND = isWindows
+	? `winget install --id GitHub.cli -e --source winget && "%ProgramFiles%\\GitHub CLI\\gh.exe" ${GH_AUTH_ARGS}`
+	: `brew install gh && ${GH_AUTH_COMMAND}`;
 
 const ONE_TIME_CODE_PATTERN = /one-time code: ([A-Z0-9]{4}-[A-Z0-9]{4})/;
 
