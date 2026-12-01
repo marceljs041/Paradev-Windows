@@ -4,6 +4,7 @@ import type {
 	Notification as ElectronNotification,
 } from "electron";
 import { app, Notification } from "electron";
+import { flashForAttention } from "main/lib/attention-flash";
 import { setBadgeCount } from "main/lib/dock-icon";
 import { notificationsEmitter } from "main/lib/notifications/server";
 import { NOTIFICATION_EVENTS } from "shared/constants";
@@ -156,10 +157,15 @@ export const createNotificationsRouter = (
 				return { success: true as const };
 			}),
 
-		/** macOS only: once, or until the app is focused. */
+		/** Once, or until the app is focused: bounces the Dock on macOS, flashes the taskbar button on Windows. */
 		bounceDock: publicProcedure
 			.input(z.object({ untilFocused: z.boolean() }))
 			.mutation(({ input }) => {
+				if (process.platform === "win32") {
+					const window = getWindow();
+					if (window) flashForAttention(window, input);
+					return { success: true as const };
+				}
 				app.dock?.bounce(input.untilFocused ? "critical" : "informational");
 				return { success: true as const };
 			}),
