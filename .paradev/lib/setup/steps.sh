@@ -453,8 +453,8 @@ step_write_env() {
     # The dev app reads its display title live from the app home's host/*/host.db,
     # so a later workspace rename never needs this file rewritten.
     write_env_var "SUPERSET_WORKSPACE_NAME" "${WORKSPACE_NAME:-$(basename "$PWD")}"
-    write_env_var "SUPERSET_HOME_DIR" "$PWD/$DEV_DATA_DIR"
-    write_env_var "PARADEV_HOME_DIR" "$PWD/$DEV_DATA_DIR"
+    write_env_var "SUPERSET_HOME_DIR" "$(native_path "$PWD/$DEV_DATA_DIR")"
+    write_env_var "PARADEV_HOME_DIR" "$(native_path "$PWD/$DEV_DATA_DIR")"
     echo ""
     echo "# Workspace Database (Neon Branch)"
     if [ -n "${BRANCH_ID:-}" ]; then

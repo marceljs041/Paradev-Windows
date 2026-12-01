@@ -213,6 +213,15 @@ seed_missing_env_placeholders() {
 
 DEV_DATA_DIR="paradev-dev-data"
 
+# Git Bash paths (/c/Users/...) are not valid paths for the Windows programs that read .env.
+native_path() {
+  if command -v cygpath &> /dev/null; then
+    cygpath -m "$1"
+  else
+    echo "$1"
+  fi
+}
+
 prod_app_home() {
   echo "$HOME/.paradev"
 }
