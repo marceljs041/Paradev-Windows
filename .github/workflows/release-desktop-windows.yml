@@ -15,13 +15,17 @@ permissions:
 jobs:
   build:
     name: Build - Windows (x64)
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 90
     defaults:
       run:
         shell: bash
 
     steps:
+      # Some source paths are longer than 260 characters.
+      - name: Allow long paths in git
+        run: git config --system core.longpaths true
+
       - name: Checkout code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
