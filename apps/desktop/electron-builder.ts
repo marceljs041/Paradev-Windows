@@ -16,6 +16,7 @@ import {
 } from "./runtime-dependencies";
 import { builderProductName } from "./scripts/builder-product-name";
 import { localizeMacDisplayName } from "./scripts/localize-display-name";
+import { STABLE_APP_ID } from "./src/shared/app-ids";
 
 const currentYear = new Date().getFullYear();
 const productName = pkg.productName;
@@ -51,7 +52,7 @@ const macElectronLanguages = SUPPORTED_LOCALES.flatMap((locale) => {
 });
 
 const config: Configuration = {
-	appId: "com.superset.desktop",
+	appId: STABLE_APP_ID,
 	productName: builderProductName({
 		productName,
 		legacyProductName: legacyAppName,
