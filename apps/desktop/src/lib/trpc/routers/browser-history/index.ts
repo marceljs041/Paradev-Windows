@@ -193,8 +193,9 @@ export const createBrowserHistoryRouter = () => {
 		/**
 		 * Imports logins (cookies) from one Chromium profile into the in-app
 		 * browser's session, so sites the user is signed into carry over. macOS
-		 * only (needs the browser's Keychain key); returns 0 elsewhere or when the
-		 * key is denied. Superset's own hosts are never imported.
+		 * (Keychain key) and Windows (DPAPI key in Local State); returns 0
+		 * elsewhere or when the key is denied. Superset's own hosts are never
+		 * imported.
 		 */
 		importCookiesFromSource: publicProcedure
 			.input(z.object({ sourceId: z.string() }))
