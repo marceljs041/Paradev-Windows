@@ -14,6 +14,7 @@ import baseConfig, {
 	displayName as baseDisplayName,
 	legacyAppName,
 	toInstallerFileName,
+	updatePublishTarget,
 } from "./electron-builder";
 import pkg from "./package.json";
 import { builderProductName } from "./scripts/builder-product-name";
@@ -34,9 +35,7 @@ const config: Configuration = {
 	afterPack: localizeMacDisplayName(displayName, legacyProductName),
 
 	publish: {
-		provider: "github",
-		owner: "paradevai",
-		repo: "paradev",
+		...updatePublishTarget,
 		releaseType: "prerelease",
 	},
 

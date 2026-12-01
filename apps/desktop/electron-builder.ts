@@ -31,6 +31,14 @@ export const toInstallerFileName = (name: string) =>
 const macIconPath = join(pkg.resources, "build/icons/icon.icns");
 const linuxIconPath = join(pkg.resources, "build/icons");
 const winIconPath = join(pkg.resources, "build/icons/icon.ico");
+const [updateRepoOwner = "paradevai", updateRepoName = "paradev"] = (
+	process.env.DESKTOP_UPDATE_REPO || "paradevai/paradev"
+).split("/");
+export const updatePublishTarget = {
+	provider: "github",
+	owner: updateRepoOwner,
+	repo: updateRepoName,
+} as const;
 const dmgBackgroundPath = join(
 	pkg.resources,
 	"build/installer/background.tiff",
@@ -67,11 +75,7 @@ const config: Configuration = {
 	generateUpdatesFilesForAllChannels: true,
 
 	// Generate latest-mac.yml for auto-update (workflow handles actual upload)
-	publish: {
-		provider: "github",
-		owner: "paradevai",
-		repo: "paradev",
-	},
+	publish: updatePublishTarget,
 
 	// Directories
 	directories: {

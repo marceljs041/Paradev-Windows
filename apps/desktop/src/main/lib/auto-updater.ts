@@ -81,8 +81,8 @@ const IS_AUTO_UPDATE_PLATFORM = isAutoUpdatePlatform(process.platform);
 // - Stable: fetches from /releases/latest/download/ (latest non-prerelease)
 // - Canary: fetches from /releases/download/desktop-canary/ (rolling canary tag)
 const UPDATE_FEED_URL = IS_PRERELEASE
-	? "https://github.com/paradevai/paradev/releases/download/desktop-canary"
-	: "https://github.com/paradevai/paradev/releases/latest/download";
+	? `https://github.com/${env.DESKTOP_UPDATE_REPO}/releases/download/desktop-canary`
+	: `https://github.com/${env.DESKTOP_UPDATE_REPO}/releases/latest/download`;
 
 export type { AutoUpdateStatusEvent } from "shared/auto-update";
 

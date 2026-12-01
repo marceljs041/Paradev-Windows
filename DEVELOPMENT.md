@@ -80,7 +80,7 @@ open apps/desktop/release
 
 ## Windows
 
-The desktop app builds and runs on Windows: terminals use ConPTY with PowerShell, and WSL distros can be added as hosts. Windows release builds are not published yet, and the installer is unsigned unless signing variables are set (see `apps/desktop/scripts/windows-signing.ts`).
+The desktop app builds and runs on Windows: terminals use ConPTY with PowerShell, and WSL distros can be added as hosts. A `desktop-windows-v<version>` tag runs `.github/workflows/release-desktop-windows.yml`, which builds the NSIS installer and publishes it as the repository's latest release. Installed apps check that release for updates: the build sets `DESKTOP_UPDATE_REPO` to the repository it runs in. The installer is unsigned unless signing variables are set (see `apps/desktop/scripts/windows-signing.ts`).
 
 ### Prerequisites
 
