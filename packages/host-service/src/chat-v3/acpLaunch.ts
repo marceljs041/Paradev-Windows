@@ -41,7 +41,12 @@ export async function resolveAcpLaunch(
 	const loginCommand = agentLoginCommand(entry.binary, cli.env);
 	const identity = { command: cli.command, version: cli.version };
 	if (!entry.adapter)
-		return { ...cli, args: entry.args, loginCommand, identity };
+		return {
+			...cli,
+			args: [...cli.args, ...entry.args],
+			loginCommand,
+			identity,
+		};
 	return {
 		identity,
 		command: process.execPath,

@@ -1,5 +1,11 @@
 import { execFile } from "node:child_process";
-import { accessSync, constants, readFileSync, statSync } from "node:fs";
+import {
+	accessSync,
+	constants,
+	readdirSync,
+	readFileSync,
+	statSync,
+} from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { getBinDir } from "@superset/agent-setup";
@@ -13,6 +19,8 @@ const CACHE_TTL_MS = 60_000;
 
 export type AgentCli = {
 	command: string;
+	/** Goes before the harness's own args: the script when `command` is node. */
+	args: string[];
 	version: string;
 	env: NodeJS.ProcessEnv;
 };
@@ -100,6 +108,8 @@ export function resolveWindowsProgram(
 	if (direct) return { file: direct, args: [] };
 	for (const dir of pathEntries(env)) {
 		if (!dir) continue;
+		const versioned = versionedNodeProgram(dir, binary);
+		if (versioned) return versioned;
 		let shim: string;
 		try {
 			shim = readShim(join(dir, `${binary}.cmd`));
@@ -115,6 +125,30 @@ export function resolveWindowsProgram(
 			: findOnPath("node", env);
 		if (!node || !isFile(script)) return null;
 		return { file: node, args: [script] };
+	}
+	return null;
+}
+
+/**
+ * The Cursor CLI's Windows layout: `<binary>.ps1` starts the newest
+ * `versions/<YYYY.MM.DD-hash>/node.exe index.js`.
+ */
+export function versionedNodeProgram(
+	dir: string,
+	binary: string,
+	listDir: (path: string) => string[] = (path) => readdirSync(path),
+): WindowsProgram | null {
+	if (!isFile(join(dir, `${binary}.ps1`))) return null;
+	let versions: string[];
+	try {
+		versions = listDir(join(dir, "versions"));
+	} catch {
+		return null;
+	}
+	for (const version of versions.sort().reverse()) {
+		const node = join(dir, "versions", version, "node.exe");
+		const script = join(dir, "versions", version, "index.js");
+		if (isFile(node) && isFile(script)) return { file: node, args: [script] };
 	}
 	return null;
 }
@@ -148,23 +182,29 @@ function parseVersion(output: string): string | null {
 
 async function probeVersion(
 	command: string,
+	args: string[],
 	env: NodeJS.ProcessEnv,
 	signal?: AbortSignal,
 ): Promise<string | null> {
-	const hit = cache.get(command);
+	const key = [command, ...args].join("|");
+	const hit = cache.get(key);
 	if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.version;
 	let version: string | null = null;
 	try {
-		const { stdout, stderr } = await execFileAsync(command, ["--version"], {
-			env,
-			timeout: VERSION_TIMEOUT_MS,
-			signal,
-		});
+		const { stdout, stderr } = await execFileAsync(
+			command,
+			[...args, "--version"],
+			{
+				env,
+				timeout: VERSION_TIMEOUT_MS,
+				signal,
+			},
+		);
 		version = parseVersion(stdout) ?? parseVersion(stderr);
 	} catch {
 		version = null;
 	}
-	if (!signal?.aborted) cache.set(command, { at: Date.now(), version });
+	if (!signal?.aborted) cache.set(key, { at: Date.now(), version });
 	return version;
 }
 
@@ -207,10 +247,22 @@ export async function resolveAgentCli(options: {
 }): Promise<AgentCli> {
 	const env = await options.env();
 	options.signal?.throwIfAborted();
-	const command = agentCliCommand(options.binary, env);
-	const found = await probeVersion(command, env, options.signal);
+	const { command, args } = agentCliProgram(options.binary, env);
+	const found = await probeVersion(command, args, env, options.signal);
 	if (!found || !meetsFloor(found, options.minVersion)) {
 		throw new Error(agentCliUnsupported({ ...options, found }));
 	}
-	return { command, env, version: found };
+	return { command, args, env, version: found };
+}
+
+/** Like `agentCliCommand`, but on Windows also runs a CLI that has no `.exe` (npm JS shims, Cursor). */
+export function agentCliProgram(
+	binary: string,
+	env: NodeJS.ProcessEnv,
+	platform: NodeJS.Platform = process.platform,
+): { command: string; args: string[] } {
+	const program =
+		platform === "win32" ? resolveWindowsProgram(binary, env) : null;
+	if (program) return { command: program.file, args: program.args };
+	return { command: agentCliCommand(binary, env), args: [] };
 }

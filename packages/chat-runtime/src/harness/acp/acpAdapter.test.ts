@@ -48,6 +48,9 @@ class FakeAcpAgent {
 	newSessionModes: Record<string, unknown> | null = null;
 	/** Refuse session/new with this message. */
 	newSessionError: string | null = null;
+	/** Offered at initialize; session/new is refused until one is authenticated. */
+	authMethods: Array<{ id: string }> | null = null;
+	private authenticated = false;
 	/** Reported while a session loads, as an agent restoring its saved options does. */
 	loadConfigOptions: Array<Record<string, unknown>> | null = null;
 	/** Hold mode and option answers until `releaseSelections`. */
@@ -230,6 +233,20 @@ class FakeAcpAgent {
 		return id;
 	}
 
+	requestExtension(
+		method: string,
+		params: Record<string, unknown>,
+		id = 9003,
+	): number {
+		this.deliver({
+			jsonrpc: "2.0",
+			id,
+			method,
+			params: { sessionId: "sess-1", ...params },
+		});
+		return id;
+	}
+
 	requestElicitation(params: Record<string, unknown>, id = 9002): number {
 		this.deliver({
 			jsonrpc: "2.0",
@@ -336,12 +353,26 @@ class FakeAcpAgent {
 						? { _meta: { steering: { supported: true } } }
 						: {}),
 					protocolVersion: this.protocolVersion,
+					...(this.authMethods ? { authMethods: this.authMethods } : {}),
 					capabilities: {
 						promptCapabilities: { image: true },
 						...(this.sessionCapabilities
 							? { sessionCapabilities: this.sessionCapabilities }
 							: {}),
 					},
+				});
+			} else if (frame.method === "authenticate") {
+				this.authenticated = true;
+				this.respond(frame.id as number, {});
+			} else if (
+				frame.method === "session/new" &&
+				this.authMethods &&
+				!this.authenticated
+			) {
+				this.deliver({
+					jsonrpc: "2.0",
+					id: frame.id,
+					error: { code: -32000, message: "Authentication required" },
 				});
 			} else if (frame.method === "session/new" && this.newSessionError) {
 				this.deliver({
@@ -563,6 +594,7 @@ function startAdapter(
 		| "startOptionsGraceMs"
 		| "launch"
 		| "protocolVersion"
+		| "authMethodId"
 	> = {},
 ): { adapter: AcpAdapter; events: AdapterEvent[] } {
 	let counter = 0;
@@ -1950,6 +1982,120 @@ describe("AcpAdapter", () => {
 			action: "accept",
 			content: { question_0: "Redis" },
 		});
+
+		await adapter.dispose();
+	});
+
+	it("authenticates with the configured method before opening a session", async () => {
+		const agent = new FakeAcpAgent();
+		agent.authMethods = [{ id: "cursor_login" }];
+		const { adapter } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				authMethodId: "cursor_login",
+			},
+		);
+		await flush();
+
+		const methods = agent.sent.flatMap((f) => (f.method ? [f.method] : []));
+		expect(methods.indexOf("authenticate")).toBeLessThan(
+			methods.indexOf("session/new"),
+		);
+		expect(agent.sent.find((f) => f.method === "authenticate")?.params).toEqual(
+			{ methodId: "cursor_login" },
+		);
+		expect(methods).toContain("session/new");
+
+		await adapter.dispose();
+	});
+
+	it("skips authenticate when the agent does not offer the method", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				authMethodId: "cursor_login",
+			},
+		);
+		await flush();
+
+		expect(agent.sent.some((f) => f.method === "authenticate")).toBe(false);
+
+		await adapter.dispose();
+	});
+
+	it("answers Cursor's ask_question from the chat's form", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		const requestId = agent.requestExtension("cursor/ask_question", {
+			toolCallId: "tc-q",
+			questions: [
+				{
+					id: "db",
+					prompt: "Which database?",
+					options: [
+						{ id: "pg", label: "Postgres" },
+						{ id: "redis", label: "Redis" },
+					],
+				},
+			],
+		});
+		await flush();
+
+		const approval = itemsOf(events).find((i) => i.kind === "approval_request");
+		expect(approval).toMatchObject({
+			targetItemId: "tc-q",
+			form: { fields: [{ id: "db", input: "single" }] },
+		});
+		adapter.respondToApproval(approval?.id ?? "", {
+			type: "form",
+			values: { db: "redis" },
+		});
+		await flush();
+
+		expect(agent.responseTo(requestId)?.result).toEqual({
+			outcome: "answered",
+			answers: [{ questionId: "db", selectedOptionIds: ["redis"] }],
+		});
+
+		await adapter.dispose();
+	});
+
+	it("accepts Cursor's create_plan from the chat and replies to update_todos", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		const planId = agent.requestExtension("cursor/create_plan", {
+			toolCallId: "tc-plan",
+			plan: "Do it",
+			todos: [],
+		});
+		const todosId = agent.requestExtension(
+			"cursor/update_todos",
+			{ todos: [] },
+			9004,
+		);
+		await flush();
+
+		expect(agent.responseTo(todosId)?.result).toEqual({
+			outcome: "accepted",
+			todos: [],
+		});
+		const approval = itemsOf(events).find((i) => i.kind === "approval_request");
+		adapter.respondToApproval(approval?.id ?? "", {
+			type: "option",
+			optionId: "accept",
+		});
+		await flush();
+
+		expect(agent.responseTo(planId)?.result).toEqual({ outcome: "accepted" });
 
 		await adapter.dispose();
 	});

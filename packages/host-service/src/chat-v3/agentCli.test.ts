@@ -2,7 +2,12 @@ import { describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { agentCliUnsupported, findOnPath, npmShimTarget } from "./agentCli";
+import {
+	agentCliUnsupported,
+	findOnPath,
+	npmShimTarget,
+	versionedNodeProgram,
+} from "./agentCli";
 
 describe("agentCliUnsupported", () => {
 	it("names the version to install when nothing is found", () => {
@@ -69,6 +74,28 @@ describe("findOnPath", () => {
 			expect(findOnPath("tool", { Path: root })).toBe(join(root, name));
 		} finally {
 			rmSync(root, { recursive: true, force: true });
+		}
+	});
+});
+
+describe("versionedNodeProgram", () => {
+	it("runs the newest version's node and script, as Cursor's launcher does", () => {
+		const dir = mkdtempSync(join(tmpdir(), "cursor-agent-"));
+		try {
+			writeFileSync(join(dir, "cursor-agent.ps1"), "");
+			for (const version of ["2026.04.01-aaa", "2026.05.07-bbb"]) {
+				mkdirSync(join(dir, "versions", version), { recursive: true });
+				writeFileSync(join(dir, "versions", version, "node.exe"), "");
+				writeFileSync(join(dir, "versions", version, "index.js"), "");
+			}
+			const newest = join(dir, "versions", "2026.05.07-bbb");
+			expect(versionedNodeProgram(dir, "cursor-agent")).toEqual({
+				file: join(newest, "node.exe"),
+				args: [join(newest, "index.js")],
+			});
+			expect(versionedNodeProgram(dir, "agy")).toBeNull();
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
 		}
 	});
 });

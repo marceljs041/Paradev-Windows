@@ -54,6 +54,7 @@ import {
 	isSubagentControlCall,
 	isTerminalAirState,
 } from "./air";
+import { cursorApproval, cursorAutoReply } from "./cursor";
 import { type AcpImageSource, imageSourceOf } from "./imageBlocks";
 import { imageDimensions } from "./imageDimensions";
 import type {
@@ -255,6 +256,8 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	>;
 	/** Selected for a new session that asks for no mode, when the agent offers it. */
 	defaultModeId?: string;
+	/** Sent as `authenticate` after `initialize` when the agent offers it; Cursor needs it before `session/new`. */
+	authMethodId?: string;
 	clientApprovalModes?: boolean;
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
@@ -314,6 +317,7 @@ type PendingApproval = {
 	fieldTypes?: Record<string, string | undefined>;
 	selectsOption?: boolean;
 	otherOptionId?: string;
+	outcome?: (decision: Decision) => unknown;
 };
 
 type AcpSessionModes = NonNullable<
@@ -1089,6 +1093,28 @@ export class AcpAdapter implements HarnessAdapter {
 		this.agentCapabilities =
 			negotiated.data.capabilities ?? negotiated.data.agentCapabilities ?? {};
 		this.supportsSteering = negotiated.data._meta?.steering?.supported === true;
+		const methodId = this.options.authMethodId;
+		if (methodId)
+			await this.authenticate(client, methodId, negotiated.data.authMethods);
+	}
+
+	private async authenticate(
+		client: AcpRpcClient,
+		methodId: string,
+		authMethods: unknown[] | undefined,
+	): Promise<void> {
+		if (this.disposed) return;
+		const offered = (authMethods ?? []).some(
+			(method) => (method as { id?: unknown } | null)?.id === methodId,
+		);
+		if (!offered) return;
+		await client
+			.request(
+				"authenticate",
+				{ methodId },
+				this.options.startupTimeoutMs ?? STARTUP_TIMEOUT_MS,
+			)
+			.catch(() => undefined);
 	}
 
 	private async bootstrap(startOptions: HarnessStartOptions): Promise<void> {
@@ -2364,6 +2390,31 @@ export class AcpAdapter implements HarnessAdapter {
 			this.handleElicitation(request);
 			return;
 		}
+		const cursor = cursorApproval(request.method, request.params);
+		if (cursor) {
+			this.raiseApproval({
+				requestId: request.id,
+				turnId: this.resolveTurnId(),
+				outcome: cursor.outcome,
+				item: {
+					id: `approval:${this.mintId()}`,
+					kind: "approval_request",
+					...this.approvalPlacement(
+						(request.params as { sessionId?: string } | undefined)?.sessionId,
+						cursor.toolCallId,
+					),
+					...cursor.item,
+					status: "pending",
+					startedAtMs: this.nextStartMs(),
+				},
+			});
+			return;
+		}
+		const autoReply = cursorAutoReply(request.method, request.params);
+		if (autoReply) {
+			this.client?.respond(request.id, autoReply);
+			return;
+		}
 		if (request.method !== "session/request_permission") {
 			this.client?.respondWithError(
 				request.id,
@@ -2555,6 +2606,7 @@ export class AcpAdapter implements HarnessAdapter {
 		pending: PendingApproval,
 		decision: Decision,
 	): unknown {
+		if (pending.outcome) return pending.outcome(decision);
 		if (pending.selectsOption) {
 			const typed =
 				decision.type === "form"
