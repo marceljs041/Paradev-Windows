@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -20,6 +20,7 @@ import {
 	LuTrash2,
 } from "react-icons/lu";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
+import { getFileManagerMessages } from "renderer/lib/fileManager";
 import type { DashboardSidebarProject } from "../../../../types";
 
 interface DashboardSidebarProjectContextMenuProps {
@@ -49,6 +50,7 @@ export function DashboardSidebarProjectContextMenu({
 	onRename,
 	children,
 }: DashboardSidebarProjectContextMenuProps) {
+	const { i18n } = useLingui();
 	const { preferences, setTagFolderHidden } = useUserPreferences();
 	const hiddenTags = preferences.hiddenTagFolders[projectId] ?? [];
 	const hasCheckout = kind !== "cloud-repo";
@@ -65,7 +67,7 @@ export function DashboardSidebarProjectContextMenu({
 						<ContextMenuSeparator />
 						<ContextMenuItem onSelect={onOpenInFinder}>
 							<LuFolderOpen className="size-4 mr-2" />
-							<Trans>Open in Finder</Trans>
+							{i18n._(getFileManagerMessages().openIn)}
 						</ContextMenuItem>
 						<ContextMenuItem onSelect={onOpenSettings}>
 							<LuSettings className="size-4 mr-2" />

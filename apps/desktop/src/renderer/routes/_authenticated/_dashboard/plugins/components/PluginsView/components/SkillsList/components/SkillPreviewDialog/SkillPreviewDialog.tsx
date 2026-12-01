@@ -29,6 +29,7 @@ import {
 } from "react-icons/lu";
 import { FileEditPane } from "renderer/components/FileEditPane";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
+import { getFileManagerMessages } from "renderer/lib/fileManager";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { SkillIcon } from "renderer/routes/_authenticated/_dashboard/plugins/components/SkillIcon";
 import { useSkillMutations } from "../../hooks/useSkillMutations";
@@ -43,7 +44,8 @@ export function SkillPreviewDialog({
 	skill,
 	onClose,
 }: SkillPreviewDialogProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
+	const fileManager = getFileManagerMessages();
 	const { document, path } = useSkillDocument({ name: skill?.name ?? "" });
 	const { disabledSkills, setEnabled, isBusy } = useSkillMutations();
 	const isEnabled = skill !== null && !disabledSkills.has(skill.name);
@@ -74,13 +76,16 @@ export function SkillPreviewDialog({
 			await electronTrpcClient.external.openInFinder.mutate(path);
 		} catch (error) {
 			toast.error(
-				t({
-					message: `Failed to reveal in Finder: ${errorMessage(
-						error,
-						t({
-							message: "Unknown error",
-						}),
-					)}`,
+				i18n._({
+					...fileManager.revealFailedWithReason,
+					values: {
+						reason: errorMessage(
+							error,
+							t({
+								message: "Unknown error",
+							}),
+						),
+					},
 				}),
 			);
 		}
@@ -210,7 +215,7 @@ export function SkillPreviewDialog({
 										disabled={!path}
 									>
 										<LuFolderOpen className="size-4" />
-										<Trans>Reveal in Finder</Trans>
+										{i18n._(fileManager.revealIn)}
 									</DropdownMenuItem>
 									<DropdownMenuItem
 										onSelect={handleCopyMarkdown}

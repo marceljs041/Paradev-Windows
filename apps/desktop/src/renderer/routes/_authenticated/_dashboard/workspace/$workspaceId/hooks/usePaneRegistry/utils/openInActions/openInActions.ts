@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
 import type { ContextMenuActionConfig, RendererContext } from "@superset/panes";
+import { getFileManagerMessages } from "renderer/lib/fileManager";
 import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import { isWithinWorkspacePath } from "shared/absolute-paths";
 import { terminalContextMenuLinkStore } from "../../components/TerminalPane/contextMenuLinkStore";
@@ -28,7 +29,7 @@ const FILE_LABELS = [
 const FOLDER_LABELS = [
 	msg({ message: "Sidebar" }),
 	msg({ message: "Editor" }),
-	msg({ message: "Finder" }),
+	getFileManagerMessages().name,
 ] as const;
 
 /**
