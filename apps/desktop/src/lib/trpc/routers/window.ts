@@ -5,6 +5,7 @@ import { i18n } from "@superset/i18n";
 import { dialog, Menu } from "electron";
 import { menuEmitter } from "main/lib/menu-events";
 import { getOrg, setOrg } from "main/lib/window-registry/window-registry";
+import { wslFolderFor } from "main/lib/wsl-folders";
 import { getImageMimeType } from "shared/file-types";
 import { z } from "zod";
 import { publicProcedure, router } from "..";
@@ -144,7 +145,7 @@ export const createWindowRouter = () => {
 			.mutation(async ({ ctx, input }) => {
 				const window = ctx.senderWindow;
 				if (!window) {
-					return { canceled: true, path: null };
+					return { canceled: true, path: null, wsl: null };
 				}
 
 				const result = await dialog.showOpenDialog(window, {
@@ -160,10 +161,15 @@ export const createWindowRouter = () => {
 				});
 
 				if (result.canceled || result.filePaths.length === 0) {
-					return { canceled: true, path: null };
+					return { canceled: true, path: null, wsl: null };
 				}
 
-				return { canceled: false, path: result.filePaths[0] };
+				const path = result.filePaths[0] ?? null;
+				return {
+					canceled: false,
+					path,
+					wsl: path ? await wslFolderFor(path, getOrg(window.id)) : null,
+				};
 			}),
 
 		selectImageFile: publicProcedure.mutation(async ({ ctx }) => {

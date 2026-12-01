@@ -21129,6 +21129,9 @@ msgstr "file ini"
 msgid "This file is empty or was deleted."
 msgstr "File ini kosong atau sudah dihapus."
 
+msgid "This folder is in WSL {distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again."
+msgstr "Folder ini ada di WSL {distro}, yang belum disiapkan sebagai host. Siapkan di Pengaturan > Host > Siapkan distro WSL, lalu buka folder ini lagi."
+
 msgid "This GitHub installation is already connected to another Paradev organization. Disconnect it there, or uninstall the Paradev GitHub App, then try again."
 msgstr "Instalasi GitHub ini sudah terhubung ke organisasi Paradev lain. Putuskan di sana, atau copot GitHub App Paradev, lalu coba lagi."
 

@@ -21129,6 +21129,9 @@ msgstr "このファイル"
 msgid "This file is empty or was deleted."
 msgstr "このファイルは空か、削除されています。"
 
+msgid "This folder is in WSL {distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again."
+msgstr "このフォルダーは WSL {distro} 内にありますが、まだホストとしてセットアップされていません。設定 > ホスト > WSL ディストリビューションをセットアップ でセットアップしてから、もう一度フォルダーを開いてください。"
+
 msgid "This GitHub installation is already connected to another Paradev organization. Disconnect it there, or uninstall the Paradev GitHub App, then try again."
 msgstr "このGitHubインストールは別のParadev組織にすでに接続されています。そちらで接続を解除するか、Paradev GitHub Appをアンインストールしてから、もう一度お試しください。"
 

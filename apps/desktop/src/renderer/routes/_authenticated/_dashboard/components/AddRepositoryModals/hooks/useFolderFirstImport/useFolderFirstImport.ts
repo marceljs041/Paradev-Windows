@@ -1,5 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { useCallback } from "react";
+import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
+import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
@@ -21,7 +23,9 @@ export function useFolderFirstImport(options?: {
 }): UseFolderFirstImportResult {
 	const { t } = useLingui();
 	const hostService = useLocalHostService();
-	const { waitForHostReady } = hostService;
+	const { waitForHostReady, machineId, activeHostUrl, activeOrganizationId } =
+		hostService;
+	const relayUrl = useRelayUrl();
 	const finalizeSetup = useFinalizeProjectSetup();
 	const selectDirectory = electronTrpc.window.selectDirectory.useMutation();
 	const requestGitInit = useRequestGitInitConfirm();
@@ -39,6 +43,16 @@ export function useFolderFirstImport(options?: {
 								}),
 							}),
 				waitForHostReady: () => waitForHostReady(),
+				hostUrlFor: (hostId) =>
+					activeOrganizationId
+						? resolveHostUrl({
+								hostId,
+								machineId,
+								activeHostUrl,
+								organizationId: activeOrganizationId,
+								relayUrl,
+							})
+						: null,
 				getClient: getHostServiceClientByUrl,
 				requestGitInit,
 				finalizeSetup,
@@ -48,6 +62,10 @@ export function useFolderFirstImport(options?: {
 					hostUnavailable: () =>
 						getHostServiceUnavailableMessage(hostService, {
 							action: "importFolder",
+						}),
+					wslNotSetUp: (distro) =>
+						t({
+							message: `This folder is in WSL ${distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again.`,
 						}),
 					cloudUnreachable: (first) =>
 						t({
@@ -61,6 +79,10 @@ export function useFolderFirstImport(options?: {
 			}),
 		[
 			waitForHostReady,
+			machineId,
+			activeHostUrl,
+			activeOrganizationId,
+			relayUrl,
 			finalizeSetup,
 			hostService,
 			onError,

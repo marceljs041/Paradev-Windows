@@ -35,6 +35,7 @@ function startImport(overrides: Partial<ImportFolderFirstDeps> = {}) {
 	return importFolderFirst({
 		pickDirectory: async () => ({ canceled: false, path: repoPath }),
 		waitForHostReady: async () => hostUrl,
+		hostUrlFor: (hostId) => `https://relay/hosts/${hostId}`,
 		getClient: (url) => {
 			clientUrls.push(url);
 			return {
@@ -49,6 +50,7 @@ function startImport(overrides: Partial<ImportFolderFirstDeps> = {}) {
 		finalizeSetup: finalizeSetupMock,
 		messages: {
 			hostUnavailable: () => "host unavailable",
+			wslNotSetUp: (distro) => `not set up: ${distro}`,
 			cloudUnreachable: (first) =>
 				`Couldn't reach cloud for ${first.url}: ${first.message}`,
 			multipleProjects: (candidates) => `multiple: ${candidates.length}`,
@@ -136,5 +138,35 @@ describe("importFolderFirst", () => {
 		expect(createMock).not.toHaveBeenCalled();
 		expect(finalizeSetupMock).not.toHaveBeenCalled();
 		expect(onError).not.toHaveBeenCalled();
+	});
+
+	it("imports a folder inside WSL on the distro's host, at its Linux path", async () => {
+		const waitForHostReady = mock(async () => hostUrl);
+		await startImport({
+			pickDirectory: async () => ({
+				canceled: false,
+				path: "\\wsl.localhostUbuntuhomeme\repo",
+				wsl: { distro: "Ubuntu", linuxPath: "/home/me/repo", hostId: "abc" },
+			}),
+			waitForHostReady,
+		});
+		expect(waitForHostReady).not.toHaveBeenCalled();
+		expect(clientUrls).toEqual(["https://relay/hosts/abc"]);
+		expect(findByPathMock).toHaveBeenCalledWith({ repoPath: "/home/me/repo" });
+	});
+
+	it("asks to set up a WSL distro that is not a host yet", async () => {
+		const onError = mock(() => undefined);
+		const result = await startImport({
+			pickDirectory: async () => ({
+				canceled: false,
+				path: "\\wsl.localhostDebiansrv",
+				wsl: { distro: "Debian", linuxPath: "/srv", hostId: null },
+			}),
+			onError,
+		});
+		expect(result).toBeNull();
+		expect(onError).toHaveBeenCalledWith("not set up: Debian");
+		expect(clientUrls).toEqual([]);
 	});
 });

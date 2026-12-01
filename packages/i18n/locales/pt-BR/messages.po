@@ -21129,6 +21129,9 @@ msgstr "este arquivo"
 msgid "This file is empty or was deleted."
 msgstr "Este arquivo está vazio ou foi excluído."
 
+msgid "This folder is in WSL {distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again."
+msgstr "Esta pasta está no WSL {distro}, que ainda não está configurado como host. Configure-o em Configurações > Hosts > Configurar uma distribuição WSL e abra a pasta novamente."
+
 msgid "This GitHub installation is already connected to another Paradev organization. Disconnect it there, or uninstall the Paradev GitHub App, then try again."
 msgstr "Esta instalação do GitHub já está conectada a outra organização do Paradev. Desconecte lá ou desinstale o GitHub App do Paradev e tente de novo."
 

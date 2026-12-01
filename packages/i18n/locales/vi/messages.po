@@ -21129,6 +21129,9 @@ msgstr "tệp này"
 msgid "This file is empty or was deleted."
 msgstr "Tệp này rỗng hoặc đã bị xóa."
 
+msgid "This folder is in WSL {distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again."
+msgstr "Thư mục này nằm trong WSL {distro}, bản phân phối này chưa được thiết lập làm máy chủ. Hãy thiết lập trong Cài đặt > Máy chủ > Thiết lập bản phân phối WSL, rồi mở lại thư mục."
+
 msgid "This GitHub installation is already connected to another Paradev organization. Disconnect it there, or uninstall the Paradev GitHub App, then try again."
 msgstr "Bản cài đặt GitHub này đã kết nối với một tổ chức Paradev khác. Hãy ngắt kết nối ở đó, hoặc gỡ Paradev GitHub App, rồi thử lại."
 

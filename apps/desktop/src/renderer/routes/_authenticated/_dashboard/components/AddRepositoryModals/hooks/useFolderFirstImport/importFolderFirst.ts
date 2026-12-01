@@ -14,9 +14,22 @@ export type FolderImportClient = {
 	>;
 };
 
+/** A picked folder inside a WSL distro; `hostId` is null until the distro is set up as a host. */
+export interface PickedWslFolder {
+	distro: string;
+	linuxPath: string;
+	hostId: string | null;
+}
+
 export interface ImportFolderFirstDeps {
-	pickDirectory: () => Promise<{ canceled: boolean; path?: string | null }>;
+	pickDirectory: () => Promise<{
+		canceled: boolean;
+		path?: string | null;
+		wsl?: PickedWslFolder | null;
+	}>;
 	waitForHostReady: () => Promise<string | null>;
+	/** The URL of another host, such as a WSL distro's. */
+	hostUrlFor: (hostId: string) => string | null;
 	getClient: (hostUrl: string) => FolderImportClient;
 	requestGitInit: (repoPath: string) => Promise<boolean>;
 	finalizeSetup: (hostUrl: string, result: ProjectSetupResult) => void;
@@ -24,6 +37,7 @@ export interface ImportFolderFirstDeps {
 	onMultipleProjects?: (input: { candidates: MatchingProject[] }) => void;
 	messages: {
 		hostUnavailable: () => string;
+		wslNotSetUp: (distro: string) => string;
 		cloudUnreachable: (first: { url: string; message: string }) => string;
 		multipleProjects: (candidates: MatchingProject[]) => string;
 	};
@@ -32,6 +46,7 @@ export interface ImportFolderFirstDeps {
 export async function importFolderFirst({
 	pickDirectory,
 	waitForHostReady,
+	hostUrlFor,
 	getClient,
 	requestGitInit,
 	finalizeSetup,
@@ -42,16 +57,27 @@ export async function importFolderFirst({
 	// Pick the folder first — the native dialog is a local Electron call and
 	// must not wait on the host service. Only the registration below needs it.
 	let repoPath: string;
+	let wsl: PickedWslFolder | null;
 	try {
 		const picked = await pickDirectory();
 		if (picked.canceled || !picked.path) return null;
 		repoPath = picked.path;
+		wsl = picked.wsl ?? null;
 	} catch (err) {
 		onError?.(err instanceof Error ? err.message : String(err));
 		return null;
 	}
 
-	const activeHostUrl = await waitForHostReady();
+	// A folder inside WSL belongs to that distro's host, at its Linux path:
+	// the Windows host would run git across the file share.
+	if (wsl && !wsl.hostId) {
+		onError?.(messages.wslNotSetUp(wsl.distro));
+		return null;
+	}
+	if (wsl) repoPath = wsl.linuxPath;
+	const activeHostUrl = wsl?.hostId
+		? hostUrlFor(wsl.hostId)
+		: await waitForHostReady();
 	if (!activeHostUrl) {
 		onError?.(messages.hostUnavailable());
 		return null;
