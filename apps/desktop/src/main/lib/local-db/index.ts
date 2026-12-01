@@ -14,6 +14,7 @@ import {
 	SUPERSET_HOME_DIR,
 	SUPERSET_SENSITIVE_FILE_MODE,
 } from "../app-environment";
+import { restrictToOwner } from "../owner-only-acl";
 import { applyLegacyHomeMove } from "./legacy-home-paths";
 
 const DB_PATH = join(SUPERSET_HOME_DIR, "local.db");
@@ -82,6 +83,7 @@ try {
 } catch {
 	// Best-effort; directory permissions should still protect the DB.
 }
+void restrictToOwner(DB_PATH).catch(() => {});
 sqlite.pragma("journal_mode = WAL");
 sqlite.pragma("foreign_keys = OFF");
 sqlite.function("uuid_v4", () => randomUUID());
