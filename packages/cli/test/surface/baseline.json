@@ -1482,6 +1482,12 @@
 			"sandbox": false,
 			"options": [
 				{
+					"name": "cli-tarball",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
 					"name": "name",
 					"aliases": [],
 					"type": "string",
@@ -1509,6 +1515,42 @@
 			"args": [
 				{
 					"name": "target",
+					"required": true
+				}
+			]
+		},
+		"hosts add-wsl": {
+			"runnable": true,
+			"sandbox": false,
+			"options": [
+				{
+					"name": "cli-tarball",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "name",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "org",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "yes",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
+			"args": [
+				{
+					"name": "distro",
 					"required": true
 				}
 			]

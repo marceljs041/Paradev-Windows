@@ -21,7 +21,19 @@ const ESC_BYTE = 0x1b;
 const BACKSLASH_BYTE = 0x5c;
 
 /** Shells whose wrapper files inject OSC 133 markers. */
-export const SHELLS_WITH_READY_MARKER = new Set(["zsh", "bash", "fish"]);
+export const SHELLS_WITH_READY_MARKER = new Set([
+	"zsh",
+	"bash",
+	"fish",
+	"powershell",
+	"pwsh",
+]);
+
+/** `zsh` for `/bin/zsh`, `powershell` for `C:\...\PowerShell.exe`. */
+export function shellNameOf(shell: string): string {
+	const base = shell.split(/[\\/]/).pop() || shell;
+	return base.replace(/\.exe$/i, "").toLowerCase();
+}
 
 /**
  * Mutable state for the byte-by-byte scanner.

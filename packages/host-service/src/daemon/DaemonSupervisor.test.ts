@@ -1419,6 +1419,8 @@ function isProcessAliveForTest(pid: number): boolean {
 }
 
 describe("ptyDaemonSocketPath", () => {
+	const posixSocketPath = (org: string, env: NodeJS.ProcessEnv) =>
+		ptyDaemonSocketPath(org, env, "linux");
 	const ORG = "org-socket-path";
 	const legacyPath = () => {
 		const shortId = createHash("sha256").update(ORG).digest("hex").slice(0, 12);
@@ -1426,11 +1428,9 @@ describe("ptyDaemonSocketPath", () => {
 	};
 
 	test("default production homes keep the legacy org-only path", () => {
-		expect(ptyDaemonSocketPath(ORG, { NODE_ENV: "production" })).toBe(
-			legacyPath(),
-		);
+		expect(posixSocketPath(ORG, { NODE_ENV: "production" })).toBe(legacyPath());
 		expect(
-			ptyDaemonSocketPath(ORG, {
+			posixSocketPath(ORG, {
 				NODE_ENV: "production",
 				SUPERSET_HOME_DIR: path.join(os.homedir(), ".paradev"),
 			}),
@@ -1438,18 +1438,18 @@ describe("ptyDaemonSocketPath", () => {
 	});
 
 	test("equivalent spellings of one custom home share a socket", () => {
-		const canonical = ptyDaemonSocketPath(ORG, {
+		const canonical = posixSocketPath(ORG, {
 			NODE_ENV: "production",
 			SUPERSET_HOME_DIR: "/tmp/custom-home-alias",
 		});
 		expect(
-			ptyDaemonSocketPath(ORG, {
+			posixSocketPath(ORG, {
 				NODE_ENV: "production",
 				SUPERSET_HOME_DIR: "/tmp/custom-home-alias/",
 			}),
 		).toBe(canonical);
 		expect(
-			ptyDaemonSocketPath(ORG, {
+			posixSocketPath(ORG, {
 				NODE_ENV: "production",
 				SUPERSET_HOME_DIR: "/tmp/elsewhere/../custom-home-alias",
 			}),
@@ -1463,7 +1463,7 @@ describe("ptyDaemonSocketPath", () => {
 		// the manifest's stored socketPath, so this costs no continuity.
 		for (const NODE_ENV of ["production", "test", undefined]) {
 			expect(
-				ptyDaemonSocketPath(ORG, {
+				posixSocketPath(ORG, {
 					NODE_ENV,
 					SUPERSET_HOME_DIR: "/tmp/custom-home-a",
 				}),
@@ -1472,22 +1472,22 @@ describe("ptyDaemonSocketPath", () => {
 	});
 
 	test("test-runner contexts require an isolated home", () => {
-		expect(() => ptyDaemonSocketPath(ORG, { NODE_ENV: "test" })).toThrow(
+		expect(() => posixSocketPath(ORG, { NODE_ENV: "test" })).toThrow(
 			/isolated temp dir/,
 		);
 		expect(() =>
-			ptyDaemonSocketPath(ORG, {
+			posixSocketPath(ORG, {
 				NODE_ENV: "test",
 				SUPERSET_HOME_DIR: path.join(os.homedir(), ".paradev"),
 			}),
 		).toThrow(/isolated temp dir/);
 		expect(() =>
-			ptyDaemonSocketPath(ORG, {
+			posixSocketPath(ORG, {
 				NODE_TEST_CONTEXT: "child-v8",
 			} as NodeJS.ProcessEnv),
 		).toThrow(/isolated temp dir/);
 		expect(
-			ptyDaemonSocketPath(ORG, {
+			posixSocketPath(ORG, {
 				NODE_ENV: "test",
 				SUPERSET_HOME_DIR: "/tmp/isolated-test-home",
 			}),
@@ -1495,11 +1495,11 @@ describe("ptyDaemonSocketPath", () => {
 	});
 
 	test("non-default development homes get their own stable daemon socket", () => {
-		const a = ptyDaemonSocketPath(ORG, {
+		const a = posixSocketPath(ORG, {
 			NODE_ENV: "development",
 			SUPERSET_HOME_DIR: "/tmp/home-a",
 		});
-		const b = ptyDaemonSocketPath(ORG, {
+		const b = posixSocketPath(ORG, {
 			NODE_ENV: "development",
 			SUPERSET_HOME_DIR: "/tmp/home-b",
 		});
@@ -1507,7 +1507,7 @@ describe("ptyDaemonSocketPath", () => {
 		expect(b).not.toBe(legacyPath());
 		expect(a).not.toBe(b);
 		expect(
-			ptyDaemonSocketPath(ORG, {
+			posixSocketPath(ORG, {
 				NODE_ENV: "development",
 				SUPERSET_HOME_DIR: "/tmp/home-a",
 			}),
@@ -1515,11 +1515,11 @@ describe("ptyDaemonSocketPath", () => {
 	});
 
 	test("development with a default home keeps the legacy org-only path", () => {
-		expect(ptyDaemonSocketPath(ORG, { NODE_ENV: "development" })).toBe(
+		expect(posixSocketPath(ORG, { NODE_ENV: "development" })).toBe(
 			legacyPath(),
 		);
 		expect(
-			ptyDaemonSocketPath(ORG, {
+			posixSocketPath(ORG, {
 				NODE_ENV: "development",
 				SUPERSET_HOME_DIR: `${path.join(os.homedir(), ".paradev")}/../.paradev/`,
 			}),
@@ -1527,11 +1527,31 @@ describe("ptyDaemonSocketPath", () => {
 	});
 
 	test("stays under Darwin's 104-byte sun_path limit for long worktree homes", () => {
-		const socket = ptyDaemonSocketPath("a1b2c3d4-e5f6-7890-abcd-ef1234567890", {
+		const socket = posixSocketPath("a1b2c3d4-e5f6-7890-abcd-ef1234567890", {
 			NODE_ENV: "development",
 			SUPERSET_HOME_DIR:
 				"/Users/someone/.superset/worktrees/0123456789abcdef-0123/very-long-branch-name-for-a-feature/paradev-dev-data",
 		});
 		expect(Buffer.byteLength(socket)).toBeLessThan(104);
+	});
+
+	test("Windows uses a named pipe namespaced like the socket path", () => {
+		const env = { NODE_ENV: "production" };
+		const pipe = ptyDaemonSocketPath(ORG, env, "win32");
+		expect(pipe).toMatch(/^\\\\\.\\pipe\\superset-ptyd-[0-9a-f]{12}$/);
+		expect(
+			ptyDaemonSocketPath(
+				ORG,
+				{ NODE_ENV: "production", SUPERSET_HOME_DIR: "/tmp/custom-home-a" },
+				"win32",
+			),
+		).not.toBe(pipe);
+		expect(
+			ptyDaemonSocketPath(
+				ORG,
+				{ NODE_ENV: "production", SUPERSET_RUN_DIR: "/tmp/run" },
+				"win32",
+			),
+		).not.toBe(pipe);
 	});
 });

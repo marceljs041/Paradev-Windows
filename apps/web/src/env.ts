@@ -36,6 +36,8 @@ export const env = createEnv({
 		NEXT_PUBLIC_DOCS_URL: z.string().url(),
 		NEXT_PUBLIC_ADMIN_URL: z.string().url().optional(),
 		NEXT_PUBLIC_POSTHOG_KEY: z.string(),
+		// "true" on a self-hosted server: email and password sign-in in place of OAuth.
+		NEXT_PUBLIC_SELF_HOSTED: z.enum(["true", "false"]).default("false"),
 		NEXT_PUBLIC_POSTHOG_HOST: z.string().url(),
 		NEXT_PUBLIC_SENTRY_DSN_WEB: z.string().optional(),
 		NEXT_PUBLIC_SENTRY_ENVIRONMENT: z
@@ -53,6 +55,7 @@ export const env = createEnv({
 		NEXT_PUBLIC_DOCS_URL: process.env.NEXT_PUBLIC_DOCS_URL,
 		NEXT_PUBLIC_ADMIN_URL: process.env.NEXT_PUBLIC_ADMIN_URL,
 		NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
+		NEXT_PUBLIC_SELF_HOSTED: process.env.NEXT_PUBLIC_SELF_HOSTED,
 		NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST,
 		NEXT_PUBLIC_SENTRY_DSN_WEB: process.env.NEXT_PUBLIC_SENTRY_DSN_WEB,
 		NEXT_PUBLIC_SENTRY_ENVIRONMENT: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,

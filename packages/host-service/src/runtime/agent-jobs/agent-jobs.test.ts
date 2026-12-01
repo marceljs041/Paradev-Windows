@@ -46,10 +46,25 @@ beforeEach(() => {
 	runner = newRunner();
 });
 
-afterEach(() => {
+// Windows refuses to delete a dir that is the cwd of a process, and a killed
+// job's processes exit a little after kill() returns.
+async function removeDir(dir: string): Promise<void> {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			rmSync(dir, { recursive: true, force: true });
+			return;
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code !== "EBUSY" || attempt >= 40)
+				throw error;
+			await new Promise((resolve) => setTimeout(resolve, 50));
+		}
+	}
+}
+
+afterEach(async () => {
 	runner.stopAll();
-	rmSync(root, { recursive: true, force: true });
-	rmSync(cwd, { recursive: true, force: true });
+	await removeDir(root);
+	await removeDir(cwd);
 });
 
 describe("AgentJobRunner", () => {

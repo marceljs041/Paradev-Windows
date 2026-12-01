@@ -40,6 +40,34 @@ export function createPostHogConfig(
 	};
 }
 
+/**
+ * Applies a self-hosted server's flags over PostHog's answers. A build with no
+ * PostHog key starts an offline client first, which sends nothing and only
+ * holds the overrides.
+ */
+export function applyFeatureFlagOverrides(overrides: {
+	flags: string[];
+	payloads: Record<string, string[]>;
+}) {
+	if (!(posthogFull as { __loaded?: boolean }).__loaded) {
+		posthogFull.init("phc_self_hosted_offline", {
+			api_host: "http://127.0.0.1:9",
+			advanced_disable_flags: true,
+			opt_out_capturing_by_default: true,
+			disable_session_recording: true,
+			disable_surveys: true,
+			autocapture: false,
+			capture_pageview: false,
+			capture_pageleave: false,
+			persistence: "memory",
+		});
+	}
+	posthogFull.featureFlags.overrideFeatureFlags({
+		flags: Object.fromEntries(overrides.flags.map((flag) => [flag, true])),
+		payloads: overrides.payloads,
+	});
+}
+
 export function initPostHog() {
 	if (!env.NEXT_PUBLIC_POSTHOG_KEY) {
 		console.log("[posthog] No key configured, skipping");

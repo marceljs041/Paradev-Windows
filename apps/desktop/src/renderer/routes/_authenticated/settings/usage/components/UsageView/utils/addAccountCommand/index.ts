@@ -1,1 +1,1 @@
-export { addAccountCommand } from "./addAccountCommand";
+export { addAccountCommand, profileDir } from "./addAccountCommand";

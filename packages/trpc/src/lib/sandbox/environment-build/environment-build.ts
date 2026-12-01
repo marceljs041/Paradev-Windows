@@ -3,6 +3,7 @@ import type { ResolvedPhase } from "@superset/shared/project-config";
 import { sandboxRepositoryPath } from "@superset/shared/sandbox/contract";
 import type { NetworkPolicy } from "@vercel/sandbox";
 import { FatalError } from "workflow";
+import { env } from "../../../env";
 import { resolveEnvironment } from "../../../router/environment/resolve-environment";
 import { deriveSandboxCredentials } from "../credentials";
 import { environmentHooks } from "../repo-hooks";
@@ -15,7 +16,9 @@ import {
 import type { BuildCheckout } from "./policy";
 
 const BUILD_AUTHOR = { name: "Paradev", email: "noreply@superset.sh" };
-export const BOX_READY_MS = 45_000;
+/** An EC2 box launches and starts its agent in minutes, not seconds. */
+export const BOX_READY_MS =
+	env.SANDBOX_PROVIDER === "aws" ? 5 * 60_000 : 45_000;
 
 export function buildBoxName(buildId: string): string {
 	return `envb-${buildId.replaceAll("-", "").slice(0, 24)}`;

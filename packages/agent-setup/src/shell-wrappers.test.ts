@@ -410,7 +410,15 @@ echo wrapper
 
 	it("returns empty args for unrecognized shells", () => {
 		expect(getShellArgs("/bin/csh")).toEqual([]);
-		expect(getShellArgs("powershell")).toEqual([]);
+		expect(getShellArgs("powershell", TEST_PATHS, "linux")).toEqual([]);
+	});
+
+	it("starts Windows PowerShell with the prompt marker and BIN_DIR first", () => {
+		const args = getShellArgs("powershell.exe", TEST_PATHS, "win32");
+		expect(args.slice(0, 3)).toEqual(["-NoLogo", "-NoExit", "-Command"]);
+		expect(args[3]).toContain("]133;A");
+		expect(args[3]).toContain(`'${TEST_PATHS.BIN_DIR}'`);
+		expect(args[3]).not.toContain('"');
 	});
 
 	it("zsh BIN_DIR survives a late precmd PATH reset from user .zlogin", () => {
@@ -873,5 +881,19 @@ export SUPERSET_WORKSPACE_PATH="/wrong/path"
 				expect(wrapper).toContain("\\033]133;A\\007");
 			}
 		});
+	});
+});
+
+describe("getCommandShellArgs on Windows shells", () => {
+	it("runs commands with each shell's own flags", () => {
+		const paths = { BIN_DIR: "bin", ZSH_DIR: "zsh", BASH_DIR: "bash" };
+		expect(
+			getCommandShellArgs("C:\\Windows\\system32\\cmd.exe", "claude", paths),
+		).toEqual(["/d", "/s", "/c", "claude"]);
+		expect(getCommandShellArgs("pwsh.exe", "claude", paths)).toEqual([
+			"-NoLogo",
+			"-Command",
+			"claude",
+		]);
 	});
 });

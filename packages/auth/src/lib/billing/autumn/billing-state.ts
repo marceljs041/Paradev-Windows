@@ -1,4 +1,5 @@
 import {
+	MACHINE_SIZES,
 	type MachineSize,
 	PLAN_METADATA,
 	type PlanTier,
@@ -46,6 +47,26 @@ export interface OrganizationBilling {
 	gatedMachineSizes: MachineSize[];
 	environmentLimit: EnvironmentLimit;
 }
+
+/** What a self-hosted server with BILLING_PROVIDER=none reports for every organization. */
+export const BILLING_DISABLED_STATE: OrganizationBilling = {
+	tier: "enterprise",
+	autumnPlanId: null,
+	status: "active",
+	cancelAt: null,
+	scheduledPlanId: null,
+	scheduledAt: null,
+	periodStart: null,
+	periodEnd: null,
+	startedAt: null,
+	billingInterval: null,
+	lapsed: false,
+	paymentState: { kind: "ok" },
+	cloudUsage: null,
+	planTier: "enterprise",
+	gatedMachineSizes: [...MACHINE_SIZES],
+	environmentLimit: "unlimited",
+};
 
 type AutumnCustomer = Awaited<ReturnType<typeof getAutumnCustomer>>;
 

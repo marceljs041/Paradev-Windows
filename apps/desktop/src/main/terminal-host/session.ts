@@ -20,6 +20,7 @@ import {
 	SHELLS_WITH_READY_MARKER,
 	type ShellReadyScanState,
 	scanForShellReady,
+	shellNameOf,
 } from "@superset/shared/shell-ready-scanner";
 import { DEFAULT_TERMINAL_SCROLLBACK } from "shared/constants";
 import { raceWithAbort, throwIfAborted } from "../lib/terminal/abort";
@@ -52,6 +53,8 @@ import {
  * Prevents indefinite hang when continuous output (e.g., tail -f) keeps the queue non-empty.
  */
 const ATTACH_FLUSH_TIMEOUT_MS = 500;
+
+const POSIX_SHELLS = new Set(["bash", "zsh", "sh", "fish"]);
 
 /**
  * Maximum bytes allowed in subprocess stdin queue.
@@ -215,7 +218,15 @@ export class Session {
 		this.workspaceId = options.workspaceId;
 		this.paneId = options.paneId;
 		this.tabId = options.tabId;
-		this.shell = options.shell || this.getDefaultShell();
+		// Commands built for a Windows host use cmd.exe syntax; a POSIX shell
+		// asked for by name keeps its own.
+		const requestedShell = options.shell || this.getDefaultShell();
+		this.shell =
+			options.command &&
+			process.platform === "win32" &&
+			!POSIX_SHELLS.has(shellNameOf(requestedShell))
+				? process.env.COMSPEC || "cmd.exe"
+				: requestedShell;
 		this.command = options.command;
 		this.createdAt = new Date();
 		this.lastAttachedAt = new Date();
@@ -229,7 +240,7 @@ export class Session {
 
 		// zsh/bash/fish get shell-ready markers via our wrappers in
 		// shell-wrappers.ts. Other shells skip the gating entirely.
-		const shellName = this.shell.split("/").pop() || this.shell;
+		const shellName = shellNameOf(this.shell);
 		this.shellReadyState = SHELLS_WITH_READY_MARKER.has(shellName)
 			? "pending"
 			: "unsupported";
@@ -1076,7 +1087,7 @@ export class Session {
 		this.subprocess = null;
 		this.subprocessReady = false;
 		this.subprocessDecoder = null;
-		const shellName = this.shell.split("/").pop() || this.shell;
+		const shellName = shellNameOf(this.shell);
 		this.shellReadyState = SHELLS_WITH_READY_MARKER.has(shellName)
 			? "pending"
 			: "unsupported";

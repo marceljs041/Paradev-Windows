@@ -16,6 +16,14 @@
 			"types": "./dist-types/process-tree.d.ts",
 			"default": "./src/process-tree.ts"
 		},
+		"./ipc-endpoint": {
+			"types": "./dist-types/ipc-endpoint.d.ts",
+			"default": "./src/ipc-endpoint.ts"
+		},
+		"./pty-args": {
+			"types": "./dist-types/pty-args.d.ts",
+			"default": "./src/pty-args.ts"
+		},
 		"./trustd-probe": {
 			"types": "./dist-types/trustd-probe.d.ts",
 			"default": "./src/trustd-probe.ts"

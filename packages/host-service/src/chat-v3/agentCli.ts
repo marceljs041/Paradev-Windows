@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
-import { accessSync, constants, statSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { accessSync, constants, readFileSync, statSync } from "node:fs";
+import { delimiter, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { getBinDir } from "@superset/agent-setup";
 import { coerce, gte } from "semver";
@@ -34,17 +34,97 @@ function candidateNames(binary: string): string[] {
 	return WIN32_DIRECT_EXEC_EXTENSIONS.map((ext) => binary + ext);
 }
 
+const NPM_SHIM_EXE_TARGET = /"%dp0%\\([^"]+\.exe)"/i;
+
+/** npm installs a `.cmd` shim on Windows; a native CLI's shim runs an `.exe` inside the package. */
+export function npmShimTarget(
+	shimPath: string,
+	readShim: (path: string) => string = (path) => readFileSync(path, "utf8"),
+): string | null {
+	try {
+		const relative = readShim(shimPath).match(NPM_SHIM_EXE_TARGET)?.[1];
+		if (!relative) return null;
+		const target = join(dirname(shimPath), ...relative.split(/[\\/]/));
+		return isExecutableFile(target) ? target : null;
+	} catch {
+		return null;
+	}
+}
+
+function pathEntries(env: NodeJS.ProcessEnv): string[] {
+	const key =
+		Object.keys(env).find((name) => name.toUpperCase() === "PATH") ?? "PATH";
+	return (env[key] ?? "").split(delimiter);
+}
+
 export function findOnPath(
 	binary: string,
 	env: NodeJS.ProcessEnv,
 ): string | null {
-	for (const dir of (env.PATH ?? "").split(delimiter)) {
+	for (const dir of pathEntries(env)) {
 		if (!dir) continue;
 		for (const name of candidateNames(binary)) {
 			if (isExecutableFile(join(dir, name))) return join(dir, name);
 		}
+		if (process.platform === "win32") {
+			const target = npmShimTarget(join(dir, `${binary}.cmd`));
+			if (target) return target;
+		}
 	}
 	return null;
+}
+
+export interface WindowsProgram {
+	file: string;
+	args: string[];
+}
+
+const NPM_SHIM_NODE_SCRIPT = /"%dp0%\\([^"]+\.[cm]?js)"/i;
+
+/**
+ * How to start `binary` on Windows with no shell in between: an `.exe` on
+ * PATH, the `.exe` an npm shim runs, or node plus the script a JavaScript npm
+ * shim runs.
+ */
+export function resolveWindowsProgram(
+	binary: string,
+	env: NodeJS.ProcessEnv,
+	readShim: (path: string) => string = (path) => readFileSync(path, "utf8"),
+): WindowsProgram | null {
+	if (/[\\/]/.test(binary)) {
+		return /\.(exe|com)$/i.test(binary) && isExecutableFile(binary)
+			? { file: binary, args: [] }
+			: null;
+	}
+	const direct = findOnPath(binary, env);
+	if (direct) return { file: direct, args: [] };
+	for (const dir of pathEntries(env)) {
+		if (!dir) continue;
+		let shim: string;
+		try {
+			shim = readShim(join(dir, `${binary}.cmd`));
+		} catch {
+			continue;
+		}
+		const relative = shim.match(NPM_SHIM_NODE_SCRIPT)?.[1];
+		if (!relative) continue;
+		const script = join(dir, ...relative.split(/[\\/]/));
+		const bundledNode = join(dir, "node.exe");
+		const node = isExecutableFile(bundledNode)
+			? bundledNode
+			: findOnPath("node", env);
+		if (!node || !isFile(script)) return null;
+		return { file: node, args: [script] };
+	}
+	return null;
+}
+
+function isFile(path: string): boolean {
+	try {
+		return statSync(path).isFile();
+	} catch {
+		return false;
+	}
 }
 
 function supersetWrapper(binary: string): string | null {

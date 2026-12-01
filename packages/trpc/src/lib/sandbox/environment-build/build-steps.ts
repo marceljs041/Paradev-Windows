@@ -15,7 +15,7 @@ import {
 	readBuildCommand,
 	startBuildCommand,
 	stopBuildBox,
-} from "../vercel";
+} from "../provider";
 import {
 	BOX_READY_MS,
 	BuildFailure,

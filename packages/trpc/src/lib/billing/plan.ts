@@ -1,4 +1,4 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
+import { billingDisabled, billingUsesAutumn } from "@superset/auth/autumn";
 import {
 	organizationEnvironmentLimitFromAutumn,
 	organizationGatedMachineSizesFromAutumn,
@@ -27,7 +27,9 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 export async function organizationPlan(
 	organizationId: string,
 ): Promise<PlanTier> {
-	if (billingUsesAutumn) return organizationPlanFromAutumn(organizationId);
+	if (billingDisabled || billingUsesAutumn) {
+		return organizationPlanFromAutumn(organizationId);
+	}
 	const [subscription] = await db
 		.select({ plan: subscriptions.plan, status: subscriptions.status })
 		.from(subscriptions)
@@ -51,9 +53,10 @@ export interface OrganizationMachineSizes {
 export async function organizationMachineSizes(
 	organizationId: string,
 ): Promise<OrganizationMachineSizes> {
-	const gated = billingUsesAutumn
-		? await organizationGatedMachineSizesFromAutumn(organizationId)
-		: [];
+	const gated =
+		billingDisabled || billingUsesAutumn
+			? await organizationGatedMachineSizesFromAutumn(organizationId)
+			: [];
 	const sizes = offeredMachineSizes(gated);
 	return { sizes, defaultSize: defaultMachineSize(sizes) };
 }
@@ -76,9 +79,10 @@ export async function resolveMachineSize(
 export async function organizationEnvironmentLimit(
 	organizationId: string,
 ): Promise<number> {
-	const limit = billingUsesAutumn
-		? await organizationEnvironmentLimitFromAutumn(organizationId)
-		: null;
+	const limit =
+		billingDisabled || billingUsesAutumn
+			? await organizationEnvironmentLimitFromAutumn(organizationId)
+			: null;
 	if (limit === "unlimited") return Number.POSITIVE_INFINITY;
 	return limit ?? DEFAULT_ENVIRONMENT_LIMIT;
 }

@@ -43,6 +43,8 @@ export const env = createEnv({
 		VERCEL_AI_GATEWAY_KEY: z.string().min(1).optional(),
 		// Optional: page thumbnails are skipped wherever this is unset.
 		CLOUDFLARE_BROWSER_RENDERING_TOKEN: z.string().min(1).optional(),
+		// "true" on a self-hosted server: product feature flags default on.
+		SELF_HOSTED: z.enum(["true", "false"]).default("false"),
 		POSTHOG_API_KEY: z.string(),
 		POSTHOG_API_HOST: z.string().url().default("https://us.posthog.com"),
 		POSTHOG_PROJECT_ID: z.string(),
@@ -71,6 +73,25 @@ export const env = createEnv({
 		VERCEL_SANDBOX_PROJECT_ID: z.string().min(1),
 		// Set by Vercel on every deployment; unset in local dev.
 		VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
+		// Where cloud workspace boxes run: Vercel Sandbox, or EC2 instances in
+		// your own AWS account (deploy/selfhost/aws). The AWS_BOX_* values are
+		// read only by the aws provider.
+		SANDBOX_PROVIDER: z.enum(["vercel", "aws"]).default("vercel"),
+		AWS_BOX_REGION: z.string().min(1).optional(),
+		AWS_BOX_ACCESS_KEY_ID: z.string().min(1).optional(),
+		AWS_BOX_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+		// The box AMI built by deploy/selfhost/aws/build-box-ami.ts.
+		AWS_BOX_AMI_ID: z.string().min(1).optional(),
+		AWS_BOX_SUBNET_ID: z.string().min(1).optional(),
+		AWS_BOX_SECURITY_GROUP_ID: z.string().min(1).optional(),
+		// JSON {"<vcpus>": "<instance type>"}; the defaults are in aws/instance-types.ts.
+		AWS_BOX_INSTANCE_TYPES: z.string().min(1).optional(),
+		AWS_BOX_SPOT: z.enum(["true", "false"]).default("false"),
+		AWS_BOX_DISK_GB: z.coerce.number().int().min(20).default(30),
+		// Signs the per-box secret the API presents to each box's agent.
+		AWS_BOX_CONTROL_SECRET: z.string().min(32).optional(),
+		// host:port of the credential egress proxy, reachable from the boxes.
+		AWS_BOX_EGRESS_PROXY: z.string().min(1).optional(),
 		// Shared with the gate Worker: signs the tickets clients present
 		// there and derives the secret each sandbox's host-service is booted with.
 		SANDBOX_GATE_SECRET: z.string().min(32),

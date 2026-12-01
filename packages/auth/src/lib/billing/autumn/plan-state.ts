@@ -1,6 +1,11 @@
 import type { MachineSize, PlanTier } from "@superset/shared/billing";
 import { AutumnError } from "autumn-js";
-import { billingFromCustomer, type OrganizationBilling } from "./billing-state";
+import { billingDisabled } from "../../../autumn";
+import {
+	BILLING_DISABLED_STATE,
+	billingFromCustomer,
+	type OrganizationBilling,
+} from "./billing-state";
 import { seatLicenseFor } from "./catalog";
 import { getAutumnCustomer } from "./customer";
 import { paidPlanIdFromFlags } from "./entitlements";
@@ -123,6 +128,7 @@ async function fetchBilling(
 export async function organizationBilling(
 	organizationId: string,
 ): Promise<OrganizationBilling> {
+	if (billingDisabled) return BILLING_DISABLED_STATE;
 	const cached = memory.get(organizationId);
 	if (cached && cached.expiresAt > Date.now()) return cached.value;
 	const shared = await readShared(sharedKey(organizationId));

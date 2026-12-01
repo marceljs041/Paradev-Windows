@@ -1,4 +1,4 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
+import { billingDisabled, billingUsesAutumn } from "@superset/auth/autumn";
 import { organizationPlanFromAutumn } from "@superset/auth/billing";
 import { db } from "@superset/db/client";
 import { subscriptions } from "@superset/db/schema";
@@ -37,6 +37,7 @@ const LAPSE_GRACE = sql`now() - interval '7 days'`;
  * disagree about who is iced.
  */
 export function organizationSyncs(organizationId: SQLWrapper): SQL {
+	if (billingDisabled) return sql`true`;
 	return exists(
 		db
 			.select({ id: subscriptions.id })
@@ -79,6 +80,7 @@ export async function syncingOrganizationIds(
 export async function organizationSyncsNow(
 	organizationId: string,
 ): Promise<boolean> {
+	if (billingDisabled) return true;
 	if (
 		billingUsesAutumn &&
 		(await organizationPlanFromAutumn(organizationId)) !== "free"

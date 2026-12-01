@@ -34,29 +34,6 @@ export {
 	type RemoteBranchPage,
 } from "./list-branches";
 export {
-	queueRulesReapply,
-	REAPPLY_RULES_JOB_PATH,
-	type RulesScope,
-	reapplyRulesFor,
-	scheduleRulesRefresh,
-} from "./reapply-rules";
-export { readRepoHooks } from "./repo-hooks";
-export {
-	cloneUrl,
-	environmentRepositoryRows,
-	installationTokenFor,
-	loadRepositories,
-	primaryRepository,
-	RepositoryError,
-	type RepositoryRow,
-	recordWorkspaceRepositories,
-	sortRepositories,
-	toSandboxRepositories,
-	type WorkspaceRepository,
-	workspaceBranchName,
-	workspaceRepositories,
-} from "./repositories";
-export {
 	type ActiveWorkspaceSandbox,
 	type BoxSession,
 	CloudWorkspaceNotStartedError,
@@ -84,4 +61,27 @@ export {
 	topUpSandboxSession,
 	waitForStopSnapshot,
 	wakeSandbox,
-} from "./vercel";
+} from "./provider";
+export {
+	queueRulesReapply,
+	REAPPLY_RULES_JOB_PATH,
+	type RulesScope,
+	reapplyRulesFor,
+	scheduleRulesRefresh,
+} from "./reapply-rules";
+export { readRepoHooks } from "./repo-hooks";
+export {
+	cloneUrl,
+	environmentRepositoryRows,
+	installationTokenFor,
+	loadRepositories,
+	primaryRepository,
+	RepositoryError,
+	type RepositoryRow,
+	recordWorkspaceRepositories,
+	sortRepositories,
+	toSandboxRepositories,
+	type WorkspaceRepository,
+	workspaceBranchName,
+	workspaceRepositories,
+} from "./repositories";

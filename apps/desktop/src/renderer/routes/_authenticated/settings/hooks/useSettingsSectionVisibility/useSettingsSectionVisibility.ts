@@ -3,6 +3,7 @@ import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { env } from "renderer/env.renderer";
 import { useCloudUsageEnabled } from "renderer/hooks/useCloudUsageEnabled";
+import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { useIsOrganizationAdmin } from "renderer/hooks/useIsOrganizationAdmin";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getOfferedSections } from "../../utils/settings-search";
@@ -17,10 +18,12 @@ export function useSettingsSectionVisibility(): SettingsSectionVisibility {
 	const cloudUsageEnabled = useCloudUsageEnabled();
 	const cloudWorkspacesEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
-	const allowedSections = useMemo(
-		() => getOfferedSections(cloudWorkspacesEnabled),
-		[cloudWorkspacesEnabled],
-	);
+	const billingDisabled = useCurrentPlan().activePlan?.billingDisabled === true;
+	const allowedSections = useMemo(() => {
+		const offered = getOfferedSections(cloudWorkspacesEnabled);
+		if (!billingDisabled) return offered;
+		return new Set([...offered].filter((section) => section !== "billing"));
+	}, [cloudWorkspacesEnabled, billingDisabled]);
 	return useMemo(
 		() => ({
 			isMac,

@@ -1,4 +1,4 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
+import { billingDisabled, billingUsesAutumn } from "@superset/auth/autumn";
 import { organizationPlanFromAutumn } from "@superset/auth/billing";
 import { db } from "@superset/db/client";
 import { subscriptions } from "@superset/db/schema";
@@ -136,7 +136,7 @@ export async function processAgentMessage({
 					teamId,
 				})
 			: undefined,
-		billingUsesAutumn
+		billingDisabled || billingUsesAutumn
 			? organizationPlanFromAutumn(connection.organizationId).then((plan) =>
 					plan === "free" ? undefined : { id: connection.organizationId },
 				)

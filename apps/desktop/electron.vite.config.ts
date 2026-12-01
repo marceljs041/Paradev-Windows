@@ -17,8 +17,13 @@ import {
 	linguiMacroPlugin,
 } from "./vite/helpers";
 
-// override: true ensures .env values take precedence over inherited env vars
-config({ path: resolve(__dirname, "../../.env"), override: true, quiet: true });
+// override: true ensures .env values take precedence over inherited env vars.
+// DESKTOP_ENV_FILE builds for another server (deploy/selfhost/desktop.ts).
+config({
+	path: process.env.DESKTOP_ENV_FILE || resolve(__dirname, "../../.env"),
+	override: true,
+	quiet: true,
+});
 
 const DEV_SERVER_PORT = Number(process.env.DESKTOP_VITE_PORT);
 

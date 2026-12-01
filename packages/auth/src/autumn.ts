@@ -11,6 +11,9 @@ export const autumnClient = new Autumn({
 
 export const billingUsesAutumn = env.BILLING_PROVIDER === "autumn";
 
+/** Self-hosted with no billing: no Stripe or Autumn calls, and every plan gate allows. */
+export const billingDisabled = env.BILLING_PROVIDER === "none";
+
 /** Calls Autumn's REST API for what the pinned SDK does not model yet (plan licenses, license pools). */
 export async function autumnRest<T>(
 	path: string,

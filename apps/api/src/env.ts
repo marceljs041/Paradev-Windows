@@ -9,6 +9,8 @@ export const env = createEnv({
 			.default("development"),
 	},
 	server: {
+		// "true" on a self-hosted server: product feature flags default on.
+		SELF_HOSTED: z.enum(["true", "false"]).default("false"),
 		DOMAIN_MOVE_ENABLED: z.string().optional(),
 		BROWSER_API_URL: z.string().url().optional(),
 		DATABASE_URL: z.string(),

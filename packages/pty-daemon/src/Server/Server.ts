@@ -14,7 +14,8 @@ import {
 	handleSubscribe,
 	handleUnsubscribe,
 } from "../handlers/index.ts";
-import { adoptFromFd } from "../Pty/index.ts";
+import { isNamedPipePath } from "../ipc-endpoint.ts";
+import { adoptFromFd, SUPPORTS_FD_HANDOFF } from "../Pty/index.ts";
 import {
 	type ClientMessage,
 	encodeFrame,
@@ -109,13 +110,16 @@ export class Server {
 	}
 
 	async listen(): Promise<void> {
-		const dir = path.dirname(this.opts.socketPath);
-		fs.mkdirSync(dir, { recursive: true });
-		// Stale-socket cleanup: remove any prior socket file at this path.
-		try {
-			fs.unlinkSync(this.opts.socketPath);
-		} catch (err) {
-			if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+		const namedPipe = isNamedPipePath(this.opts.socketPath);
+		if (!namedPipe) {
+			const dir = path.dirname(this.opts.socketPath);
+			fs.mkdirSync(dir, { recursive: true });
+			// Stale-socket cleanup: remove any prior socket file at this path.
+			try {
+				fs.unlinkSync(this.opts.socketPath);
+			} catch (err) {
+				if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+			}
 		}
 		await new Promise<void>((resolve, reject) => {
 			this.server.once("error", reject);
@@ -124,8 +128,9 @@ export class Server {
 				resolve();
 			});
 		});
-		// Owner-only access. The socket file IS the auth boundary.
-		fs.chmodSync(this.opts.socketPath, 0o600);
+		// Owner-only access. The socket file IS the auth boundary. A named pipe's
+		// default DACL gives write access only to its creator, SYSTEM and admins.
+		if (!namedPipe) fs.chmodSync(this.opts.socketPath, 0o600);
 	}
 
 	/**
@@ -224,6 +229,12 @@ export class Server {
 		{ ok: true; successorPid: number } | { ok: false; reason: string }
 	> {
 		const liveSessions = [...this.store.all()].filter((s) => !s.exited);
+		if (!SUPPORTS_FD_HANDOFF && liveSessions.length > 0) {
+			return {
+				ok: false,
+				reason: `live sessions cannot be handed off on ${process.platform} (sessions=${liveSessions.length})`,
+			};
+		}
 		const fdIndexBySessionId = new Map<string, number>();
 
 		// stdio array layout in the successor:
@@ -390,6 +401,7 @@ export class Server {
 			}
 		}
 		await new Promise<void>((resolve) => this.server.close(() => resolve()));
+		if (isNamedPipePath(this.opts.socketPath)) return;
 		try {
 			fs.unlinkSync(this.opts.socketPath);
 		} catch {
@@ -486,7 +498,14 @@ export class Server {
 				return;
 			}
 			case "open": {
-				conn.send(handleOpen(ctx, msg));
+				const reply = handleOpen(ctx, msg);
+				const pty =
+					reply.type === "open-ok" ? this.store.get(msg.id)?.pty : undefined;
+				if (reply.type !== "open-ok" || !pty?.ready) {
+					conn.send(reply);
+					return;
+				}
+				void pty.ready.then(() => conn.send({ ...reply, pid: pty.pid }));
 				return;
 			}
 			case "input": {

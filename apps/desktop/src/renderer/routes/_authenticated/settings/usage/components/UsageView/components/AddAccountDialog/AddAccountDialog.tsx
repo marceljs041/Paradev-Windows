@@ -26,7 +26,7 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import type { UsageLogins } from "../../../../hooks/useHostUsageLogins";
 import { useHostUsageLogins } from "../../../../hooks/useHostUsageLogins";
 import { useSetDefaultUsageAccount } from "../../../../hooks/useSetDefaultUsageAccount";
-import { addAccountCommand } from "../../utils/addAccountCommand";
+import { addAccountCommand, profileDir } from "../../utils/addAccountCommand";
 import type { AccountCredentialKind } from "../../utils/apiBilling";
 import {
 	type FoundLogin,
@@ -34,6 +34,7 @@ import {
 } from "../../utils/findCompletedLogin";
 import { switchSignInCommand } from "../../utils/switchSignInCommand";
 import type { ManagedAgent } from "../../utils/visibleQuotaAgents";
+import type { LoginHost } from "../../utils/windowsLoginCommand";
 
 type Agent = ManagedAgent;
 
@@ -149,7 +150,7 @@ export function AddAccountDialog({
 
 		const selection = switchTarget
 			? switchTarget.selection
-			: `${logins.homeDir}/.${agent}-${slug}`;
+			: profileDir(logins, agent, slug);
 		const fresh = findCompletedLogin({
 			agent,
 			credentialKind: switchTarget?.credentialKind ?? credentialKind,
@@ -177,9 +178,10 @@ export function AddAccountDialog({
 		slug,
 	]);
 
+	const loginHost: LoginHost | undefined = loginsQuery.data ?? undefined;
 	const command = switchTarget
-		? switchSignInCommand(switchTarget)
-		: addAccountCommand(agent, slug, credentialKind);
+		? switchSignInCommand(switchTarget, loginHost)
+		: addAccountCommand(agent, slug, credentialKind, loginHost);
 	// Codex's API login takes the key at a terminal prompt; every other flow
 	// finishes in the browser.
 	const promptsForKey =

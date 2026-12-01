@@ -7,6 +7,8 @@ const LAUNCHD_LABEL = "sh.superset.host";
 interface ServiceInput {
 	binPath: string;
 	organizationId: string;
+	/** Server addresses for a self-hosted server; see server-env.ts. */
+	env?: Record<string, string>;
 }
 
 /**
@@ -14,12 +16,22 @@ interface ServiceInput {
  * supervises it; KillMode=process keeps terminal sessions running when the
  * host restarts.
  */
-export function systemdUnit({ binPath, organizationId }: ServiceInput): string {
+export function systemdUnit({
+	binPath,
+	organizationId,
+	env = {},
+}: ServiceInput): string {
+	const environment = Object.entries(env)
+		.map(
+			([name, value]) => `Environment=${systemdWord(`${name}=${value}`)}
+`,
+		)
+		.join("");
 	return `[Unit]
 Description=Paradev host
 
 [Service]
-ExecStart=${systemdWord(binPath)} start --org ${systemdWord(organizationId)}
+${environment}ExecStart=${systemdWord(binPath)} start --org ${systemdWord(organizationId)}
 Restart=on-failure
 RestartSec=5
 KillMode=process
@@ -44,7 +56,21 @@ function xmlEscape(value: string): string {
 export function launchdPlist({
 	binPath,
 	organizationId,
+	env = {},
 }: ServiceInput): string {
+	const environment = Object.keys(env).length
+		? `	<key>EnvironmentVariables</key>
+	<dict>
+${Object.entries(env)
+	.map(
+		([name, value]) =>
+			`		<key>${xmlEscape(name)}</key>
+		<string>${xmlEscape(value)}</string>
+`,
+	)
+	.join("")}	</dict>
+`
+		: "";
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -58,7 +84,7 @@ export function launchdPlist({
 		<string>--org</string>
 		<string>${xmlEscape(organizationId)}</string>
 	</array>
-	<key>RunAtLoad</key>
+${environment}	<key>RunAtLoad</key>
 	<true/>
 	<key>KeepAlive</key>
 	<dict>
@@ -87,12 +113,13 @@ export function installServiceScript({
 	kind,
 	binPath,
 	organizationId,
+	env,
 	restart,
 }: ServiceInput & { kind: "systemd" | "launchd"; restart: boolean }): string {
 	const content =
 		kind === "systemd"
-			? systemdUnit({ binPath, organizationId })
-			: launchdPlist({ binPath, organizationId });
+			? systemdUnit({ binPath, organizationId, env })
+			: launchdPlist({ binPath, organizationId, env });
 	const file = kind === "systemd" ? SYSTEMD_FILE : LAUNCHD_FILE;
 	const write = `set -e
 bin=${shellQuote(binPath)}

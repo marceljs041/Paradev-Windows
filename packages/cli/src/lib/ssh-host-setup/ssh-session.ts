@@ -3,20 +3,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CLIError } from "@superset/cli-framework";
 import { shellQuote } from "../shell-quote";
+import type { HostCommandResult, HostSession } from "./host-session";
 import { sshFailureHint } from "./ssh-failure-hint";
-
-export interface SshResult {
-	exitCode: number;
-	stdout: string;
-	stderr: string;
-}
 
 /**
  * One multiplexed SSH connection for a whole setup run. The first connect is
  * interactive, so passwords, MFA and host-key prompts reach the user once;
  * every later command reuses it in batch mode.
  */
-export class SshSession {
+export class SshSession implements HostSession {
 	private constructor(
 		readonly target: string,
 		private readonly controlDir: string,
@@ -93,7 +88,7 @@ export class SshSession {
 		];
 	}
 
-	async run(script: string, stdin?: string): Promise<SshResult> {
+	async run(script: string, stdin?: string): Promise<HostCommandResult> {
 		const child = Bun.spawn(this.args(false, script), {
 			stdin: stdin === undefined ? "ignore" : new TextEncoder().encode(stdin),
 			stdout: "pipe",
@@ -118,6 +113,27 @@ export class SshSession {
 			stderr: "inherit",
 		});
 		return child.exited;
+	}
+
+	async upload(localPath: string, remotePath: string): Promise<void> {
+		const child = Bun.spawn(
+			this.args(false, `cat > ${shellQuote(remotePath)}`),
+			{
+				stdin: Bun.file(localPath),
+				stdout: "ignore",
+				stderr: "pipe",
+			},
+		);
+		const [stderr, exitCode] = await Promise.all([
+			new Response(child.stderr).text(),
+			child.exited,
+		]);
+		if (exitCode !== 0) {
+			throw new CLIError(
+				`Copying ${localPath} to ${this.target} failed`,
+				stderr.trim(),
+			);
+		}
 	}
 
 	async close(): Promise<void> {

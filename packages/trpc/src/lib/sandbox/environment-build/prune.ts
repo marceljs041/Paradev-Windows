@@ -1,4 +1,4 @@
-import { deleteSandbox } from "../vercel";
+import { deleteSandbox } from "../provider";
 import { isProductionDeployment } from "./deployment";
 import { goldensToDelete } from "./policy";
 import { markGoldenDeleted, undeletedGoldens } from "./store";

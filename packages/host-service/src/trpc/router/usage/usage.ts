@@ -211,6 +211,7 @@ export const usageRouter = router({
 		);
 		return {
 			homeDir: homedir(),
+			platform: process.platform,
 			claudeDefaultFingerprint,
 			claude: await Promise.all(
 				profiles.map(async (profile) => ({

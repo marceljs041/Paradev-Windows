@@ -1,0 +1,186 @@
+# Self-hosted Paradev backend: API, web app, Postgres, Redis and the QStash
+# queue on one machine. Values come from deploy/selfhost/.env, written by
+# `bun deploy/selfhost/init.ts`. See deploy/selfhost/README.md.
+name: paradev
+
+x-app: &app
+  image: paradev-selfhost:latest
+  env_file: .env
+  restart: unless-stopped
+
+services:
+  # 18: the migrations rename Postgres 18's named NOT NULL constraints.
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run init.ts first}
+      POSTGRES_DB: main
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # The API's Neon serverless driver speaks HTTP and WebSocket; this proxy
+  # turns that into Postgres. The client switches to it for this host name.
+  neon-proxy:
+    image: ghcr.io/timowilhelm/local-neon-http-proxy:main
+    restart: unless-stopped
+    environment:
+      PG_CONNECTION_STRING: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/main
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      default:
+        aliases: [db.localtest.me]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Upstash's REST protocol in front of Redis (the app uses @upstash/redis).
+  kv:
+    image: hiett/serverless-redis-http:latest
+    restart: unless-stopped
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: ${KV_REST_API_TOKEN}
+      SRH_CONNECTION_STRING: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # Upstash's QStash development server: queued jobs and schedules. It keeps
+  # state in memory, so `schedules` re-creates the schedules whenever missing.
+  qstash:
+    image: public.ecr.aws/upstash/qstash:latest
+    restart: unless-stopped
+    command: ["qstash", "dev"]
+
+  migrate:
+    <<: *app
+    # The proxy accepts connections a beat after it starts.
+    restart: on-failure:5
+    command: ["bun", "packages/db/scripts/migrate-through-proxy.ts"]
+    depends_on:
+      neon-proxy:
+        condition: service_started
+
+  api:
+    <<: *app
+    build:
+      context: ../..
+      dockerfile: deploy/selfhost/Dockerfile
+      target: runtime
+      secrets: [selfhost_env]
+    command: ["bun", "run", "--cwd", "apps/api", "start"]
+    environment:
+      PORT: "3001"
+      WORKFLOW_LOCAL_DATA_DIR: /data/workflow
+    volumes:
+      - workflow:/data/workflow
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      neon-proxy:
+        condition: service_started
+      kv:
+        condition: service_started
+      qstash:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/api/auth/ok').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  web:
+    <<: *app
+    command: ["bun", "run", "--cwd", "apps/web", "start"]
+    environment:
+      PORT: "3000"
+    depends_on:
+      api:
+        condition: service_started
+
+  schedules:
+    <<: *app
+    command: ["bun", "deploy/selfhost/schedules.ts", "--watch"]
+    depends_on:
+      api:
+        condition: service_healthy
+      qstash:
+        condition: service_started
+
+  # Cloud workspaces on EC2 (SANDBOX_PROVIDER=aws, `--profile aws`). The gate
+  # admits clients by ticket and forwards to boxes over the VPC peering; the
+  # tunnel routes `*.<domain>` to it.
+  gate:
+    <<: *app
+    command: ["bun", "packages/trpc/src/lib/sandbox/aws/gate/main.ts"]
+    profiles: [aws]
+
+  # Swaps the boxes' placeholder credentials for real ones on the way out.
+  # Boxes reach it on the server's private address; it acts only for
+  # addresses the API registered, so the port is safe to publish.
+  egress-proxy:
+    <<: *app
+    command: ["bun", "packages/trpc/src/lib/sandbox/aws/egress/main.ts"]
+    environment:
+      EGRESS_CERT_DIR: /data/egress
+    ports:
+      - "8443:8443"
+    volumes:
+      - egress:/data/egress
+    depends_on:
+      kv:
+        condition: service_started
+    profiles: [aws]
+
+  # Terminates boxes stopped past their retention (AWS_BOX_RETAIN_STOPPED_DAYS).
+  box-housekeeping:
+    <<: *app
+    command: ["bun", "packages/trpc/src/lib/sandbox/aws/ops/housekeeping-main.ts"]
+    profiles: [aws]
+
+  # Cloudflare Tunnel: the only way in. No inbound web ports are opened.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - api
+      - web
+    profiles: [tunnel]
+
+secrets:
+  selfhost_env:
+    file: .env
+
+volumes:
+  pgdata:
+  redisdata:
+  workflow:
+  egress:

@@ -90,8 +90,13 @@ export const SANDBOX_TELEMETRY_KEYS = {
 	organizationId: "organization.id",
 } as const;
 
-/** Where `sync-assets` fetches by hash: `<base>/<sha256><suffix>`. */
-export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
+/**
+ * Where `sync-assets` fetches by hash: `<base>/<sha256><suffix>`. A
+ * self-hosted server can point boxes at its own bucket (`CDN_URL/sandbox`).
+ */
+export const SANDBOX_ASSET_BASE_URL =
+	(typeof process !== "undefined" && process.env?.SANDBOX_ASSET_BASE_URL) ||
+	"https://cdn.superset.sh/sandbox";
 
 /**
  * What the control plane writes into `sandbox.conf` when a workspace claims

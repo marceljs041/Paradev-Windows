@@ -37,3 +37,20 @@ ls -la release/*-linux.yml
 ```
 
 If both files exist, packaging produced the Linux artifact + updater metadata that `electron-updater` expects.
+
+# Windows (NSIS) local build
+
+Prerequisites are in the Windows section of the root `DEVELOPMENT.md`. From `apps/desktop` in PowerShell:
+
+```powershell
+bun run clean:dev
+bun run compile:app
+bun run package -- --publish never --config electron-builder.ts
+```
+
+Expected outputs in `apps/desktop/release/`:
+
+- `Paradev-<version>-x64.exe` (unsigned)
+- `latest.yml` (Windows auto-update manifest; auto-update is not turned on for Windows yet)
+
+`pdev` is not bundled on Windows because no Windows release of it exists. Do not set `PDEV_BUNDLE_REQUIRED=1` for a Windows build.
