@@ -1,5 +1,25 @@
 import { describe, expect, test } from "bun:test";
+import { join } from "node:path";
+import { cursorAuthJsonPaths } from "./cursor";
 import { cursorEventsToEntries } from "./cursor-events";
+
+describe("cursorAuthJsonPaths", () => {
+	test("reads APPDATA/Cursor/auth.json first on Windows", () => {
+		const home = join("C:", "Users", "me");
+		const appData = join(home, "AppData", "Roaming");
+		const windowsFile = join(appData, "Cursor", "auth.json");
+		expect(
+			cursorAuthJsonPaths({
+				platform: "win32",
+				env: { APPDATA: appData },
+				home,
+			})[0],
+		).toBe(windowsFile);
+		expect(
+			cursorAuthJsonPaths({ platform: "linux", env: {}, home }),
+		).not.toContain(windowsFile);
+	});
+});
 
 describe("cursorEventsToEntries", () => {
 	test("maps events with token usage into priced entries", () => {

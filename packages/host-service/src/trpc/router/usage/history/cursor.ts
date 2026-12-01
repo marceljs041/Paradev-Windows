@@ -7,7 +7,8 @@
  *
  * The token comes from where the CLI stores it: the macOS keychain item
  * `cursor-access-token` / `cursor-user`, else an `auth.json` fallback
- * (`~/.cursor/auth.json`, `$XDG_CONFIG_HOME/cursor/auth.json`).
+ * (`%APPDATA%\Cursor\auth.json` on Windows, `~/.cursor/auth.json`,
+ * `$XDG_CONFIG_HOME/cursor/auth.json`).
  *
  * Events carry no cwd — attribution goes through the local chats dir, whose
  * first path segment is md5(cwd): hash the caller's known workspace/project
@@ -54,6 +55,27 @@ async function readAuthJsonToken(path: string): Promise<string | null> {
 	}
 }
 
+// cursor-agent uses the keychain only on macOS; on Windows it writes
+// %APPDATA%\Cursor\auth.json, not a Credential Manager entry.
+export function cursorAuthJsonPaths({
+	platform = process.platform,
+	env = process.env,
+	home = homedir(),
+}: {
+	platform?: NodeJS.Platform;
+	env?: NodeJS.ProcessEnv;
+	home?: string;
+} = {}): string[] {
+	const configHome = env.XDG_CONFIG_HOME?.trim() || join(home, ".config");
+	const paths = [
+		join(home, ".cursor", "auth.json"),
+		join(configHome, "cursor", "auth.json"),
+	];
+	if (platform !== "win32") return paths;
+	const appData = env.APPDATA?.trim() || join(home, "AppData", "Roaming");
+	return [join(appData, "Cursor", "auth.json"), ...paths];
+}
+
 /** The CLI's stored login, read the way cursor-agent itself stores it. */
 export async function readCursorAccessToken(): Promise<string | null> {
 	if (process.platform === "darwin") {
@@ -72,12 +94,7 @@ export async function readCursorAccessToken(): Promise<string | null> {
 			// No keychain item — fall through to the file fallbacks.
 		}
 	}
-	const configHome =
-		process.env.XDG_CONFIG_HOME?.trim() || join(homedir(), ".config");
-	for (const path of [
-		join(homedir(), ".cursor", "auth.json"),
-		join(configHome, "cursor", "auth.json"),
-	]) {
+	for (const path of cursorAuthJsonPaths()) {
 		const token = await readAuthJsonToken(path);
 		if (token) return token;
 	}

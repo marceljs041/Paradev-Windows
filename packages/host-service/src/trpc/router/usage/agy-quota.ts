@@ -3,6 +3,7 @@ import { execFile } from "node:child_process";
 import { platform } from "node:os";
 import { promisify } from "node:util";
 import type { UsageAccount, UsageQuotaWindow } from "./types";
+import { readWindowsCredential } from "./windows-credential";
 
 const execFileAsync = promisify(execFile);
 const BASE_URLS = [
@@ -24,6 +25,7 @@ interface AgyAuth {
 		expiry?: string | number;
 	};
 	email?: string;
+	id_token_email?: string;
 }
 
 function expiryMs(value: string | number | undefined): number {
@@ -37,22 +39,51 @@ function expiryMs(value: string | number | undefined): number {
 	return Number.POSITIVE_INFINITY;
 }
 
-async function readAgyAuth(): Promise<AgyAuth | null> {
-	if (platform() !== "darwin") return null;
+// go-keyring names the macOS item service "gemini", account "antigravity",
+// and the Windows credential "gemini:antigravity".
+const KEYRING_SERVICE = "gemini";
+const KEYRING_ACCOUNT = "antigravity";
+
+export function parseAgyKeyringValue(value: string): AgyAuth | null {
+	const stored = value.trim();
+	const text = stored.startsWith("go-keyring-base64:")
+		? Buffer.from(stored.slice("go-keyring-base64:".length), "base64").toString(
+				"utf8",
+			)
+		: stored;
 	try {
-		const { stdout } = await execFileAsync(
-			"security",
-			["find-generic-password", "-s", "gemini", "-a", "antigravity", "-w"],
-			{ timeout: 5_000 },
-		);
-		const raw = stdout.trim().replace(/^go-keyring-base64:/, "");
-		const text = stdout.trim().startsWith("go-keyring-base64:")
-			? Buffer.from(raw, "base64").toString("utf8")
-			: raw;
 		return JSON.parse(text) as AgyAuth;
 	} catch {
 		return null;
 	}
+}
+
+async function readAgyKeyringValue(): Promise<string | null> {
+	if (platform() === "win32")
+		return readWindowsCredential(`${KEYRING_SERVICE}:${KEYRING_ACCOUNT}`);
+	if (platform() !== "darwin") return null;
+	try {
+		const { stdout } = await execFileAsync(
+			"security",
+			[
+				"find-generic-password",
+				"-s",
+				KEYRING_SERVICE,
+				"-a",
+				KEYRING_ACCOUNT,
+				"-w",
+			],
+			{ timeout: 5_000 },
+		);
+		return stdout;
+	} catch {
+		return null;
+	}
+}
+
+async function readAgyAuth(): Promise<AgyAuth | null> {
+	const value = await readAgyKeyringValue();
+	return value ? parseAgyKeyringValue(value) : null;
 }
 
 export function mapAgyQuotaWindows(value: unknown): UsageQuotaWindow[] {
@@ -105,8 +136,8 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 		agent: "agy" as const,
 		credentialKind: "subscription" as const,
 		accountKey: "keychain:gemini:antigravity",
-		sourceLabel: "Keychain",
-		email: auth?.email ?? null,
+		sourceLabel: platform() === "win32" ? "Credential Manager" : "Keychain",
+		email: auth?.email ?? auth?.id_token_email ?? null,
 		plan: null,
 		creditsBalance: null,
 		extraUsage: null,
