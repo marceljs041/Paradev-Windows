@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
 import { COMPANY } from "@superset/shared/constants";
-import { app, BrowserWindow, Menu } from "electron";
+import { app, BrowserWindow, dialog, Menu } from "electron";
 import { env } from "main/env.main";
 import { safeOpenExternal } from "main/lib/safe-url";
 import { resetTerminalStateDev } from "main/lib/terminal/dev-reset";
@@ -14,6 +14,20 @@ import {
 } from "./auto-updater";
 import { menuEmitter } from "./menu-events";
 import { confirmAndQuitCompletely } from "./quit-completely";
+
+function showAboutDialog(displayName: string): void {
+	const version = app.getVersion();
+	const options: Electron.MessageBoxOptions = {
+		type: "info",
+		title: i18n._(msg({ message: `About ${displayName}` })),
+		message: displayName,
+		detail: i18n._(msg({ message: `Version ${version}` })),
+	};
+	const window = BrowserWindow.getFocusedWindow();
+	void (window
+		? dialog.showMessageBox(window, options)
+		: dialog.showMessageBox(options));
+}
 
 export function createApplicationMenu() {
 	const displayName = getAppDisplayName();
@@ -166,7 +180,17 @@ export function createApplicationMenu() {
 			role: process.platform === "darwin" ? "windowMenu" : undefined,
 			submenu: [
 				{ role: "minimize" },
-				{ role: "zoom" },
+				process.platform === "darwin"
+					? { role: "zoom" }
+					: {
+							label: i18n._(msg({ message: "Maximize / Restore" })),
+							click: () => {
+								const window = BrowserWindow.getFocusedWindow();
+								if (!window) return;
+								if (window.isMaximized()) window.unmaximize();
+								else window.maximize();
+							},
+						},
 				{ type: "separator" },
 				{ role: "close", accelerator: closeAccelerator },
 			],
@@ -246,6 +270,16 @@ export function createApplicationMenu() {
 						menuEmitter.emit("open-settings", "keyboard");
 					},
 				},
+				// macOS has About in the application menu.
+				...(process.platform === "darwin"
+					? []
+					: ([
+							{ type: "separator" },
+							{
+								label: i18n._(msg({ message: `About ${displayName}` })),
+								click: () => showAboutDialog(displayName),
+							},
+						] satisfies Electron.MenuItemConstructorOptions[])),
 			],
 		},
 	];
