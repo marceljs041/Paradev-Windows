@@ -1,6 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
+import { getFileManagerMessages } from "renderer/lib/fileManager";
 import type {
 	FolderLinkAction,
 	FolderTierMap,
@@ -52,7 +53,7 @@ const FOLDER_INTENT_LABELS: Record<FolderLinkAction, MessageDescriptor> = {
 	external: msg({
 		message: "Open folder in editor",
 	}),
-	finder: msg({ message: "Open in Finder" }),
+	finder: getFileManagerMessages().openIn,
 };
 
 export function folderIntentLabel(intent: FolderIntent): string | null {

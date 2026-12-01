@@ -12,6 +12,7 @@ import {
 	useOpenNewWorkspace,
 	useOpenNewWorkspaceForHost,
 } from "renderer/hooks/useOpenNewWorkspace";
+import { getFileManagerMessages } from "renderer/lib/fileManager";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useDashboardSidebarSectionRename } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/DashboardSidebarSectionRenameContext";
@@ -30,7 +31,7 @@ interface UseDashboardSidebarProjectSectionActionsOptions {
 export function useDashboardSidebarProjectSectionActions({
 	project,
 }: UseDashboardSidebarProjectSectionActionsOptions) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const openNewWorkspace = useOpenNewWorkspace();
 	const openNewWorkspaceForHost = useOpenNewWorkspaceForHost();
 	const navigate = useNavigate();
@@ -146,8 +147,9 @@ export function useDashboardSidebarProjectSectionActions({
 			await electronTrpcClient.external.openInFinder.mutate(localRepoPath);
 		} catch (error) {
 			toast.error(
-				t({
-					message: `Failed to open in Finder: ${errorMessage(error, "Unknown error")}`,
+				i18n._({
+					...getFileManagerMessages().openFailedWithReason,
+					values: { reason: errorMessage(error, "Unknown error") },
 				}),
 			);
 		}

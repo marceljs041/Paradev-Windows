@@ -17,6 +17,7 @@ import {
 	type LinkTierMap,
 } from "renderer/lib/clickPolicy";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { getFileManagerMessages } from "renderer/lib/fileManager";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import { HighlightText } from "../../../components/HighlightText";
 import { LinkTierMapper } from "../../../components/LinkTierMapper";
@@ -32,7 +33,7 @@ interface FilesSettingsProps {
 }
 
 export function FilesSettings({ visibleItems }: FilesSettingsProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const {
 		preferences,
 		setFileLinks,
@@ -207,10 +208,9 @@ export function FilesSettings({ visibleItems }: FilesSettingsProps) {
 							title={t({
 								message: "Folder links",
 							})}
-							description={t({
-								message:
-									"Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open Finder.",
-							})}
+							description={i18n._(
+								getFileManagerMessages().folderLinksDescription,
+							)}
 							value={preferences.folderLinks}
 							onChange={handleFolderChange}
 							idPrefix="links-folder"

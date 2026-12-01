@@ -2,12 +2,22 @@ import {
 	INTEGRATIONS,
 	type IntegrationProvider,
 } from "@superset/shared/integrations";
+import { PLATFORM } from "renderer/hotkeys/registry";
+import type { Platform } from "renderer/hotkeys/types";
 import type { SettingsSection } from "renderer/stores/settings-state";
 import {
 	isSettingsSectionVisible,
 	SETTINGS_SECTION_GROUPS,
 	type SettingsSectionVisibility,
 } from "../settingsSections";
+
+const FOLDER_LINKS_DESCRIPTION: Record<Platform, string> = {
+	mac: "How folder paths open when clicked in terminals: reveal in sidebar, editor, or Finder",
+	windows:
+		"How folder paths open when clicked in terminals: reveal in sidebar, editor, or File Explorer",
+	linux:
+		"How folder paths open when clicked in terminals: reveal in sidebar, editor, or file manager",
+};
 
 export const SETTING_ITEM_ID = {
 	MOBILE_APP: "mobile-app",
@@ -1161,8 +1171,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		id: SETTING_ITEM_ID.LINKS_FOLDER,
 		section: "files",
 		title: "Folder links",
-		description:
-			"How folder paths open when clicked in terminals: reveal in sidebar, editor, or Finder",
+		description: FOLDER_LINKS_DESCRIPTION[PLATFORM],
 		keywords: [
 			"links",
 			"folder",
@@ -1173,6 +1182,8 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"shift",
 			"meta",
 			"finder",
+			"explorer",
+			"file manager",
 			"reveal",
 			"sidebar",
 			"editor",
