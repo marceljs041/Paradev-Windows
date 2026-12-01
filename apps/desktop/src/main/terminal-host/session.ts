@@ -10,6 +10,7 @@
 
 import { type ChildProcess, spawn } from "node:child_process";
 import type { Socket } from "node:net";
+import * as os from "node:os";
 import * as path from "node:path";
 import {
 	getCommandShellArgs,
@@ -1247,15 +1248,18 @@ export class Session {
 		stdout.resume();
 	}
 
-	/**
-	 * Get default shell for the platform
-	 */
 	private getDefaultShell(): string {
-		if (process.platform === "win32") {
-			return process.env.COMSPEC || "cmd.exe";
-		}
-		return process.env.SHELL || "/bin/zsh";
+		return getDefaultShell();
 	}
+}
+
+export function getDefaultShell(
+	platform: NodeJS.Platform = process.platform,
+	env: NodeJS.ProcessEnv = process.env,
+): string {
+	if (platform === "win32") return env.COMSPEC || "cmd.exe";
+	if (env.SHELL) return env.SHELL;
+	return platform === "darwin" ? "/bin/zsh" : "/bin/sh";
 }
 
 // =============================================================================
@@ -1273,7 +1277,7 @@ export function createSession(request: CreateOrAttachRequest): Session {
 		tabId: request.tabId,
 		cols: request.cols,
 		rows: request.rows,
-		cwd: request.cwd || process.env.HOME || "/",
+		cwd: request.cwd || os.homedir(),
 		env: request.env,
 		shell: request.shell,
 		workspaceName: request.workspaceName,

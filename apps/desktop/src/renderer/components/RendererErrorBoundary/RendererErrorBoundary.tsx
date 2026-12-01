@@ -87,7 +87,7 @@ export class RendererErrorBoundary extends Component<
 								padding: "10px 12px",
 								fontSize: "12px",
 								fontFamily:
-									"ui-monospace, SFMono-Regular, Menlo, Monaco, monospace",
+									"ui-monospace, SFMono-Regular, Menlo, Monaco, 'Cascadia Mono', Consolas, monospace",
 								background: "#1a1a1a",
 								border: "1px solid #2a2a2a",
 								borderRadius: "6px",
