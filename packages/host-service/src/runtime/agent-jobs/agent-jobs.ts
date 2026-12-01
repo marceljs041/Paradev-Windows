@@ -9,7 +9,6 @@ import {
 	readdirSync,
 	readFileSync,
 	readSync,
-	rmSync,
 	statSync,
 	writeFileSync,
 	writeSync,
@@ -273,7 +272,7 @@ export class AgentJobRunner {
 		signal("SIGTERM");
 		setTimeout(() => {
 			signal("SIGKILL");
-			if (msys) rmSync(msys.pidFile, { force: true });
+			if (msys) void rm(msys.pidFile, { force: true }).catch(() => {});
 		}, KILL_GRACE_MS).unref();
 	}
 
@@ -311,7 +310,7 @@ export class AgentJobRunner {
 	) {
 		if (job.meta.status !== "running") return;
 		for (const timer of job.timers) clearInterval(timer);
-		if (job.msys) rmSync(job.msys.pidFile, { force: true });
+		if (job.msys) void rm(job.msys.pidFile, { force: true }).catch(() => {});
 		const endedAt = this.now();
 		job.meta.status = status;
 		job.meta.exitCode = exitCode;

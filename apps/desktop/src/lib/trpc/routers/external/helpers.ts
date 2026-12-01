@@ -379,9 +379,10 @@ export function resolvePath(
 		}
 	}
 
-	if (!nodePath.isAbsolute(resolved)) {
+	const path = platform === "win32" ? nodePath.win32 : nodePath;
+	if (!path.isAbsolute(resolved)) {
 		if (!cwd) throw new RelativePathWithoutCwdError(filePath);
-		resolved = nodePath.resolve(cwd, resolved);
+		resolved = path.resolve(cwd, resolved);
 	}
 
 	return resolved;

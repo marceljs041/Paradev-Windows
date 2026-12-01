@@ -50,7 +50,7 @@ describe("npmShimTarget", () => {
 		try {
 			const binDir = join(root, "node_modules", "pkg", "bin");
 			mkdirSync(binDir, { recursive: true });
-			writeFileSync(join(binDir, "claude.exe"), "");
+			writeFileSync(join(binDir, "claude.exe"), "", { mode: 0o755 });
 			const shim = join(root, "claude.cmd");
 			writeFileSync(
 				shim,
