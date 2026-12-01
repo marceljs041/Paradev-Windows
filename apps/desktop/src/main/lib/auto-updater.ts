@@ -9,6 +9,7 @@ import { autoUpdater, type UpdateCheckResult } from "electron-updater";
 import { env } from "main/env.main";
 import { setSkipQuitConfirmation } from "main/index";
 import { appState } from "main/lib/app-state";
+import { isAutoUpdatePlatform } from "main/lib/auto-update-platform";
 import { supersedeStagedUpdate } from "main/lib/supersede-staged-update";
 import {
 	isEnvironmentUpdateError,
@@ -73,10 +74,10 @@ function isPrereleaseBuild(): boolean {
 }
 
 const IS_PRERELEASE = isPrereleaseBuild();
-const IS_AUTO_UPDATE_PLATFORM = PLATFORM.IS_MAC || PLATFORM.IS_LINUX;
+const IS_AUTO_UPDATE_PLATFORM = isAutoUpdatePlatform(process.platform);
 
 // Use explicit feed URLs to ensure we always fetch platform-specific manifests
-// (for example latest-mac.yml and latest-linux.yml) from the correct release.
+// (latest-mac.yml, latest-linux.yml, latest.yml for Windows) from the correct release.
 // - Stable: fetches from /releases/latest/download/ (latest non-prerelease)
 // - Canary: fetches from /releases/download/desktop-canary/ (rolling canary tag)
 const UPDATE_FEED_URL = IS_PRERELEASE
@@ -251,7 +252,8 @@ async function installUnlessSuperseded(): Promise<void> {
 		isInstallPendingOnSquirrel = true;
 		return;
 	}
-	autoUpdater.quitAndInstall(false, true);
+	// Windows: run NSIS silently so the update does not show the install wizard.
+	autoUpdater.quitAndInstall(PLATFORM.IS_WINDOWS, true);
 }
 
 export function dismissUpdate(): void {
@@ -382,7 +384,8 @@ export function checkForUpdatesInteractive(): void {
 			title: i18n._(msg({ message: "Updates" })),
 			message: i18n._(
 				msg({
-					message: "Auto-updates are only available on macOS and Linux.",
+					message:
+						"Auto-updates are only available on macOS, Windows, and Linux.",
 				}),
 			),
 		});
