@@ -27,15 +27,19 @@ import { isDefaultAppHomeDir } from "./paths";
 
 let home: string;
 const originalHome = process.env.HOME;
+const originalUserProfile = process.env.USERPROFILE;
 
 beforeEach(() => {
 	home = realpathSync(mkdtempSync(path.join(tmpdir(), "legacy-home-")));
 	process.env.HOME = home;
+	process.env.USERPROFILE = home;
 });
 
 afterEach(() => {
 	rmSync(home, { recursive: true, force: true });
 	process.env.HOME = originalHome;
+	if (originalUserProfile === undefined) delete process.env.USERPROFILE;
+	else process.env.USERPROFILE = originalUserProfile;
 });
 
 const paradev = () => path.join(home, ".paradev");
