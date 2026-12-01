@@ -29,7 +29,7 @@ on:
 jobs:
   boot-twice:
     name: Boot twice
-    if: github.event_name == 'pull_request'
+    if: github.repository == 'paradevai/paradev' && (github.event_name == 'pull_request')
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
@@ -89,7 +89,7 @@ jobs:
 
   publish-bundle:
     name: Publish the bundle
-    if: github.event_name == 'push'
+    if: github.repository == 'paradevai/paradev' && (github.event_name == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -117,7 +117,7 @@ jobs:
 
   real-sandbox:
     name: Real sandbox
-    if: github.event_name == 'workflow_dispatch' && inputs.run == 'real-sandbox'
+    if: github.repository == 'paradevai/paradev' && (github.event_name == 'workflow_dispatch' && inputs.run == 'real-sandbox')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -150,7 +150,7 @@ jobs:
 
   inventory:
     name: Snapshot inventory
-    if: github.event_name == 'workflow_dispatch' && inputs.run == 'inventory'
+    if: github.repository == 'paradevai/paradev' && (github.event_name == 'workflow_dispatch' && inputs.run == 'inventory')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -178,11 +178,13 @@ jobs:
     # A merge that touches the image or the bundle releases it, and the nightly
     # run carries everything else: host-service and the CLI from main, the
     # latest claude, codex and Chrome, and the image's apt packages.
-    if: |
+    if: >-
+      github.repository == 'paradevai/paradev' && (
       github.ref == 'refs/heads/main' && (
         github.event_name == 'push' ||
         github.event_name == 'schedule' ||
         (github.event_name == 'workflow_dispatch' && inputs.run == 'production-release')
+      )
       )
     runs-on: ubuntu-latest
     environment: production

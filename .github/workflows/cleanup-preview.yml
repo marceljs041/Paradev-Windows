@@ -6,6 +6,7 @@ on:
 
 jobs:
   cleanup:
+    if: github.repository == 'paradevai/paradev'
     name: Cleanup Preview Resources
     runs-on: ubuntu-latest
     timeout-minutes: 10

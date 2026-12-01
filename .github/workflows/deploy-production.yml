@@ -10,6 +10,7 @@ env:
 
 jobs:
   deploy-database:
+    if: github.repository == 'paradevai/paradev'
     name: Deploy Database Migrations
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -66,6 +67,7 @@ jobs:
         run: bun run src/verify-migrations-applied.ts
 
   deploy-api:
+    if: github.repository == 'paradevai/paradev'
     name: Deploy API to Vercel
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
@@ -314,6 +316,7 @@ jobs:
             --env GH_APP_SLUG=$GH_APP_SLUG
 
   deploy-web:
+    if: github.repository == 'paradevai/paradev'
     name: Deploy Web to Vercel
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
@@ -428,6 +431,7 @@ jobs:
             --env SERVER_ANTHROPIC_API_KEY=$SERVER_ANTHROPIC_API_KEY
 
   deploy-paradev:
+    if: github.repository == 'paradevai/paradev'
     name: Deploy Paradev
     needs: deploy-database
     uses: ./.github/workflows/deploy-paradev-staging.yml
@@ -436,6 +440,7 @@ jobs:
     secrets: inherit
 
   deploy-agents:
+    if: github.repository == 'paradevai/paradev'
     name: Deploy Agents Web to Vercel
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 15
@@ -498,6 +503,7 @@ jobs:
           vercel deploy --prod --prebuilt --archive=tgz --token=$VERCEL_TOKEN
 
   deploy-marketing:
+    if: github.repository == 'paradevai/paradev'
     name: Deploy Marketing to Vercel
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
@@ -598,6 +604,7 @@ jobs:
   # socket of every connected host at once. Only deploy when the push touches
   # something the relay bundle is built from.
   relay-changes:
+    if: github.repository == 'paradevai/paradev'
     name: Detect Relay Changes
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -629,10 +636,12 @@ jobs:
     needs: relay-changes
     # Fail open: a broken detector must not leave a stale relay in production.
     if: >-
+      github.repository == 'paradevai/paradev' && (
       !cancelled() && (
         github.event_name == 'workflow_dispatch'
         || needs.relay-changes.result != 'success'
         || needs.relay-changes.outputs.relay == 'true'
+      )
       )
 
     steps:
@@ -662,6 +671,7 @@ jobs:
         run: bunx wrangler deploy
 
   agent-worker-changes:
+    if: github.repository == 'paradevai/paradev'
     name: Detect Agent Worker Changes
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -694,10 +704,12 @@ jobs:
       contents: read
     needs: [agent-worker-changes, deploy-api]
     if: >-
+      github.repository == 'paradevai/paradev' && (
       !cancelled() && needs.deploy-api.result == 'success' && (
         github.event_name == 'workflow_dispatch'
         || needs.agent-worker-changes.result != 'success'
         || needs.agent-worker-changes.outputs.worker == 'true'
+      )
       )
 
     steps:
@@ -751,6 +763,7 @@ jobs:
           bunx wrangler deploy --secrets-file "$secrets"
 
   realtime-changes:
+    if: github.repository == 'paradevai/paradev'
     name: Detect Realtime Changes
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -791,10 +804,12 @@ jobs:
     environment: production
     needs: realtime-changes
     if: >-
+      github.repository == 'paradevai/paradev' && (
       !cancelled() && (
         github.event_name == 'workflow_dispatch'
         || needs.realtime-changes.result != 'success'
         || needs.realtime-changes.outputs.realtime == 'true'
+      )
       )
 
     steps:
@@ -832,9 +847,11 @@ jobs:
     environment: production
     needs: deploy-realtime
     if: >-
+      github.repository == 'paradevai/paradev' && (
       !cancelled() && (
         needs.deploy-realtime.result == 'success'
         || needs.deploy-realtime.result == 'skipped'
+      )
       )
 
     steps:
@@ -864,6 +881,7 @@ jobs:
         run: bunx wrangler deploy
 
   deploy-sandbox-gate:
+    if: github.repository == 'paradevai/paradev'
     name: Deploy Gate Worker to Cloudflare
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -896,6 +914,7 @@ jobs:
         run: bunx wrangler deploy
 
   deploy-docs:
+    if: github.repository == 'paradevai/paradev'
     name: Deploy Docs to Vercel
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
