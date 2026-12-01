@@ -21,12 +21,17 @@ export interface WslHost {
  * line, so the script travels base64-encoded and is decoded inside; stdin is
  * left for data such as an API key.
  */
-export function wslScriptArgv(distro: string, script: string): string[] {
+export function wslScriptArgv(
+	distro: string,
+	script: string,
+	{ user }: { user?: string } = {},
+): string[] {
 	const encoded = Buffer.from(script, "utf8").toString("base64");
 	return [
 		"wsl.exe",
 		"-d",
 		distro,
+		...(user ? ["-u", user] : []),
 		"--exec",
 		"sh",
 		"-c",

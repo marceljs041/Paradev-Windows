@@ -185,6 +185,16 @@ function remoteError(output: string): string {
 }
 
 async function enableLinger(session: HostSession, yes: boolean): Promise<void> {
+	if (session.runAsRoot) {
+		const user = (await session.run("id -un")).stdout.trim();
+		const result = await session.runAsRoot(
+			`loginctl enable-linger ${shellQuote(user)}`,
+		);
+		if (result.exitCode === 0) {
+			log.success(`The host keeps running on ${session.target}`);
+			return;
+		}
+	}
 	const keep = await confirmStep(
 		`Keep the host running on ${session.target} after you log out of it? This enables lingering for your user (loginctl enable-linger), which can ask for sudo.`,
 		yes,
@@ -195,9 +205,11 @@ async function enableLinger(session: HostSession, yes: boolean): Promise<void> {
 		);
 		return;
 	}
+	// Without a terminal to type a password into, sudo must fail, not wait.
+	const interactive = Boolean(process.stdin.isTTY);
 	const exitCode = await session.stream(
-		`loginctl enable-linger 2>/dev/null || sudo loginctl enable-linger "$(id -un)"`,
-		{ tty: true },
+		`loginctl enable-linger 2>/dev/null || sudo ${interactive ? "" : "-n "}loginctl enable-linger "$(id -un)"`,
+		{ tty: interactive },
 	);
 	if (exitCode !== 0) {
 		log.warn("Could not enable lingering; the host stops when you log out.");
@@ -377,6 +389,11 @@ export async function setUpHost(
 		name = options.name;
 	}
 
+	if (facts.claude === null || facts.claude === "windows") {
+		log.warn(
+			`Claude Code is not installed in Linux on ${target}${facts.claude === "windows" ? " (only the Windows one is on PATH, and it cannot run there)" : ""}, so Claude agents will not start there. Install it with: ${onHost("bash -c 'curl -fsSL https://claude.ai/install.sh | bash'")}`,
+		);
+	}
 	if (facts.gh === null) {
 		log.warn(
 			`GitHub CLI is not installed on ${target}, so private repos will not clone there. Install gh, then run: ${onHost("gh auth login")}`,

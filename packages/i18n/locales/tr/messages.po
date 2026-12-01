@@ -7735,6 +7735,9 @@ msgstr "Görüntü Boyutu"
 msgid "Displays the mobile sidebar."
 msgstr "Mobil kenar çubuğunu gösterir."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "wsl -l tarafından listelendiği şekliyle dağıtım adı (örneğin Ubuntu)"
+
 msgid "Do anything"
 msgstr "Ne isterseniz"
 
@@ -17699,6 +17702,9 @@ msgstr "O cihazdaki Paradev uygulamasının içinde çalışır; bu yüzden gün
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Çalıştırmalar bir çalışma alanına düşer. Farkı inceleyin, iyi olanı birleştirin."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Paradev'i bu bilgisayardaki bir WSL dağıtımında çalıştırır; böylece Linux'taki projeler Linux terminallerini, git'i ve ajanları kullanır. Uygulama açık olduğu sürece dağıtım çalışmaya devam eder."
+
 msgid "Runs that found no host online"
 msgstr "Çevrimiçi ana makine bulamayan çalıştırmalar"
 
@@ -18568,6 +18574,9 @@ msgstr "{0} kurulumu"
 
 msgid "Set up a host over SSH"
 msgstr "SSH ile host kur"
+
+msgid "Set up a WSL distro"
+msgstr "Bir WSL dağıtımı kur"
 
 msgid "Set up an automation"
 msgstr "Bir otomasyon kur"
@@ -23332,6 +23341,9 @@ msgstr "Yazıldı"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Yazıldı"
+
+msgid "WSL distro"
+msgstr "WSL dağıtımı"
 
 msgid "X handle"
 msgstr "X kullanıcı adı"

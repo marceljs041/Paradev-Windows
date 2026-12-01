@@ -11,6 +11,8 @@ export interface HostSession {
 	run(script: string, stdin?: string): Promise<HostCommandResult>;
 	/** Runs a script with its output shown live, and a TTY when asked. */
 	stream(script: string, options?: { tty?: boolean }): Promise<number>;
+	/** Runs a script as root without a password, where the machine allows it (WSL). */
+	runAsRoot?(script: string): Promise<HostCommandResult>;
 	/** Copies a local file to a path on the machine. */
 	upload(localPath: string, remotePath: string): Promise<void>;
 	close(): Promise<void>;

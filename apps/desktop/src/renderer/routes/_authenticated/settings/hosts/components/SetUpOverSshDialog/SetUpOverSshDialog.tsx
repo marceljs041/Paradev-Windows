@@ -17,8 +17,9 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import {
-	buildHostsAddCommand,
-	isValidSshTarget,
+	buildHostSetupCommand,
+	type HostSetupKind,
+	isValidHostTarget,
 } from "./utils/buildHostsAddCommand";
 import { parseOnlineHostId } from "./utils/parseOnlineHostId";
 
@@ -27,18 +28,23 @@ type Phase = "form" | "running" | "success" | "failed";
 interface SetUpOverSshDialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	/** `wsl` sets up a distro on this Windows machine instead of a machine over ssh. */
+	kind?: HostSetupKind;
 }
+
+const IS_WINDOWS = navigator.platform.toLowerCase().startsWith("win");
 
 export function SetUpOverSshDialog({
 	open,
 	onOpenChange,
+	kind = "ssh",
 }: SetUpOverSshDialogProps) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
 	const organizationId = useActiveOrganizationId();
 	const cloudUtils = cloudTrpc.useUtils();
 	const [phase, setPhase] = useState<Phase>("form");
-	const [target, setTarget] = useState("");
+	const [target, setTarget] = useState(kind === "wsl" ? "Ubuntu" : "");
 	const [run, setRun] = useState<{ command: string; attempt: number } | null>(
 		null,
 	);
@@ -54,7 +60,8 @@ export function SetUpOverSshDialog({
 	}, [open]);
 
 	const trimmed = target.trim();
-	const canStart = isValidSshTarget(trimmed) && organizationId !== null;
+	const canStart =
+		isValidHostTarget(kind, trimmed, IS_WINDOWS) && organizationId !== null;
 	const running = phase === "running";
 
 	const start = () => {
@@ -62,7 +69,12 @@ export function SetUpOverSshDialog({
 		outputRef.current = "";
 		setHostId(null);
 		setRun((prev) => ({
-			command: buildHostsAddCommand(trimmed, organizationId),
+			command: buildHostSetupCommand({
+				kind,
+				target: trimmed,
+				organizationId,
+				windows: IS_WINDOWS,
+			}),
 			attempt: (prev?.attempt ?? 0) + 1,
 		}));
 		setPhase("running");
@@ -120,13 +132,25 @@ export function SetUpOverSshDialog({
 			>
 				<DialogHeader>
 					<DialogTitle>
-						<Trans>Set up a host over SSH</Trans>
+						{kind === "wsl" ? (
+							<Trans>Set up a WSL distro</Trans>
+						) : (
+							<Trans>Set up a host over SSH</Trans>
+						)}
 					</DialogTitle>
 					<DialogDescription>
-						<Trans>
-							Installs Paradev on a machine you can reach with ssh, signs
-							Paradev in to your account, and keeps it running as a service.
-						</Trans>
+						{kind === "wsl" ? (
+							<Trans>
+								Runs Paradev inside a WSL distro on this PC, so projects in
+								Linux get Linux terminals, git and agents. The app keeps the
+								distro running while it is open.
+							</Trans>
+						) : (
+							<Trans>
+								Installs Paradev on a machine you can reach with ssh, signs
+								Paradev in to your account, and keeps it running as a service.
+							</Trans>
+						)}
 					</DialogDescription>
 				</DialogHeader>
 				<form
@@ -140,11 +164,22 @@ export function SetUpOverSshDialog({
 						autoFocus
 						value={target}
 						onChange={(event) => setTarget(event.target.value)}
-						placeholder={t({
-							message:
-								"user@host, ssh://user@host:2222, or an ssh config alias",
-						})}
-						aria-label={t({ message: "SSH destination" })}
+						placeholder={
+							kind === "wsl"
+								? t({
+										message:
+											"Distro name, as wsl -l lists it (for example Ubuntu)",
+									})
+								: t({
+										message:
+											"user@host, ssh://user@host:2222, or an ssh config alias",
+									})
+						}
+						aria-label={
+							kind === "wsl"
+								? t({ message: "WSL distro" })
+								: t({ message: "SSH destination" })
+						}
 						disabled={running || phase === "success"}
 						className="font-mono"
 					/>

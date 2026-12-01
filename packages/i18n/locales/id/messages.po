@@ -7735,6 +7735,9 @@ msgstr "Ukuran Tampilan"
 msgid "Displays the mobile sidebar."
 msgstr "Menampilkan sidebar mobile."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "Nama distro, seperti yang ditampilkan wsl -l (misalnya Ubuntu)"
+
 msgid "Do anything"
 msgstr "Lakukan apa saja"
 
@@ -17699,6 +17702,9 @@ msgstr "Berjalan di dalam aplikasi Paradev di perangkat itu, jadi memperbaruinya
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Run mendarat di sebuah workspace. Review diff-nya, merge yang bagus."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Menjalankan Paradev di dalam distro WSL di PC ini, sehingga proyek di Linux mendapatkan terminal, git, dan agen Linux. Aplikasi menjaga distro tetap berjalan selama aplikasi terbuka."
+
 msgid "Runs that found no host online"
 msgstr "Run yang tidak menemukan host online"
 
@@ -18568,6 +18574,9 @@ msgstr "Siapkan {0}"
 
 msgid "Set up a host over SSH"
 msgstr "Siapkan host lewat SSH"
+
+msgid "Set up a WSL distro"
+msgstr "Siapkan distro WSL"
 
 msgid "Set up an automation"
 msgstr "Siapkan otomatisasi"
@@ -23332,6 +23341,9 @@ msgstr "Menulis"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Ditulis"
+
+msgid "WSL distro"
+msgstr "Distro WSL"
 
 msgid "X handle"
 msgstr "Handle X"

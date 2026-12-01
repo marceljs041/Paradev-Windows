@@ -7735,6 +7735,9 @@ msgstr "Velikost zobrazení"
 msgid "Displays the mobile sidebar."
 msgstr "Zobrazí mobilní postranní panel."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "Název distribuce, jak ji vypisuje wsl -l (například Ubuntu)"
+
 msgid "Do anything"
 msgstr "Zadejte cokoli"
 
@@ -17699,6 +17702,9 @@ msgstr "Běží uvnitř aplikace Paradev na tom zařízení, takže aktualizace 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Běhy skončí v pracovním prostoru. Projděte rozdíly a slučte, co je dobré."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Spouští Paradev v distribuci WSL na tomto počítači, aby projekty v Linuxu měly linuxové terminály, git a agenty. Aplikace udržuje distribuci spuštěnou, dokud je otevřená."
+
 msgid "Runs that found no host online"
 msgstr "Běhy, které nenašly hostitele online"
 
@@ -18568,6 +18574,9 @@ msgstr "Nastavit {0}"
 
 msgid "Set up a host over SSH"
 msgstr "Nastavit host přes SSH"
+
+msgid "Set up a WSL distro"
+msgstr "Nastavit distribuci WSL"
 
 msgid "Set up an automation"
 msgstr "Nastavte automatizaci"
@@ -23332,6 +23341,9 @@ msgstr "Zapsáno"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Zapsáno"
+
+msgid "WSL distro"
+msgstr "Distribuce WSL"
 
 msgid "X handle"
 msgstr "Identifikátor na X"

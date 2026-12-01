@@ -7735,6 +7735,9 @@ msgstr "Tamaño de pantalla"
 msgid "Displays the mobile sidebar."
 msgstr "Muestra la barra lateral para móvil."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "Nombre de la distribución, tal como lo muestra wsl -l (por ejemplo, Ubuntu)"
+
 msgid "Do anything"
 msgstr "Haz cualquier cosa"
 
@@ -17699,6 +17702,9 @@ msgstr "Se ejecuta dentro de la app de Paradev en ese dispositivo, así que actu
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Las ejecuciones llegan a un espacio de trabajo. Revisa el diff y fusiona lo que esté bien."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Ejecuta Paradev dentro de una distribución de WSL en este PC, para que los proyectos en Linux tengan terminales, git y agentes de Linux. La aplicación mantiene la distribución en ejecución mientras está abierta."
+
 msgid "Runs that found no host online"
 msgstr "Ejecuciones que no encontraron un host en línea"
 
@@ -18568,6 +18574,9 @@ msgstr "Configurar {0}"
 
 msgid "Set up a host over SSH"
 msgstr "Configurar un host por SSH"
+
+msgid "Set up a WSL distro"
+msgstr "Configurar una distribución de WSL"
 
 msgid "Set up an automation"
 msgstr "Configura una automatización"
@@ -23332,6 +23341,9 @@ msgstr "Escrito"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Escrito"
+
+msgid "WSL distro"
+msgstr "Distribución de WSL"
 
 msgid "X handle"
 msgstr "Identificador de X"

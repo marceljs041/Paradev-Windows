@@ -7735,6 +7735,9 @@ msgstr "디스플레이 크기"
 msgid "Displays the mobile sidebar."
 msgstr "모바일 사이드바를 표시합니다."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "wsl -l에 표시되는 배포판 이름(예: Ubuntu)"
+
 msgid "Do anything"
 msgstr "무엇이든 해보세요"
 
@@ -17699,6 +17702,9 @@ msgstr "해당 기기의 Paradev 앱 안에서 실행되므로, 업데이트하�
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "실행 결과는 워크스페이스에 도착합니다. 차이를 검토하고 괜찮은 것만 머지하세요."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "이 PC의 WSL 배포판 안에서 Paradev를 실행하여 Linux의 프로젝트가 Linux 터미널, git, 에이전트를 사용하도록 합니다. 앱이 열려 있는 동안 배포판은 계속 실행됩니다."
+
 msgid "Runs that found no host online"
 msgstr "온라인 호스트를 찾지 못한 실행"
 
@@ -18568,6 +18574,9 @@ msgstr "{0} 설정"
 
 msgid "Set up a host over SSH"
 msgstr "SSH로 호스트 설정"
+
+msgid "Set up a WSL distro"
+msgstr "WSL 배포판 설정"
 
 msgid "Set up an automation"
 msgstr "자동화 설정하기"
@@ -23332,6 +23341,9 @@ msgstr "씀"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "씀"
+
+msgid "WSL distro"
+msgstr "WSL 배포판"
 
 msgid "X handle"
 msgstr "X 핸들"

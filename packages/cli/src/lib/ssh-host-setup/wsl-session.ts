@@ -52,8 +52,20 @@ export class WslSession implements HostSession {
 		return new WslSession(distro);
 	}
 
-	async run(script: string, stdin?: string): Promise<HostCommandResult> {
-		const child = Bun.spawn(wslScriptArgv(this.distro, script), {
+	run(script: string, stdin?: string): Promise<HostCommandResult> {
+		return this.exec(wslScriptArgv(this.distro, script), stdin);
+	}
+
+	/** Windows can enter any distro as root, so no sudo password is asked. */
+	runAsRoot(script: string): Promise<HostCommandResult> {
+		return this.exec(wslScriptArgv(this.distro, script, { user: "root" }));
+	}
+
+	private async exec(
+		argv: string[],
+		stdin?: string,
+	): Promise<HostCommandResult> {
+		const child = Bun.spawn(argv, {
 			stdin: stdin === undefined ? "ignore" : new TextEncoder().encode(stdin),
 			stdout: "pipe",
 			stderr: "pipe",

@@ -7729,6 +7729,9 @@ msgstr "Розмір екрана"
 msgid "Displays the mobile sidebar."
 msgstr "Показує мобільну бічну панель."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "Назва дистрибутива, як її показує wsl -l (наприклад, Ubuntu)"
+
 msgid "Do anything"
 msgstr "Робіть що завгодно"
 
@@ -17693,6 +17696,9 @@ msgstr "Працює всередині застосунку Paradev на том
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Запуски потрапляють у робочий простір. Перегляньте diff і злийте те, що підходить."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Запускає Paradev у дистрибутиві WSL на цьому ПК, щоб проєкти в Linux отримали термінали, git і агентів Linux. Поки застосунок відкритий, дистрибутив працює."
+
 msgid "Runs that found no host online"
 msgstr "Запуски, які не знайшли хоста в мережі"
 
@@ -18562,6 +18568,9 @@ msgstr "Налаштувати {0}"
 
 msgid "Set up a host over SSH"
 msgstr "Налаштувати хост через SSH"
+
+msgid "Set up a WSL distro"
+msgstr "Налаштувати дистрибутив WSL"
 
 msgid "Set up an automation"
 msgstr "Налаштуйте автоматизацію"
@@ -23326,6 +23335,9 @@ msgstr "Записано"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Записано"
+
+msgid "WSL distro"
+msgstr "Дистрибутив WSL"
 
 msgid "X handle"
 msgstr "Нікнейм в X"

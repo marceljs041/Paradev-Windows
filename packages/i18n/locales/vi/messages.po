@@ -7735,6 +7735,9 @@ msgstr "Kích thước hiển thị"
 msgid "Displays the mobile sidebar."
 msgstr "Hiển thị thanh bên trên di động."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "Tên bản phân phối, như wsl -l liệt kê (ví dụ Ubuntu)"
+
 msgid "Do anything"
 msgstr "Làm bất cứ điều gì"
 
@@ -17699,6 +17702,9 @@ msgstr "Chạy bên trong ứng dụng Paradev trên thiết bị đó, nên c�
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Kết quả chạy nằm trong một workspace. Xem diff, merge những gì tốt."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Chạy Paradev bên trong một bản phân phối WSL trên máy tính này, để các dự án trong Linux có terminal, git và agent của Linux. Ứng dụng giữ bản phân phối chạy khi ứng dụng đang mở."
+
 msgid "Runs that found no host online"
 msgstr "Các lượt chạy không tìm được host trực tuyến"
 
@@ -18568,6 +18574,9 @@ msgstr "Thiết lập {0}"
 
 msgid "Set up a host over SSH"
 msgstr "Thiết lập host qua SSH"
+
+msgid "Set up a WSL distro"
+msgstr "Thiết lập bản phân phối WSL"
 
 msgid "Set up an automation"
 msgstr "Thiết lập tự động hóa"
@@ -23332,6 +23341,9 @@ msgstr "Đã ghi"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Đã ghi"
+
+msgid "WSL distro"
+msgstr "Bản phân phối WSL"
 
 msgid "X handle"
 msgstr "Handle X"

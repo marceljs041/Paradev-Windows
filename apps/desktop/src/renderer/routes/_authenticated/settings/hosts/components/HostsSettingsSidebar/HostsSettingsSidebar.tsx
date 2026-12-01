@@ -16,6 +16,9 @@ import {
 	settingsListItemClass,
 } from "../../../components/SettingsListSidebar";
 import { SetUpOverSshDialog } from "../SetUpOverSshDialog";
+import type { HostSetupKind } from "../SetUpOverSshDialog/utils/buildHostsAddCommand";
+
+const IS_WINDOWS = navigator.platform.toLowerCase().startsWith("win");
 
 interface HostRow {
 	id: string;
@@ -36,7 +39,7 @@ export function HostsSettingsSidebar({
 	const { t } = useLingui();
 	const appVersion = useAppVersion();
 	const { hosts } = useKnownHosts();
-	const [sshDialogOpen, setSshDialogOpen] = useState(false);
+	const [setupKind, setSetupKind] = useState<HostSetupKind | null>(null);
 
 	const listGroups = useMemo<Array<SettingsListGroup<HostRow>>>(() => {
 		const sorted = hosts
@@ -71,16 +74,33 @@ export function HostsSettingsSidebar({
 		<>
 			<SettingsListSidebar
 				listHeader={
-					<button
-						type="button"
-						onClick={() => setSshDialogOpen(true)}
-						className={settingsListItemClass(false, "gap-2 w-full text-left")}
-					>
-						<Plus className="size-3.5 shrink-0" />
-						<span className="truncate flex-1">
-							<Trans>Set up a host over SSH</Trans>
-						</span>
-					</button>
+					<>
+						{IS_WINDOWS && (
+							<button
+								type="button"
+								onClick={() => setSetupKind("wsl")}
+								className={settingsListItemClass(
+									false,
+									"gap-2 w-full text-left",
+								)}
+							>
+								<Plus className="size-3.5 shrink-0" />
+								<span className="truncate flex-1">
+									<Trans>Set up a WSL distro</Trans>
+								</span>
+							</button>
+						)}
+						<button
+							type="button"
+							onClick={() => setSetupKind("ssh")}
+							className={settingsListItemClass(false, "gap-2 w-full text-left")}
+						>
+							<Plus className="size-3.5 shrink-0" />
+							<span className="truncate flex-1">
+								<Trans>Set up a host over SSH</Trans>
+							</span>
+						</button>
+					</>
 				}
 				searchPlaceholder={t({
 					message: "Filter hosts...",
@@ -139,8 +159,12 @@ export function HostsSettingsSidebar({
 				)}
 			/>
 			<SetUpOverSshDialog
-				open={sshDialogOpen}
-				onOpenChange={setSshDialogOpen}
+				key={setupKind ?? "closed"}
+				kind={setupKind ?? "ssh"}
+				open={setupKind !== null}
+				onOpenChange={(next) => {
+					if (!next) setSetupKind(null);
+				}}
 			/>
 		</>
 	);

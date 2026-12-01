@@ -7735,6 +7735,9 @@ msgstr "显示大小"
 msgid "Displays the mobile sidebar."
 msgstr "显示移动端侧边栏。"
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "发行版名称，与 wsl -l 列出的一致（例如 Ubuntu）"
+
 msgid "Do anything"
 msgstr "做任何事"
 
@@ -17699,6 +17702,9 @@ msgstr "运行在该设备的 Paradev 应用内，因此更新它意味着更新
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "运行结果会落在一个工作区里。审查差异，把合适的合并进去。"
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "在这台电脑的 WSL 发行版中运行 Paradev，让 Linux 中的项目使用 Linux 终端、git 和智能体。应用打开期间，发行版会保持运行。"
+
 msgid "Runs that found no host online"
 msgstr "未找到在线主机的运行"
 
@@ -18568,6 +18574,9 @@ msgstr "设置 {0}"
 
 msgid "Set up a host over SSH"
 msgstr "通过 SSH 设置主机"
+
+msgid "Set up a WSL distro"
+msgstr "设置 WSL 发行版"
 
 msgid "Set up an automation"
 msgstr "设置自动化"
@@ -23332,6 +23341,9 @@ msgstr "已写入"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "已写入"
+
+msgid "WSL distro"
+msgstr "WSL 发行版"
 
 msgid "X handle"
 msgstr "X 用户名"

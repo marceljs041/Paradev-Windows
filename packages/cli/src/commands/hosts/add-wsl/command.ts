@@ -19,7 +19,9 @@ export default command({
 	],
 	options: {
 		org: string().desc("Organization (id, slug, or name); defaults to active"),
-		name: string().desc("Name for the host; defaults to the distro's hostname"),
+		name: string().desc(
+			'Name for the host; defaults to "<distro> (WSL)", since a distro shares the Windows hostname',
+		),
 		yes: boolean().desc("Install and enable without asking"),
 		cliTarball: string().desc(
 			"Install the CLI from this Linux tarball (built with packages/cli/scripts/build-dist.ts --target=linux-x64) instead of downloading the published one",
@@ -43,7 +45,7 @@ export default command({
 			session,
 			api,
 			organizationId: organization.id,
-			name: options.name,
+			name: options.name ?? `${session.distro} (WSL)`,
 			yes: options.yes ?? false,
 			noService: false,
 			cliTarball: options.cliTarball,
