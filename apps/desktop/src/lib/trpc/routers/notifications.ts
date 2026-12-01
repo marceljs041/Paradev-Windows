@@ -168,7 +168,7 @@ export const createNotificationsRouter = (
 			.input(
 				z.object({
 					count: z.number().int().min(0),
-					/** A dot when the count is 0; macOS only. */
+					/** A dot when the count is 0; macOS and Windows only. */
 					dot: z.boolean().optional(),
 				}),
 			)
