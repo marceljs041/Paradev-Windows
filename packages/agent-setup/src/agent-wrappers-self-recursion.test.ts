@@ -41,10 +41,12 @@ function generateWrappers(homeDir: string): string {
 	const saved = {
 		SUPERSET_HOME_DIR: process.env.SUPERSET_HOME_DIR,
 		HOME: process.env.HOME,
+		USERPROFILE: process.env.USERPROFILE,
 	};
 	const log = console.log;
 	process.env.SUPERSET_HOME_DIR = homeDir;
 	process.env.HOME = FAKE_HOME;
+	process.env.USERPROFILE = FAKE_HOME;
 	console.log = () => {};
 	try {
 		for (const create of WRAPPER_CREATORS) create();

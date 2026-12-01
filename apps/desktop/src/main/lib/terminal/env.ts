@@ -1,7 +1,10 @@
 import { exec } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
-import { getShellEnv } from "@superset/agent-setup/shell-wrappers";
+import {
+	getShellEnv,
+	resolveWindowsShell,
+} from "@superset/agent-setup/shell-wrappers";
 import { addPublicEnvAliases } from "@superset/shared/public-env";
 import defaultShell from "default-shell";
 import { env } from "shared/env.shared";
@@ -67,15 +70,12 @@ export function normalizeDefaultShell(
 }
 
 export function getDefaultShell(): string {
+	// default-shell reports COMSPEC (cmd.exe) on Windows.
+	if (os.platform() === "win32") return resolveWindowsShell(process.env);
+
 	const resolvedDefaultShell = normalizeDefaultShell(defaultShell);
 	if (resolvedDefaultShell) {
 		return resolvedDefaultShell;
-	}
-
-	const platform = os.platform();
-
-	if (platform === "win32") {
-		return process.env.COMSPEC || "powershell.exe";
 	}
 
 	if (process.env.SHELL) {

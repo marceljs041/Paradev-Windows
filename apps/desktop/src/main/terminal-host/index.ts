@@ -1,3 +1,7 @@
+import {
+	ipcEndpointExists,
+	isNamedPipePath,
+} from "@superset/pty-daemon/ipc-endpoint";
 import { terminalHostSocketPath } from "../lib/terminal-host/socket-path";
 /**
  * Terminal Host Daemon
@@ -668,7 +672,7 @@ function handleConnection(socket: Socket) {
  */
 function isSocketLive(): Promise<boolean> {
 	return new Promise((resolve) => {
-		if (!existsSync(SOCKET_PATH)) {
+		if (!ipcEndpointExists(SOCKET_PATH)) {
 			resolve(false);
 			return;
 		}
@@ -710,7 +714,7 @@ async function startServer(): Promise<void> {
 
 	// Check if socket is live before removing it
 	// This prevents orphaning a running daemon
-	if (existsSync(SOCKET_PATH)) {
+	if (ipcEndpointExists(SOCKET_PATH)) {
 		const isLive = await isSocketLive();
 		if (isLive) {
 			log("error", "Another daemon is already running and responsive");
@@ -719,7 +723,7 @@ async function startServer(): Promise<void> {
 
 		// Socket exists but not responsive - safe to remove
 		try {
-			unlinkSync(SOCKET_PATH);
+			if (!isNamedPipePath(SOCKET_PATH)) unlinkSync(SOCKET_PATH);
 			log("info", "Removed stale socket file");
 		} catch (error) {
 			throw new Error(`Failed to remove stale socket: ${error}`);
@@ -775,7 +779,7 @@ async function startServer(): Promise<void> {
 		newServer.listen(SOCKET_PATH, () => {
 			// Set socket permissions (readable/writable by owner only)
 			try {
-				chmodSync(SOCKET_PATH, 0o600);
+				if (!isNamedPipePath(SOCKET_PATH)) chmodSync(SOCKET_PATH, 0o600);
 			} catch {
 				// May fail on some systems, that's okay - directory permissions protect us
 			}
@@ -809,7 +813,9 @@ async function stopServer(): Promise<void> {
 	});
 
 	try {
-		if (existsSync(SOCKET_PATH)) unlinkSync(SOCKET_PATH);
+		if (!isNamedPipePath(SOCKET_PATH) && ipcEndpointExists(SOCKET_PATH)) {
+			unlinkSync(SOCKET_PATH);
+		}
 		if (existsSync(PID_PATH)) unlinkSync(PID_PATH);
 	} catch {
 		// Best effort cleanup

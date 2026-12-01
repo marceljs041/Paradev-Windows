@@ -10,6 +10,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
+import {
+	getPowerShellArgs,
+	isPowerShell,
+} from "@superset/agent-setup/shell-wrappers";
 import { SHELL_EXIT_MARKER_SCRIPT } from "@superset/shared/shell-exit-marker";
 import {
 	type ResolveConfiguredShellOptions,
@@ -107,6 +111,7 @@ export function getShellBootstrapEnv(
 export interface ShellLaunchParams {
 	shell: string;
 	supersetHomeDir: string;
+	platform?: NodeJS.Platform;
 }
 
 /**
@@ -135,15 +140,26 @@ export function shellLaunchExpectsReadyMarker(
 		return fileContainsShellReadyMarker(path.join(paths.BASH_DIR, "rcfile"));
 	}
 
-	// Fish receives the marker hook directly in --init-command, so it does not
-	// depend on wrapper files on disk.
-	return shellName === "fish";
+	// Fish and PowerShell receive the marker hook in their launch args, so they
+	// do not depend on wrapper files on disk.
+	return shellName === "fish" || usesPowerShellLaunch(shell, params.platform);
+}
+
+function usesPowerShellLaunch(
+	shell: string,
+	platform: NodeJS.Platform = process.platform,
+): boolean {
+	return platform === "win32" && isPowerShell(shell);
 }
 
 export function getShellLaunchArgs(params: ShellLaunchParams): string[] {
 	const { shell, supersetHomeDir } = params;
 	const shellName = getShellName(shell);
 	const paths = getSupersetShellPaths(supersetHomeDir);
+
+	if (usesPowerShellLaunch(shell, params.platform)) {
+		return getPowerShellArgs(paths.BIN_DIR);
+	}
 
 	if (shellName === "zsh") {
 		return ["-l"];

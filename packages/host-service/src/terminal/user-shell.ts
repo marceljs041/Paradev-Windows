@@ -1,4 +1,5 @@
 import os from "node:os";
+import { resolveWindowsShell } from "@superset/agent-setup/shell-wrappers";
 
 type ShellEnvSource = Record<string, string | undefined>;
 
@@ -51,9 +52,7 @@ export function resolveConfiguredShell(
 ): string {
 	const platform = options.platform ?? process.platform;
 
-	if (platform === "win32") {
-		return normalizeShellPath(env.COMSPEC) ?? "cmd.exe";
-	}
+	if (platform === "win32") return resolveWindowsShell(env);
 
 	const accountShell =
 		options.accountShell === undefined

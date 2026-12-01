@@ -11,6 +11,7 @@ import {
 import { toast } from "@superset/ui/sonner";
 import { Clipboard, Copy, FolderOpen } from "lucide-react";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
+import { getFileManagerMessages } from "renderer/lib/fileManager";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 
 interface PathActionsMenuItemsProps {
@@ -24,7 +25,8 @@ export function PathActionsMenuItems({
 	relativePath,
 	menuType = "context",
 }: PathActionsMenuItemsProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
+	const fileManager = getFileManagerMessages();
 	const { copyToClipboard } = useCopyToClipboard();
 
 	const handleCopy = (path: string, successMessage: string) => {
@@ -55,9 +57,7 @@ export function PathActionsMenuItems({
 				}),
 			);
 			toast.error(
-				t({
-					message: `Failed to reveal in Finder: ${reason}`,
-				}),
+				i18n._({ ...fileManager.revealFailedWithReason, values: { reason } }),
 			);
 		}
 	};
@@ -67,7 +67,7 @@ export function PathActionsMenuItems({
 			<>
 				<DropdownMenuItem onSelect={handleRevealInFinder}>
 					<FolderOpen />
-					<Trans>Reveal in Finder</Trans>
+					{i18n._(fileManager.revealIn)}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem
@@ -106,7 +106,7 @@ export function PathActionsMenuItems({
 		<>
 			<ContextMenuItem onSelect={handleRevealInFinder}>
 				<FolderOpen />
-				<Trans>Reveal in Finder</Trans>
+				{i18n._(fileManager.revealIn)}
 			</ContextMenuItem>
 			<ContextMenuSeparator />
 			<ContextMenuItem

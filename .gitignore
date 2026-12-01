@@ -118,3 +118,12 @@ packages/i18n/locales/*/messages.ts
 
 .gstack/
 evidence/
+
+# Self-hosted deploy: generated Worker configs
+deploy/selfhost/workers/
+deploy/selfhost/backups/
+deploy/selfhost/desktop.env
+deploy/selfhost/cli/
+
+# Bun binaries downloaded for CLI cross-builds
+packages/cli/.bun-cache/

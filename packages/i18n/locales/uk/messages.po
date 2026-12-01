@@ -182,6 +182,10 @@ msgstr "{0, plural, one {# хост} few {# хости} many {# хостів} ot
 msgid "{0, plural, one {# label} other {# labels}}"
 msgstr "{0, plural, one {# мітка} few {# мітки} many {# міток} other {# мітки}}"
 
+#. placeholder {0}: result.appBoundSkipped
+msgid "{0, plural, one {# login skipped because the browser locks it to itself (app-bound encryption)} other {# logins skipped because the browser locks them to itself (app-bound encryption)}}"
+msgstr "{0, plural, one {# логін пропущено, бо браузер прив'язав його до себе (шифрування з прив'язкою до застосунку)} few {# логіни пропущено, бо браузер прив'язав їх до себе (шифрування з прив'язкою до застосунку)} many {# логінів пропущено, бо браузер прив'язав їх до себе (шифрування з прив'язкою до застосунку)} other {# логіна пропущено, бо браузер прив'язав їх до себе (шифрування з прив'язкою до застосунку)}}"
+
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# логін} few {# логіни} many {# логінів} other {# логіна}}"
@@ -997,6 +1001,9 @@ msgstr "Хостів зі старішою службою хоста, ніж у 
 
 msgid "{count} selected"
 msgstr "Вибрано: {count}"
+
+msgid "{count} unread"
+msgstr "Непрочитаних: {count}"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "Не можна зберегти змінні ({count}). Див. виділені рядки"
@@ -3135,8 +3142,14 @@ msgstr "Застосовується до"
 msgid "Applies to file paths in terminals, chat messages and tool calls, and task markdown."
 msgstr "Застосовується до шляхів файлів у терміналах, повідомленнях чату й викликах інструментів, а також у markdown завдань."
 
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open File Explorer."
+msgstr "Застосовується до шляхів папок у виводі термінала й повідомленнях чату. Папки не можна відкрити в переглядачі файлів, тому клік показує їх на бічній панелі, відкриває зовнішній редактор або Провідник."
+
 msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open Finder."
 msgstr "Застосовується до шляхів папок у виводі термінала й повідомленнях чату. Папки не можна відкрити в переглядачі файлів, тому клік показує їх на бічній панелі, відкриває зовнішній редактор або Finder."
+
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open the file manager."
+msgstr "Застосовується до шляхів папок у виводі термінала й повідомленнях чату. Папки не можна відкрити в переглядачі файлів, тому клік показує їх на бічній панелі, відкриває зовнішній редактор або файловий менеджер."
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Застосовується до дерева файлів, списку змін і заголовка diff."
@@ -3479,8 +3492,8 @@ msgstr "Автооновлення вимкнено змінною середо�
 msgid "Auto-updates are disabled in development mode."
 msgstr "Автооновлення вимкнено в режимі розробки."
 
-msgid "Auto-updates are only available on macOS and Linux."
-msgstr "Автооновлення доступні лише в macOS і Linux."
+msgid "Auto-updates are only available on macOS, Windows, and Linux."
+msgstr "Автооновлення доступні лише в macOS, Windows і Linux."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "Автодоповнення стає добрим. Модель пропонує кілька наступних токенів, але нічого не виходить, поки людина не набере більшу частину коду."
@@ -4136,6 +4149,12 @@ msgstr "Зараз не вдається підключитися"
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Не вдається відкрити шляхи віддаленого робочого простору в зовнішньому редакторі"
+
+msgid "Can't open remote workspace paths in File Explorer"
+msgstr "Не вдається відкрити шляхи віддаленого робочого простору в Провіднику"
+
+msgid "Can't open remote workspace paths in Files"
+msgstr "Не вдається відкрити шляхи віддаленого робочого простору у Файлах"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Не вдається відкрити шляхи віддаленого робочого простору у Finder"
@@ -7729,6 +7748,9 @@ msgstr "Розмір екрана"
 msgid "Displays the mobile sidebar."
 msgstr "Показує мобільну бічну панель."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "Назва дистрибутива, як її показує wsl -l (наприклад, Ubuntu)"
+
 msgid "Do anything"
 msgstr "Робіть що завгодно"
 
@@ -8794,9 +8816,14 @@ msgstr "Не вдалося відкрити в {app}: {message}"
 msgid "Failed to open in external editor"
 msgstr "Не вдалося відкрити в зовнішньому редакторі"
 
-#. placeholder {0}: errorMessage(error, "Unknown error")
-msgid "Failed to open in Finder: {0}"
-msgstr "Не вдалося відкрити у Finder: {0}"
+msgid "Failed to open in File Explorer: {reason}"
+msgstr "Не вдалося відкрити в Провіднику: {reason}"
+
+msgid "Failed to open in Files: {reason}"
+msgstr "Не вдалося відкрити у Файлах: {reason}"
+
+msgid "Failed to open in Finder: {reason}"
+msgstr "Не вдалося відкрити у Finder: {reason}"
 
 #. placeholder {0}: error.message
 msgid "Failed to open new window: {0}"
@@ -8889,12 +8916,14 @@ msgstr "Не вдалося відновити значення за замов�
 msgid "Failed to resume {0}"
 msgstr "Не вдалося відновити {0}"
 
+msgid "Failed to reveal in File Explorer"
+msgstr "Не вдалося показати в Провіднику"
+
+msgid "Failed to reveal in File Explorer: {reason}"
+msgstr "Не вдалося показати в Провіднику: {reason}"
+
 msgid "Failed to reveal in Finder"
 msgstr "Не вдалося показати у Finder"
-
-#. placeholder {0}: errorMessage( error, t({ message: "Unknown error", }), )
-msgid "Failed to reveal in Finder: {0}"
-msgstr "Не вдалося показати у Finder: {0}"
 
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "Не вдалося показати у Finder: {reason}"
@@ -8946,6 +8975,12 @@ msgstr "Не вдалося встановити колір"
 
 msgid "Failed to set icon"
 msgstr "Не вдалося встановити значок"
+
+msgid "Failed to show in Files"
+msgstr "Не вдалося показати у Файлах"
+
+msgid "Failed to show in Files: {reason}"
+msgstr "Не вдалося показати у Файлах: {reason}"
 
 msgid "Failed to sign in. Please try again."
 msgstr "Не вдалося увійти. Спробуйте ще раз."
@@ -9093,6 +9128,9 @@ msgstr "Файл на диску змінено"
 
 msgid "File changes undone"
 msgstr "Зміни у файлах скасовано"
+
+msgid "File Explorer"
+msgstr "Провідник"
 
 msgid "File is too large to preview"
 msgstr "Файл завеликий для попереднього перегляду"
@@ -9309,6 +9347,9 @@ msgstr "Прапорці"
 
 msgid "Flame"
 msgstr "Полум'я"
+
+msgid "Flash the taskbar button"
+msgstr "Блимання кнопки на панелі завдань"
 
 msgid "Fleets of agents plan, implement, review, and test each other's work. Humans set direction, arbitrate exceptions, and own taste. The unit of human attention is no longer the pull request. It is the decision."
 msgstr "Флоти агентів планують, реалізують, роблять рев'ю й тестують роботу одне одного. Люди задають напрям, розбирають виняткові випадки й відповідають за смак. Одиниця людської уваги більше не пул-реквест. Це рішення."
@@ -9742,6 +9783,9 @@ msgstr "Git не може працювати в цьому розташуван�
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git не працюватиме, доки ви не приймете ліцензію Xcode. Виконайте sudo xcodebuild -license у Терміналі, а потім спробуйте ще раз."
+
+msgid "Git is installed. If Paradev still cannot find it, restart Paradev."
+msgstr "Git встановлено. Якщо Paradev досі не може його знайти, перезапустіть Paradev."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git ще не встановлено на цьому Mac. Установіть Command Line Tools від Apple, а потім спробуйте ще раз."
@@ -10689,6 +10733,9 @@ msgstr "Встановити Command Line Tools"
 msgid "Install failed"
 msgstr "Не вдалося встановити"
 
+msgid "Install Git"
+msgstr "Встановити Git"
+
 msgid "Install Git first. See the message above."
 msgstr "Спочатку встановіть Git. Див. повідомлення вище."
 
@@ -10725,11 +10772,17 @@ msgstr "Встановити десктопний застосунок"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Установіть GitHub App Paradev у кожну організацію або обліковий запис GitHub, репозиторії яких хочете під’єднати."
 
+msgid "Install with winget"
+msgstr "Встановити через winget"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Встановлюйте й авторизуйте MCP-сервери та обмежуйте їхній доступ у всіх робочих просторах з одного місця, із централізованим OAuth."
 
 msgid "Install."
 msgstr "Встановіть."
+
+msgid "Installation didn't complete"
+msgstr "Встановлення не завершено"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -11828,6 +11881,9 @@ msgstr "Вхід не підтверджено"
 msgid "Logins (cookies)"
 msgstr "Дані для входу (cookie)"
 
+msgid "logins skipped (browser key unavailable)"
+msgstr "дані для входу пропущено (ключ браузера недоступний)"
+
 msgid "logins skipped (Keychain access denied)"
 msgstr "дані для входу пропущено (немає доступу до Keychain)"
 
@@ -12084,11 +12140,14 @@ msgstr "Позначаємо як готовий…"
 msgid "Match existing patterns"
 msgstr "Дотримуватися наявних патернів"
 
-msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
-msgstr "Зіставляти комбінації клавіш із позначками на клавіатурі (наприклад, ⌘Z завжди спрацьовує на клавіші з позначкою «Z» — фізична KeyY на QWERTZ). Якщо вимкнено, комбінації прив'язані до фізичного розташування клавіш і не враховують поточне джерело введення."
+msgid "Match shortcuts to the labels on your keyboard (e.g. {undoShortcut} always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
+msgstr "Зіставляти комбінації клавіш із позначками на клавіатурі (наприклад, {undoShortcut} завжди спрацьовує на клавіші з позначкою «Z» — фізична KeyY на QWERTZ). Якщо вимкнено, комбінації прив'язані до фізичного розташування клавіш і не враховують поточне джерело введення."
 
 msgid "Max"
 msgstr "Макс."
+
+msgid "Maximize / Restore"
+msgstr "Розгорнути / Відновити"
 
 msgid "Maximum"
 msgstr "Максимум"
@@ -14048,8 +14107,8 @@ msgstr "Змінити тариф може лише власник органі�
 msgid "Only an owner or admin can link this organization."
 msgstr "Прив’язати цю організацію може лише власник або адміністратор."
 
-msgid "Only available on macOS."
-msgstr "Доступно лише на macOS."
+msgid "Only available on macOS and Windows."
+msgstr "Доступно лише на macOS і Windows."
 
 msgid "Only channel admins can do that"
 msgstr "Це можуть робити лише адміністратори каналу"
@@ -14413,11 +14472,17 @@ msgstr "Відкрити в редакторі"
 msgid "Open in external browser"
 msgstr "Відкрити в зовнішньому браузері"
 
+msgid "Open in File Explorer"
+msgstr "Відкрити в Провіднику"
+
 msgid "Open in File pane"
 msgstr "Відкрити на панелі файлів"
 
 msgid "Open in file viewer"
 msgstr "Відкрити в переглядачі файлів"
+
+msgid "Open in Files"
+msgstr "Відкрити у Файлах"
 
 msgid "Open in Finder"
 msgstr "Відкрити у Finder"
@@ -16204,6 +16269,9 @@ msgstr "Повністю вийти з {displayName}"
 msgid "Quit Completely"
 msgstr "Повністю вийти"
 
+msgid "Quit the source browser first so its logins are saved to disk. Recent Chrome and Edge versions lock most logins to the browser, and those cannot be imported."
+msgstr "Спершу закрийте браузер-джерело, щоб його дані входу збереглися на диску. Новіші версії Chrome і Edge прив'язують більшість даних входу до браузера, і їх не можна імпортувати."
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Спершу закрийте браузер-джерело, щоб його дані входу збереглися на диску. Вас попросять дозволити доступ до В'язки ключів (Keychain)."
 
@@ -16541,6 +16609,9 @@ msgstr "Оновити пул-реквест"
 
 msgid "Refresh pull requests"
 msgstr "Оновити пул-реквести"
+
+msgid "Refreshes when Antigravity next runs."
+msgstr "Оновиться під час наступного запуску Antigravity."
 
 msgid "Refreshes when Claude Code next runs."
 msgstr "Оновиться під час наступного запуску Claude Code."
@@ -17342,6 +17413,9 @@ msgstr "Багаторазові запуски термінала. Натисн
 msgid "Reusing {keptName}"
 msgstr "Використовується {keptName}"
 
+msgid "Reveal in File Explorer"
+msgstr "Показати в Провіднику"
+
 msgid "Reveal in Finder"
 msgstr "Показати у Finder"
 
@@ -17693,6 +17767,9 @@ msgstr "Працює всередині застосунку Paradev на том
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Запуски потрапляють у робочий простір. Перегляньте diff і злийте те, що підходить."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Запускає Paradev у дистрибутиві WSL на цьому ПК, щоб проєкти в Linux отримали термінали, git і агентів Linux. Поки застосунок відкритий, дистрибутив працює."
+
 msgid "Runs that found no host online"
 msgstr "Запуски, які не знайшли хоста в мережі"
 
@@ -17753,8 +17830,8 @@ msgstr "Зберегти контрольну точку"
 msgid "Save edits"
 msgstr "Зберегти правки"
 
-msgid "Save edits (⌘S)"
-msgstr "Зберегти правки (⌘S)"
+msgid "Save edits ({saveShortcut})"
+msgstr "Зберегти правки ({saveShortcut})"
 
 msgid "Save environment"
 msgstr "Зберегти середовище"
@@ -18563,6 +18640,9 @@ msgstr "Налаштувати {0}"
 msgid "Set up a host over SSH"
 msgstr "Налаштувати хост через SSH"
 
+msgid "Set up a WSL distro"
+msgstr "Налаштувати дистрибутив WSL"
+
 msgid "Set up an automation"
 msgstr "Налаштуйте автоматизацію"
 
@@ -18815,6 +18895,9 @@ msgstr "Показати на панелі"
 
 msgid "Show in chart"
 msgstr "Показати на графіку"
+
+msgid "Show in Files"
+msgstr "Показати у Файлах"
 
 msgid "Show in folder"
 msgstr "Показати в папці"
@@ -21114,6 +21197,9 @@ msgstr "цей файл"
 msgid "This file is empty or was deleted."
 msgstr "Цей файл порожній або його видалено."
 
+msgid "This folder is in WSL {distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again."
+msgstr "Ця папка розташована у WSL {distro}, який ще не налаштовано як хост. Налаштуйте його в «Налаштування > Хости > Налаштувати дистрибутив WSL», а потім знову відкрийте папку."
+
 msgid "This GitHub installation is already connected to another Paradev organization. Disconnect it there, or uninstall the Paradev GitHub App, then try again."
 msgstr "Цю інсталяцію GitHub уже підключено до іншої організації Paradev. Відключіть її там або видаліть GitHub App Paradev, а потім спробуйте знову."
 
@@ -22096,6 +22182,9 @@ msgstr "Без рейтингу"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "Без рейтингу, доки кількість днів із використанням не досягне {0}."
+
+msgid "Unread activity"
+msgstr "Непрочитана активність"
 
 msgid "Unresolve"
 msgstr "Позначити як невирішене"
@@ -23326,6 +23415,9 @@ msgstr "Записано"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Записано"
+
+msgid "WSL distro"
+msgstr "Дистрибутив WSL"
 
 msgid "X handle"
 msgstr "Нікнейм в X"

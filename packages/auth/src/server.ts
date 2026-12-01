@@ -37,8 +37,8 @@ import {
 	organization,
 } from "better-auth/plugins";
 import { jwt } from "better-auth/plugins/jwt";
-import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
-import { billingUsesAutumn } from "./autumn";
+import { and, asc, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import { billingDisabled, billingUsesAutumn } from "./autumn";
 import { env } from "./env";
 import { acceptInvitationEndpoint } from "./lib/accept-invitation-endpoint";
 import {
@@ -70,6 +70,10 @@ import {
 	resolveSessionOrganizationState,
 	type SessionOrganizationContext,
 } from "./lib/resolve-session-organization-state";
+import {
+	assertSelfHostedSignUpAllowed,
+	type SignUpRecords,
+} from "./lib/self-hosted-sign-up";
 import { stripeClient, syncCustomerName } from "./stripe";
 import {
 	countBillableSeats,
@@ -119,6 +123,24 @@ const desktopDevOrigins =
 const adminMcpUrl = getConnector("paradev_admin_mcp")?.methods.find(
 	(method) => method.type === "oauth2",
 )?.authorization_url;
+
+const selfHosted = env.SELF_HOSTED === "true";
+
+const selfHostedSignUpRecords: SignUpRecords = {
+	userCount: async () => {
+		const [row] = await db.select({ count: count() }).from(authSchema.users);
+		return row?.count ?? 0;
+	},
+	hasPendingInvitation: async (email) =>
+		(await db.query.invitations.findFirst({
+			columns: { id: true },
+			where: and(
+				sql`lower(${authSchema.invitations.email}) = ${email.toLowerCase()}`,
+				eq(authSchema.invitations.status, "pending"),
+				gt(authSchema.invitations.expiresAt, new Date()),
+			),
+		})) !== undefined,
+};
 
 export const auth = betterAuth({
 	baseURL: getBrowserApiUrl(env),
@@ -242,6 +264,7 @@ export const auth = betterAuth({
 	emailAndPassword: {
 		enabled: true,
 		disableSignUp:
+			!selfHosted &&
 			process.env.NODE_ENV !== "development" &&
 			process.env.VERCEL_ENV !== "preview",
 		autoSignIn: true,
@@ -266,6 +289,14 @@ export const auth = betterAuth({
 	databaseHooks: {
 		user: {
 			create: {
+				before: async (user) => {
+					if (selfHosted) {
+						await assertSelfHostedSignUpAllowed(
+							user.email,
+							selfHostedSignUpRecords,
+						);
+					}
+				},
 				after: async (user) => {
 					const domain = user.email.split("@")[1]?.toLowerCase();
 					let enrolledOrgId: string | null = null;
@@ -563,7 +594,7 @@ export const auth = betterAuth({
 				},
 
 				afterCreateOrganization: async ({ organization, user }) => {
-					if (process.env.NODE_ENV !== "development") {
+					if (process.env.NODE_ENV !== "development" && !billingDisabled) {
 						const customer = await stripeClient.customers.create({
 							name: organization.name,
 							email: user.email,
@@ -730,14 +761,16 @@ export const auth = betterAuth({
 						}
 					}
 
-					const paying = billingUsesAutumn
-						? (await organizationPlanFromAutumn(organization.id)) !== "free"
-						: !!(await db.query.subscriptions.findFirst({
-								where: and(
-									eq(subscriptions.referenceId, organization.id),
-									eq(subscriptions.status, "active"),
-								),
-							}));
+					const paying = billingDisabled
+						? true
+						: billingUsesAutumn
+							? (await organizationPlanFromAutumn(organization.id)) !== "free"
+							: !!(await db.query.subscriptions.findFirst({
+									where: and(
+										eq(subscriptions.referenceId, organization.id),
+										eq(subscriptions.status, "active"),
+									),
+								}));
 
 					if (paying) return;
 
@@ -1092,7 +1125,7 @@ export const auth = betterAuth({
 				const data = await loadCustomSessionData({
 					userId,
 					activeOrganizationId: session.activeOrganizationId ?? null,
-					withPlan: !billingUsesAutumn,
+					withPlan: !billingUsesAutumn && !billingDisabled,
 				});
 
 				const { activeOrganizationId, allMemberships, membership } =
@@ -1114,7 +1147,9 @@ export const auth = betterAuth({
 				// reached, so an "active"-only read here would strand trialing
 				// and past_due organizations on a cold start.
 				let plan: string | null = null;
-				if (billingUsesAutumn) {
+				if (billingDisabled) {
+					plan = activeOrganizationId ? "enterprise" : null;
+				} else if (billingUsesAutumn) {
 					const tier = activeOrganizationId
 						? await organizationPlanFromAutumn(activeOrganizationId)
 						: "free";

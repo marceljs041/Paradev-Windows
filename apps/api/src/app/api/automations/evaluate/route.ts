@@ -1,4 +1,4 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
+import { billingDisabled, billingUsesAutumn } from "@superset/auth/autumn";
 import { organizationPlanFromAutumn } from "@superset/auth/billing";
 import { db } from "@superset/db/client";
 import {
@@ -61,7 +61,7 @@ async function organizationPlans(
 ): Promise<Map<string, PlanTier>> {
 	const plans = new Map<string, PlanTier>();
 	if (organizationIds.length === 0) return plans;
-	if (billingUsesAutumn) {
+	if (billingDisabled || billingUsesAutumn) {
 		for (let i = 0; i < organizationIds.length; i += AUTUMN_PLAN_CONCURRENCY) {
 			const batch = organizationIds.slice(i, i + AUTUMN_PLAN_CONCURRENCY);
 			const tiers = await Promise.all(batch.map(organizationPlanFromAutumn));

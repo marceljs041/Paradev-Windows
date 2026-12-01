@@ -39,13 +39,13 @@ import {
 	creatorPlugins,
 	environmentMcpAllowlist,
 } from "./plugins";
+import type { SandboxClaim, SandboxEnvironment } from "./provider";
 import { environmentHooks } from "./repo-hooks";
 import {
 	installationTokenFor,
 	toSandboxRepositories,
 	workspaceRepositories,
 } from "./repositories";
-import type { SandboxClaim, SandboxEnvironment } from "./vercel";
 
 type CloudWorkspaceRow = typeof cloudWorkspaces.$inferSelect;
 

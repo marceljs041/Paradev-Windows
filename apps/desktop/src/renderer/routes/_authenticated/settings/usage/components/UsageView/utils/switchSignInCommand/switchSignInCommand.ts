@@ -4,6 +4,11 @@ import {
 	apiBillingLoginCommand,
 } from "../apiBilling";
 import type { ManagedAgent } from "../visibleQuotaAgents";
+import {
+	isWindowsHost,
+	type LoginHost,
+	windowsLoginCommand,
+} from "../windowsLoginCommand";
 
 interface SwitchSignInLogin {
 	agent: ManagedAgent;
@@ -26,7 +31,18 @@ interface SwitchSignInLogin {
  * API login and rewrites the marker, which is also how the dialog notices
  * the re-login (the marker's mtime is the profile's fingerprint).
  */
-export function switchSignInCommand(login: SwitchSignInLogin): string {
+export function switchSignInCommand(
+	login: SwitchSignInLogin,
+	host?: LoginHost,
+): string {
+	if (isWindowsHost(host)) {
+		return windowsLoginCommand(
+			host,
+			login.agent,
+			login.selection,
+			login.credentialKind,
+		);
+	}
 	if (login.credentialKind === "api_key") {
 		// The system-default Codex home is wherever the CLI resolves it; the
 		// default Claude dir is never API-billed (discovery excludes ~/.claude).

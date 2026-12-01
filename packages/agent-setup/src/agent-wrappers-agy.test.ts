@@ -17,16 +17,20 @@ import {
 } from "./agent-wrappers-agy";
 
 const originalHome = process.env.HOME;
+const originalUserProfile = process.env.USERPROFILE;
 let testHome: string;
 
 beforeEach(() => {
 	testHome = mkdtempSync(path.join(tmpdir(), "agy-hooks-"));
 	process.env.HOME = testHome;
+	process.env.USERPROFILE = testHome;
 });
 
 afterEach(() => {
 	if (originalHome === undefined) delete process.env.HOME;
 	else process.env.HOME = originalHome;
+	if (originalUserProfile === undefined) delete process.env.USERPROFILE;
+	else process.env.USERPROFILE = originalUserProfile;
 	rmSync(testHome, { recursive: true, force: true });
 });
 

@@ -32,6 +32,7 @@ const TEST_HOME_DIR = path.join(TEST_ROOT, "home");
 
 const originalSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
 const originalHome = process.env.HOME;
+const originalUserProfile = process.env.USERPROFILE;
 
 let managedClaudeHookCommand: string;
 let managedArtifactGuardCommand: string;
@@ -42,6 +43,7 @@ let managedMastraHookCommand: string;
 beforeAll(() => {
 	process.env.SUPERSET_HOME_DIR = TEST_SUPERSET_HOME_DIR;
 	process.env.HOME = TEST_HOME_DIR;
+	process.env.USERPROFILE = TEST_HOME_DIR;
 	managedClaudeHookCommand = getClaudeManagedHookCommand();
 	managedArtifactGuardCommand = getManagedArtifactGuardHookCommand();
 	managedDroidHookCommand = getManagedNotifyHookCommand("droid");
@@ -59,6 +61,11 @@ afterAll(() => {
 		delete process.env.HOME;
 	} else {
 		process.env.HOME = originalHome;
+	}
+	if (originalUserProfile === undefined) {
+		delete process.env.USERPROFILE;
+	} else {
+		process.env.USERPROFILE = originalUserProfile;
 	}
 });
 

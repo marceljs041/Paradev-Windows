@@ -188,6 +188,10 @@ msgstr "{0, plural, one {# host} other {# host}}"
 msgid "{0, plural, one {# label} other {# labels}}"
 msgstr "{0, plural, one {# etichetta} other {# etichette}}"
 
+#. placeholder {0}: result.appBoundSkipped
+msgid "{0, plural, one {# login skipped because the browser locks it to itself (app-bound encryption)} other {# logins skipped because the browser locks them to itself (app-bound encryption)}}"
+msgstr "{0, plural, one {# accesso saltato perché il browser lo blocca per sé (crittografia legata all'app)} other {# accessi saltati perché il browser li blocca per sé (crittografia legata all'app)}}"
+
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# accesso} other {# accessi}}"
@@ -1003,6 +1007,9 @@ msgstr "{count} host eseguono un servizio host più vecchio di questa app"
 
 msgid "{count} selected"
 msgstr "{count} selezionate"
+
+msgid "{count} unread"
+msgstr "Non letti: {count}"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} variabili non possono essere salvate. Vedi le righe evidenziate"
@@ -3141,8 +3148,14 @@ msgstr "Si applica a"
 msgid "Applies to file paths in terminals, chat messages and tool calls, and task markdown."
 msgstr "Si applica ai percorsi dei file nei terminali, nei messaggi e nelle chiamate degli strumenti in chat e nel markdown dei task."
 
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open File Explorer."
+msgstr "Si applica ai percorsi delle cartelle nell'output del terminale e nei messaggi della chat. Le cartelle non si aprono nel visualizzatore di file, quindi i clic le mostrano nella barra laterale, aprono l'editor esterno o aprono Esplora file."
+
 msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open Finder."
 msgstr "Si applica ai percorsi delle cartelle nell'output del terminale e nei messaggi della chat. Le cartelle non si aprono nel visualizzatore di file, quindi i clic le mostrano nella barra laterale, aprono l'editor esterno o aprono il Finder."
+
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open the file manager."
+msgstr "Si applica ai percorsi delle cartelle nell'output del terminale e nei messaggi della chat. Le cartelle non si aprono nel visualizzatore di file, quindi i clic le mostrano nella barra laterale, aprono l'editor esterno o aprono il file manager."
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Si applica all'albero dei file, all'elenco delle modifiche e all'intestazione del diff."
@@ -3485,8 +3498,8 @@ msgstr "Gli aggiornamenti automatici sono disattivati dalla variabile d'ambiente
 msgid "Auto-updates are disabled in development mode."
 msgstr "Gli aggiornamenti automatici sono disattivati in modalità sviluppo."
 
-msgid "Auto-updates are only available on macOS and Linux."
-msgstr "Gli aggiornamenti automatici sono disponibili solo su macOS e Linux."
+msgid "Auto-updates are only available on macOS, Windows, and Linux."
+msgstr "Gli aggiornamenti automatici sono disponibili solo su macOS, Windows e Linux."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "L'autocompletamento diventa buono. Un modello suggerisce i token successivi, ma non si rilascia nulla senza che un umano ne digiti la maggior parte."
@@ -4142,6 +4155,12 @@ msgstr "Impossibile connettersi al momento"
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Impossibile aprire i percorsi di un workspace remoto in un editor esterno"
+
+msgid "Can't open remote workspace paths in File Explorer"
+msgstr "Impossibile aprire i percorsi di un workspace remoto in Esplora file"
+
+msgid "Can't open remote workspace paths in Files"
+msgstr "Impossibile aprire i percorsi di un workspace remoto nell'app File"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Impossibile aprire i percorsi di un workspace remoto nel Finder"
@@ -7735,6 +7754,9 @@ msgstr "Dimensioni schermo"
 msgid "Displays the mobile sidebar."
 msgstr "Mostra la barra laterale mobile."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "Nome della distribuzione, come lo mostra wsl -l (ad esempio Ubuntu)"
+
 msgid "Do anything"
 msgstr "Fai qualsiasi cosa"
 
@@ -8800,9 +8822,14 @@ msgstr "Apertura in {app} non riuscita: {message}"
 msgid "Failed to open in external editor"
 msgstr "Apertura nell'editor esterno non riuscita"
 
-#. placeholder {0}: errorMessage(error, "Unknown error")
-msgid "Failed to open in Finder: {0}"
-msgstr "Apertura nel Finder non riuscita: {0}"
+msgid "Failed to open in File Explorer: {reason}"
+msgstr "Apertura in Esplora file non riuscita: {reason}"
+
+msgid "Failed to open in Files: {reason}"
+msgstr "Apertura nell'app File non riuscita: {reason}"
+
+msgid "Failed to open in Finder: {reason}"
+msgstr "Apertura nel Finder non riuscita: {reason}"
 
 #. placeholder {0}: error.message
 msgid "Failed to open new window: {0}"
@@ -8895,12 +8922,14 @@ msgstr "Ripristino dei valori predefiniti non riuscito"
 msgid "Failed to resume {0}"
 msgstr "Impossibile riprendere {0}"
 
+msgid "Failed to reveal in File Explorer"
+msgstr "Impossibile mostrare in Esplora file"
+
+msgid "Failed to reveal in File Explorer: {reason}"
+msgstr "Impossibile mostrare in Esplora file: {reason}"
+
 msgid "Failed to reveal in Finder"
 msgstr "Impossibile mostrare nel Finder"
-
-#. placeholder {0}: errorMessage( error, t({ message: "Unknown error", }), )
-msgid "Failed to reveal in Finder: {0}"
-msgstr "Impossibile mostrare nel Finder: {0}"
 
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "Impossibile mostrare nel Finder: {reason}"
@@ -8952,6 +8981,12 @@ msgstr "Impostazione del colore non riuscita"
 
 msgid "Failed to set icon"
 msgstr "Impostazione dell'icona non riuscita"
+
+msgid "Failed to show in Files"
+msgstr "Impossibile mostrare nell'app File"
+
+msgid "Failed to show in Files: {reason}"
+msgstr "Impossibile mostrare nell'app File: {reason}"
 
 msgid "Failed to sign in. Please try again."
 msgstr "Accesso non riuscito. Riprova."
@@ -9099,6 +9134,9 @@ msgstr "Il file è cambiato su disco"
 
 msgid "File changes undone"
 msgstr "Modifiche ai file annullate"
+
+msgid "File Explorer"
+msgstr "Esplora file"
 
 msgid "File is too large to preview"
 msgstr "Il file è troppo grande per l'anteprima"
@@ -9315,6 +9353,9 @@ msgstr "Bandiere"
 
 msgid "Flame"
 msgstr "Fiamma"
+
+msgid "Flash the taskbar button"
+msgstr "Fai lampeggiare il pulsante sulla barra delle applicazioni"
 
 msgid "Fleets of agents plan, implement, review, and test each other's work. Humans set direction, arbitrate exceptions, and own taste. The unit of human attention is no longer the pull request. It is the decision."
 msgstr "Flotte di agenti pianificano, implementano, rivedono e testano il lavoro l'una dell'altra. Gli umani danno la direzione, arbitrano le eccezioni e sono responsabili del gusto. L'unità dell'attenzione umana non è più la pull request. È la decisione."
@@ -9748,6 +9789,9 @@ msgstr "Git non può essere eseguito in questa posizione. Scegli un'altra posizi
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git non può essere eseguito finché non accetti la licenza di Xcode. Esegui sudo xcodebuild -license nel Terminale, poi riprova."
+
+msgid "Git is installed. If Paradev still cannot find it, restart Paradev."
+msgstr "Git è installato. Se Paradev ancora non lo trova, riavvia Paradev."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git non è ancora installato su questo Mac. Installa i Command Line Tools di Apple, poi riprova."
@@ -10695,6 +10739,9 @@ msgstr "Installa Command Line Tools"
 msgid "Install failed"
 msgstr "Installazione non riuscita"
 
+msgid "Install Git"
+msgstr "Installa Git"
+
 msgid "Install Git first. See the message above."
 msgstr "Installa prima Git. Vedi il messaggio qui sopra."
 
@@ -10731,11 +10778,17 @@ msgstr "Installa l'app desktop"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Installa la GitHub App di Paradev su ogni organizzazione o account GitHub di cui vuoi collegare i repository."
 
+msgid "Install with winget"
+msgstr "Installa con winget"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Installa, autorizza e delimita i server MCP in tutti i tuoi workspace da un unico posto, con OAuth centralizzato."
 
 msgid "Install."
 msgstr "Installa."
+
+msgid "Installation didn't complete"
+msgstr "Installazione non completata"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -11834,6 +11887,9 @@ msgstr "Accesso non verificato"
 msgid "Logins (cookies)"
 msgstr "Accessi (cookie)"
 
+msgid "logins skipped (browser key unavailable)"
+msgstr "accessi saltati (chiave del browser non disponibile)"
+
 msgid "logins skipped (Keychain access denied)"
 msgstr "accessi saltati (accesso al Portachiavi negato)"
 
@@ -12090,11 +12146,14 @@ msgstr "Contrassegno come pronta…"
 msgid "Match existing patterns"
 msgstr "Segui i pattern esistenti"
 
-msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
-msgstr "Adatta le scorciatoie alle etichette della tua tastiera (es. ⌘Z si attiva sempre sul tasto etichettato \"Z\" — fisicamente KeyY su QWERTZ). Quando è disattivata, le scorciatoie sono ancorate alle posizioni fisiche dei tasti e ignorano la sorgente di input attuale."
+msgid "Match shortcuts to the labels on your keyboard (e.g. {undoShortcut} always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
+msgstr "Adatta le scorciatoie alle etichette della tua tastiera (es. {undoShortcut} si attiva sempre sul tasto etichettato \"Z\" — fisicamente KeyY su QWERTZ). Quando è disattivata, le scorciatoie sono ancorate alle posizioni fisiche dei tasti e ignorano la sorgente di input attuale."
 
 msgid "Max"
 msgstr "Max"
+
+msgid "Maximize / Restore"
+msgstr "Ingrandisci / Ripristina"
 
 msgid "Maximum"
 msgstr "Massimo"
@@ -14054,8 +14113,8 @@ msgstr "Solo un proprietario dell'organizzazione può cambiare piano. Chiedi al 
 msgid "Only an owner or admin can link this organization."
 msgstr "Solo un proprietario o un amministratore può collegare questa organizzazione."
 
-msgid "Only available on macOS."
-msgstr "Disponibile solo su macOS."
+msgid "Only available on macOS and Windows."
+msgstr "Disponibile solo su macOS e Windows."
 
 msgid "Only channel admins can do that"
 msgstr "Solo gli amministratori del canale possono farlo"
@@ -14419,11 +14478,17 @@ msgstr "Apri nell'editor"
 msgid "Open in external browser"
 msgstr "Apri nel browser esterno"
 
+msgid "Open in File Explorer"
+msgstr "Apri in Esplora file"
+
 msgid "Open in File pane"
 msgstr "Apri nel pannello File"
 
 msgid "Open in file viewer"
 msgstr "Apri nel visualizzatore di file"
+
+msgid "Open in Files"
+msgstr "Apri nell'app File"
 
 msgid "Open in Finder"
 msgstr "Apri nel Finder"
@@ -16210,6 +16275,9 @@ msgstr "Esci completamente da {displayName}"
 msgid "Quit Completely"
 msgstr "Esci completamente"
 
+msgid "Quit the source browser first so its logins are saved to disk. Recent Chrome and Edge versions lock most logins to the browser, and those cannot be imported."
+msgstr "Chiudi prima il browser di origine, così i suoi accessi vengono salvati su disco. Le versioni recenti di Chrome ed Edge vincolano la maggior parte degli accessi al browser e questi non possono essere importati."
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Chiudi prima il browser di origine, così i suoi accessi vengono salvati su disco. Ti verrà chiesto di consentire l'accesso al Portachiavi."
 
@@ -16547,6 +16615,9 @@ msgstr "Aggiorna la pull request"
 
 msgid "Refresh pull requests"
 msgstr "Aggiorna le pull request"
+
+msgid "Refreshes when Antigravity next runs."
+msgstr "Si aggiorna alla prossima esecuzione di Antigravity."
 
 msgid "Refreshes when Claude Code next runs."
 msgstr "Si aggiorna alla prossima esecuzione di Claude Code."
@@ -17348,6 +17419,9 @@ msgstr "Avvii del terminale riutilizzabili. Clicca su uno script per modificarlo
 msgid "Reusing {keptName}"
 msgstr "Riutilizza {keptName}"
 
+msgid "Reveal in File Explorer"
+msgstr "Mostra in Esplora file"
+
 msgid "Reveal in Finder"
 msgstr "Mostra nel Finder"
 
@@ -17699,6 +17773,9 @@ msgstr "Viene eseguito nell'app Paradev su quel dispositivo, quindi aggiornarlo 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Le esecuzioni arrivano in un workspace. Rivedi il diff, unisci ciò che va bene."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Esegue Paradev in una distribuzione WSL su questo PC, così i progetti in Linux hanno terminali, git e agenti Linux. L’app mantiene la distribuzione in esecuzione finché è aperta."
+
 msgid "Runs that found no host online"
 msgstr "Esecuzioni che non hanno trovato un host online"
 
@@ -17759,8 +17836,8 @@ msgstr "Salva checkpoint"
 msgid "Save edits"
 msgstr "Salva le modifiche"
 
-msgid "Save edits (⌘S)"
-msgstr "Salva le modifiche (⌘S)"
+msgid "Save edits ({saveShortcut})"
+msgstr "Salva le modifiche ({saveShortcut})"
 
 msgid "Save environment"
 msgstr "Salva ambiente"
@@ -18569,6 +18646,9 @@ msgstr "Configura {0}"
 msgid "Set up a host over SSH"
 msgstr "Configura un host tramite SSH"
 
+msgid "Set up a WSL distro"
+msgstr "Configura una distribuzione WSL"
+
 msgid "Set up an automation"
 msgstr "Configura un’automazione"
 
@@ -18821,6 +18901,9 @@ msgstr "Mostra nella barra"
 
 msgid "Show in chart"
 msgstr "Mostra nel grafico"
+
+msgid "Show in Files"
+msgstr "Mostra nell'app File"
 
 msgid "Show in folder"
 msgstr "Mostra nella cartella"
@@ -21120,6 +21203,9 @@ msgstr "questo file"
 msgid "This file is empty or was deleted."
 msgstr "Questo file è vuoto o è stato eliminato."
 
+msgid "This folder is in WSL {distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again."
+msgstr "Questa cartella si trova in WSL {distro}, che non è ancora configurato come host. Configuralo in Impostazioni > Host > Configura una distribuzione WSL, poi riapri la cartella."
+
 msgid "This GitHub installation is already connected to another Paradev organization. Disconnect it there, or uninstall the Paradev GitHub App, then try again."
 msgstr "Questa installazione GitHub è già collegata a un'altra organizzazione Paradev. Scollegala lì oppure disinstalla la GitHub App di Paradev, poi riprova."
 
@@ -22102,6 +22188,9 @@ msgstr "Non classificato"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "Non classificato finché {0} giorni non registrano attività."
+
+msgid "Unread activity"
+msgstr "Attività non letta"
 
 msgid "Unresolve"
 msgstr "Riapri"
@@ -23332,6 +23421,9 @@ msgstr "Scritto"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Scritto"
+
+msgid "WSL distro"
+msgstr "Distribuzione WSL"
 
 msgid "X handle"
 msgstr "Handle X"

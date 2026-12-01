@@ -304,7 +304,11 @@ export function getShellEnv(
 export function getShellArgs(
 	shell: string,
 	paths: ShellWrapperPaths = getDefaultPaths(),
+	platform: NodeJS.Platform = process.platform,
 ): string[] {
+	if (platform === "win32" && isPowerShell(shell)) {
+		return getPowerShellArgs(paths.BIN_DIR);
+	}
 	const shellName = getShellName(shell);
 	logModeDiagnostics(shellName);
 	if (shellName === "bash") {
@@ -335,6 +339,84 @@ export function getShellArgs(
 	return [];
 }
 
+function windowsShellName(shell: string): string {
+	return path.win32
+		.basename(shell)
+		.toLowerCase()
+		.replace(/\.exe$/, "");
+}
+
+export function isPowerShell(shell: string): boolean {
+	const name = windowsShellName(shell);
+	return name === "powershell" || name === "pwsh";
+}
+
+function envValue(
+	env: Record<string, string | undefined>,
+	name: string,
+): string | undefined {
+	const key = Object.keys(env).find(
+		(candidate) => candidate.toUpperCase() === name,
+	);
+	return key ? env[key] : undefined;
+}
+
+/**
+ * PowerShell 7 (`pwsh`) when it is on PATH, else the Windows PowerShell that
+ * every Windows install has. COMSPEC always names cmd.exe, so it says nothing
+ * about what the user prefers.
+ */
+export function resolveWindowsShell(
+	env: Record<string, string | undefined>,
+	exists: (filePath: string) => boolean = fs.existsSync,
+): string {
+	for (const dir of (envValue(env, "PATH") ?? "").split(";")) {
+		if (!dir) continue;
+		const candidate = path.win32.join(dir, "pwsh.exe");
+		if (exists(candidate)) return candidate;
+	}
+	return path.win32.join(
+		envValue(env, "SYSTEMROOT") ?? "C:\\Windows",
+		"System32",
+		"WindowsPowerShell",
+		"v1.0",
+		"powershell.exe",
+	);
+}
+
+function quotePowerShellLiteral(value: string): string {
+	return `'${value.replaceAll("'", "''")}'`;
+}
+
+/**
+ * Interactive PowerShell: the user's profile loads, then this puts BIN_DIR
+ * first on PATH and wraps their prompt to print OSC 133;A. The script holds
+ * no `"`, because node-pty escapes those in a way PowerShell 5.1 misreads.
+ */
+export function getPowerShellArgs(binDir: string): string[] {
+	const bin = quotePowerShellLiteral(binDir);
+	return [
+		"-NoLogo",
+		"-NoExit",
+		"-Command",
+		[
+			`if (-not (($env:Path -split ';') -contains ${bin})) { $env:Path = ${bin} + ';' + $env:Path }`,
+			"$global:__supersetPrompt = $function:prompt",
+			"function global:prompt { [Console]::Write([char]27 + ']133;A' + [char]7); & $global:__supersetPrompt }",
+		].join("; "),
+	];
+}
+
+function windowsCommandShellArgs(
+	shell: string,
+	command: string,
+): string[] | null {
+	const name = windowsShellName(shell);
+	if (name === "cmd") return ["/d", "/s", "/c", command];
+	if (isPowerShell(shell)) return ["-NoLogo", "-Command", command];
+	return null;
+}
+
 /**
  * Shell args for non-interactive command execution (`-c`) that sources
  * user profiles via wrappers. Falls back to login shell if wrappers
@@ -350,6 +432,8 @@ export function getCommandShellArgs(
 	command: string,
 	paths: ShellWrapperPaths = getDefaultPaths(),
 ): string[] {
+	const windowsArgs = windowsCommandShellArgs(shell, command);
+	if (windowsArgs) return windowsArgs;
 	const shellName = getShellName(shell);
 	logModeDiagnostics(shellName);
 	const zshRc = path.join(paths.ZSH_DIR, ".zshrc");

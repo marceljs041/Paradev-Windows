@@ -1,5 +1,6 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, execFile, spawn } from "node:child_process";
 import * as os from "node:os";
+import { promisify } from "node:util";
 import { signalProcessTreeAndGroups } from "@superset/pty-daemon/process-tree";
 import { getManagedEnv } from "../runtime/sandbox-managed-env/sandbox-managed-env.ts";
 import { resolveConfiguredShell } from "./user-shell.ts";
@@ -277,6 +278,61 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 	});
 }
 
+const execFileAsync = promisify(execFile);
+
+const WINDOWS_REGISTRY_PATH_COMMAND =
+	"[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')";
+
+/** Registry entries first, then entries only this process has, without repeats. */
+export function mergeWindowsPath(
+	registryPath: string,
+	processPath: string,
+): string {
+	const seen = new Set<string>();
+	const entries: string[] = [];
+	for (const entry of [...registryPath.split(";"), ...processPath.split(";")]) {
+		const trimmed = entry.trim();
+		const key = trimmed.toLowerCase().replace(/\\+$/, "");
+		if (!trimmed || seen.has(key)) continue;
+		seen.add(key);
+		entries.push(trimmed);
+	}
+	return entries.join(";");
+}
+
+/**
+ * Windows keeps the user's env in the registry and has no login shell to
+ * probe. PATH is read again so a tool installed after the app started resolves.
+ */
+async function readWindowsEnvironment(): Promise<Record<string, string>> {
+	const env: Record<string, string> = {};
+	for (const [key, value] of Object.entries(process.env)) {
+		if (typeof value === "string") env[key] = value;
+	}
+	const pathKey =
+		Object.keys(env).find((key) => key.toUpperCase() === "PATH") ?? "Path";
+	try {
+		const { stdout } = await execFileAsync(
+			"powershell.exe",
+			[
+				"-NoLogo",
+				"-NoProfile",
+				"-NonInteractive",
+				"-Command",
+				WINDOWS_REGISTRY_PATH_COMMAND,
+			],
+			{ timeout: SHELL_ENV_TIMEOUT_MS, windowsHide: true },
+		);
+		env[pathKey] = mergeWindowsPath(stdout.trim(), env[pathKey] ?? "");
+	} catch (error) {
+		console.warn(
+			"[terminal-clean-shell-env] registry PATH read failed:",
+			error,
+		);
+	}
+	return env;
+}
+
 let cache: Record<string, string> | null = null;
 let cacheTime = 0;
 
@@ -287,7 +343,10 @@ export async function getStrictShellEnvironment(): Promise<
 		return { ...cache };
 	}
 
-	const env = await spawnCleanShellEnv();
+	const env =
+		process.platform === "win32"
+			? await readWindowsEnvironment()
+			: await spawnCleanShellEnv();
 	cache = env;
 	cacheTime = Date.now();
 	return { ...cache };

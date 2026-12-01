@@ -1,8 +1,15 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import nodePath from "node:path";
+import { fileURLToPath } from "node:url";
 import type { ExternalApp } from "@superset/local-db";
 import { TRPCError } from "@trpc/server";
+import {
+	type AppCommand,
+	defaultWindowsLookup,
+	getWindowsAppCommand,
+	type WindowsLookup,
+} from "./utils/getWindowsAppCommand";
 
 /** Map of app IDs to their macOS application names */
 const MACOS_APP_NAMES: Record<ExternalApp, string | null> = {
@@ -130,12 +137,18 @@ const JETBRAINS_APPS = new Set<ExternalApp>([
  *        JetBrains IDEs additionally get `-n ... --args <path>` so the path is opened as a
  *        project rather than ignored by an already-running instance (#5090).
  * Linux: Uses direct CLI commands (e.g. `code`, `cursor`, `zed`).
+ * Windows: Uses installed executables, JetBrains Toolbox scripts, then CLIs on PATH.
  */
 export function getAppCommand(
 	app: ExternalApp,
 	targetPath: string,
 	platform: NodeJS.Platform = process.platform,
-): { command: string; args: string[] }[] | null {
+	windowsLookup: WindowsLookup = defaultWindowsLookup(),
+): AppCommand[] | null {
+	if (platform === "win32") {
+		return getWindowsAppCommand(app, targetPath, windowsLookup);
+	}
+
 	if (platform === "darwin") {
 		const isJetBrains = JETBRAINS_APPS.has(app);
 
@@ -201,9 +214,10 @@ const TRAILING_PUNCTUATION = /[.,;:!?]+$/;
 function looksLikePath(str: string): boolean {
 	return (
 		str.includes("/") ||
+		str.includes("\\") ||
+		/^[A-Za-z]:/.test(str) ||
 		str.startsWith(".") ||
-		str.startsWith("~") ||
-		str.startsWith("/")
+		str.startsWith("~")
 	);
 }
 
@@ -342,13 +356,16 @@ export class RelativePathWithoutCwdError extends Error {
  * relative paths are relative to. (A silent `process.cwd()` fallback would
  * point at Electron's working directory, not the workspace.)
  */
-export function resolvePath(filePath: string, cwd?: string): string {
+export function resolvePath(
+	filePath: string,
+	cwd?: string,
+	platform: NodeJS.Platform = process.platform,
+): string {
 	let resolved = stripPathWrappers(filePath);
 
 	if (resolved.startsWith("file://")) {
 		try {
-			const url = new URL(resolved);
-			resolved = decodeURIComponent(url.pathname);
+			resolved = fileURLToPath(resolved, { windows: platform === "win32" });
 		} catch {
 			// If URL parsing fails, try simple prefix removal
 			resolved = decodeURIComponent(resolved.replace(/^file:\/\//, ""));
@@ -358,13 +375,14 @@ export function resolvePath(filePath: string, cwd?: string): string {
 	if (resolved.startsWith("~")) {
 		const home = process.env.HOME || process.env.USERPROFILE;
 		if (home) {
-			resolved = resolved.replace(/^~/, home);
+			resolved = nodePath.join(home, resolved.slice(1));
 		}
 	}
 
-	if (!nodePath.isAbsolute(resolved)) {
+	const path = platform === "win32" ? nodePath.win32 : nodePath;
+	if (!path.isAbsolute(resolved)) {
 		if (!cwd) throw new RelativePathWithoutCwdError(filePath);
-		resolved = nodePath.resolve(cwd, resolved);
+		resolved = path.resolve(cwd, resolved);
 	}
 
 	return resolved;
@@ -390,11 +408,53 @@ export async function pathIsMissing(filePath: string): Promise<boolean> {
 	}
 }
 
+// Not-installed is a user-environment condition, not a bug, so it must not
+// surface as INTERNAL_SERVER_ERROR (which the Sentry middleware reports).
+export function appNotInstalledError(
+	command: string,
+	message: string,
+): TRPCError {
+	return new TRPCError({
+		code: "PRECONDITION_FAILED",
+		message,
+		cause: { kind: "APP_NOT_INSTALLED", command },
+	});
+}
+
+function spawnErrorFor(command: string, error: Error): Error {
+	const message = `Failed to spawn '${command}': ${error.message}. Ensure the application is installed.`;
+	if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+		return appNotInstalledError(command, message);
+	}
+	return new Error(message);
+}
+
 /**
- * Spawns a process and waits for it to complete.
+ * Spawns a process and waits for it to complete. A `detached` command resolves
+ * once the process has started, so a GUI app does not block until it closes.
  * @throws Error if the process exits with non-zero code or fails to spawn
  */
-export function spawnAsync(command: string, args: string[]): Promise<void> {
+export function spawnAsync(
+	command: string,
+	args: string[],
+	options: Omit<AppCommand, "command" | "args"> = {},
+): Promise<void> {
+	if (options.detached) {
+		return new Promise((resolve, reject) => {
+			const child = spawn(command, args, {
+				stdio: "ignore",
+				detached: true,
+				windowsHide: options.windowsHide,
+				windowsVerbatimArguments: options.windowsVerbatimArguments,
+			});
+			child.once("error", (error) => reject(spawnErrorFor(command, error)));
+			child.once("spawn", () => {
+				child.unref();
+				resolve();
+			});
+		});
+	}
+
 	return new Promise((resolve, reject) => {
 		const child = spawn(command, args, {
 			stdio: ["ignore", "ignore", "pipe"],
@@ -406,23 +466,7 @@ export function spawnAsync(command: string, args: string[]): Promise<void> {
 			stderr += data.toString();
 		});
 
-		child.on("error", (error) => {
-			const message = `Failed to spawn '${command}': ${error.message}. Ensure the application is installed.`;
-			// ENOENT means the app's CLI launcher isn't installed / not on PATH —
-			// a user-environment condition, not a bug, so it must not surface as
-			// INTERNAL_SERVER_ERROR (which the Sentry middleware reports).
-			if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-				reject(
-					new TRPCError({
-						code: "PRECONDITION_FAILED",
-						message,
-						cause: { kind: "APP_NOT_INSTALLED", command },
-					}),
-				);
-				return;
-			}
-			reject(new Error(message));
-		});
+		child.on("error", (error) => reject(spawnErrorFor(command, error)));
 
 		child.on("exit", (code) => {
 			if (code === 0) {
@@ -437,4 +481,4 @@ export function spawnAsync(command: string, args: string[]): Promise<void> {
 	});
 }
 
-export type { ExternalApp };
+export type { AppCommand, ExternalApp };

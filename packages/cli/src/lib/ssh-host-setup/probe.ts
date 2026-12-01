@@ -24,6 +24,11 @@ fi
 if command -v curl >/dev/null 2>&1; then echo "curl=yes"; fi
 if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then echo "systemd=yes"; fi
 if command -v loginctl >/dev/null 2>&1; then echo "linger=$(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null)"; fi
+# Where per-user installs land; a login shell has them on PATH, this one may not.
+PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+claude="$(command -v claude 2>/dev/null)"
+case "$claude" in /mnt/*) claude="windows" ;; esac
+echo "claude=$claude"
 if command -v gh >/dev/null 2>&1; then
 	if gh auth status >/dev/null 2>&1; then echo "gh=signed-in"; else echo "gh=signed-out"; fi
 fi
@@ -46,6 +51,8 @@ export interface RemoteFacts {
 	systemd: boolean;
 	linger: boolean | null;
 	gh: "signed-in" | "signed-out" | null;
+	/** "windows" when the only claude is a Windows one reached through WSL interop. */
+	claude: string | null;
 }
 
 export function parseProbe(output: string): RemoteFacts {
@@ -77,5 +84,6 @@ export function parseProbe(output: string): RemoteFacts {
 		systemd: get("systemd") === "yes",
 		linger: linger === "yes" ? true : linger === "no" ? false : null,
 		gh: gh === "signed-in" || gh === "signed-out" ? gh : null,
+		claude: get("claude") || null,
 	};
 }

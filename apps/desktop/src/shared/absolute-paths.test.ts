@@ -1,5 +1,11 @@
 import { describe, expect, it } from "bun:test";
-import { isWithinWorkspacePath } from "./absolute-paths";
+import {
+	isPathInside,
+	isSamePath,
+	isWithinWorkspacePath,
+	shortenHomePath,
+	toRelativeWorkspacePath,
+} from "./absolute-paths";
 
 describe("isWithinWorkspacePath", () => {
 	const root = "/Users/dev/worktrees/my-branch";
@@ -34,5 +40,34 @@ describe("isWithinWorkspacePath", () => {
 		expect(
 			isWithinWorkspacePath(root, "/Users/dev/../dev/worktrees/my-branch/apps"),
 		).toBe(true);
+	});
+});
+
+describe("path comparison", () => {
+	it("treats Windows paths as case-insensitive with mixed separators", () => {
+		expect(isSamePath("C:\\Repo\\src\\", "c:/repo/SRC")).toBe(true);
+		expect(isPathInside("C:\\Repo", "c:/repo/src/a.ts")).toBe(true);
+		expect(isWithinWorkspacePath("C:\\Repo", "c:\\REPO\\src")).toBe(true);
+		expect(toRelativeWorkspacePath("C:\\Repo", "c:\\repo\\src\\a.ts")).toBe(
+			"src/a.ts",
+		);
+	});
+
+	it("keeps POSIX paths case-sensitive", () => {
+		expect(isSamePath("/repo/a", "/Repo/a")).toBe(false);
+		expect(isPathInside("/repo", "/Repo/a")).toBe(false);
+	});
+
+	it("does not treat the directory or a sibling prefix as inside", () => {
+		expect(isPathInside("/repo", "/repo")).toBe(false);
+		expect(isPathInside("/repo", "/repo-2/a")).toBe(false);
+	});
+
+	it("shortens paths under the home directory", () => {
+		expect(shortenHomePath("/Users/me/code", "/Users/me")).toBe("~/code");
+		expect(shortenHomePath("c:\\users\\me\\code", "C:\\Users\\Me\\")).toBe(
+			"~\\code",
+		);
+		expect(shortenHomePath("/Users/me2", "/Users/me")).toBe("/Users/me2");
 	});
 });

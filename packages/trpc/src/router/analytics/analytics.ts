@@ -1,7 +1,10 @@
+import {
+	type FeatureFlagOverrides,
+	SELF_HOSTED_FEATURE_FLAG_OVERRIDES,
+} from "@superset/shared/self-hosted-flags";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
-
-import { posthog } from "../../lib/analytics";
+import { posthog, selfHosted } from "../../lib/analytics";
 import { personProcedure } from "../../trpc";
 
 export const analyticsRouter = {
@@ -50,4 +53,11 @@ export const analyticsRouter = {
 				return null;
 			}
 		}),
+
+	// Flags a self-hosted server turns on for every client, which apply them
+	// over PostHog's answers. Null on paradev.com, where PostHog decides.
+	featureFlagOverrides: personProcedure.query(
+		(): FeatureFlagOverrides | null =>
+			selfHosted ? SELF_HOSTED_FEATURE_FLAG_OVERRIDES : null,
+	),
 } satisfies TRPCRouterRecord;

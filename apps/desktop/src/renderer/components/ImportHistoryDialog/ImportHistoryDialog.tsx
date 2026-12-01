@@ -49,6 +49,8 @@ type LoadState =
 	| { status: "ready"; sources: ImportSource[] };
 
 const isMac = navigator.platform.toUpperCase().includes("MAC");
+const isWindows = navigator.platform.toUpperCase().startsWith("WIN");
+const loginImportSupported = isMac || isWindows;
 
 export function ImportHistoryDialog({
 	open,
@@ -58,8 +60,7 @@ export function ImportHistoryDialog({
 	const [loadState, setLoadState] = useState<LoadState>({ status: "loading" });
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [importHistory, setImportHistory] = useState(true);
-	// Logins (cookies) currently only decryptable on macOS.
-	const [importLogins, setImportLogins] = useState(isMac);
+	const [importLogins, setImportLogins] = useState(loginImportSupported);
 	const [isImporting, setIsImporting] = useState(false);
 	// This dialog is opened from three places (the pane's banner, its
 	// overflow menu, and Settings > Browser) — dismissing the banner here, on
@@ -135,9 +136,13 @@ export function ImportHistoryDialog({
 					// Nothing was actually written — Keychain denied access — so this
 					// must not count toward importedSomething below.
 					messages.push(
-						t({
-							message: "logins skipped (Keychain access denied)",
-						}),
+						isMac
+							? t({
+									message: "logins skipped (Keychain access denied)",
+								})
+							: t({
+									message: "logins skipped (browser key unavailable)",
+								}),
 					);
 				} else {
 					importedSomething ||= result.imported > 0;
@@ -153,6 +158,17 @@ export function ImportHistoryDialog({
 									}),
 								}),
 					);
+					if (result.appBoundSkipped > 0) {
+						messages.push(
+							t({
+								message: plural(result.appBoundSkipped, {
+									one: "# login skipped because the browser locks it to itself (app-bound encryption)",
+									other:
+										"# logins skipped because the browser locks them to itself (app-bound encryption)",
+								}),
+							}),
+						);
+					}
 				}
 			}
 
@@ -317,7 +333,7 @@ export function ImportHistoryDialog({
 								<Checkbox
 									id="import-logins"
 									checked={importLogins}
-									disabled={!isMac}
+									disabled={!loginImportSupported}
 									onCheckedChange={(v) => setImportLogins(v === true)}
 								/>
 								<div className="flex flex-col gap-0.5">
@@ -330,8 +346,14 @@ export function ImportHistoryDialog({
 												Quit the source browser first so its logins are saved to
 												disk. You'll be asked to allow Keychain access.
 											</Trans>
+										) : isWindows ? (
+											<Trans>
+												Quit the source browser first so its logins are saved to
+												disk. Recent Chrome and Edge versions lock most logins
+												to the browser, and those cannot be imported.
+											</Trans>
 										) : (
-											<Trans>Only available on macOS.</Trans>
+											<Trans>Only available on macOS and Windows.</Trans>
 										)}
 									</span>
 								</div>

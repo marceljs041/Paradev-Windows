@@ -11,6 +11,9 @@ import {
 import path from "node:path";
 import { getBinDir } from "@superset/agent-setup/paths";
 import { app } from "electron";
+import { env as mainEnv } from "../env.main";
+
+const PARADEV_API_URL = "https://api.paradev.com";
 
 export const BUNDLED_CLI_SHIM_MARKER = "# Superset bundled CLI shim v1";
 const SHIM_HEADER_BYTES = 2048;
@@ -58,15 +61,27 @@ function quoteCmdLiteral(value: string): string {
 }
 
 /**
- * A dev build talks to a dev stack, and the binary defaults to production, so
- * the addresses travel in the shim rather than being compiled into the CLI.
+ * A dev build talks to a dev stack, and a build for a self-hosted server
+ * (deploy/selfhost/desktop.ts) to that server; the binary defaults to
+ * production, so the addresses travel in the shim rather than being compiled
+ * into the CLI.
  */
 function devStackAddresses(): ShimEnv {
-	if (app.isPackaged) return [];
-	const api = process.env.NEXT_PUBLIC_API_URL;
-	const web = process.env.NEXT_PUBLIC_WEB_URL;
-	const realtime = process.env.REALTIME_URL;
+	if (app.isPackaged && mainEnv.NEXT_PUBLIC_API_URL === PARADEV_API_URL) {
+		return [];
+	}
+	const api = app.isPackaged
+		? mainEnv.NEXT_PUBLIC_API_URL
+		: process.env.NEXT_PUBLIC_API_URL;
+	const web = app.isPackaged
+		? mainEnv.NEXT_PUBLIC_WEB_URL
+		: process.env.NEXT_PUBLIC_WEB_URL;
+	const realtime = app.isPackaged
+		? mainEnv.REALTIME_URL
+		: process.env.REALTIME_URL;
+	const relay = app.isPackaged ? mainEnv.RELAY_URL : process.env.RELAY_URL;
 	return [
+		...(relay ? ([["RELAY_URL", relay]] as Array<[string, string]>) : []),
 		...(api ? ([["SUPERSET_API_URL", api]] as Array<[string, string]>) : []),
 		...(web ? ([["SUPERSET_WEB_URL", web]] as Array<[string, string]>) : []),
 		...(realtime

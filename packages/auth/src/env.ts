@@ -24,7 +24,10 @@ export const env = createEnv({
 		STRIPE_PRO_MONTHLY_PRICE_ID: z.string(),
 		STRIPE_PRO_YEARLY_PRICE_ID: z.string(),
 		STRIPE_ENTERPRISE_YEARLY_PRICE_ID: z.string(),
-		BILLING_PROVIDER: z.enum(["stripe", "autumn"]).default("stripe"),
+		// "true" on a self-hosted server: open sign-up for the first account and invitees.
+		SELF_HOSTED: z.enum(["true", "false"]).default("false"),
+		// "none": a self-hosted server with no billing; every plan gate allows.
+		BILLING_PROVIDER: z.enum(["stripe", "autumn", "none"]).default("stripe"),
 		AUTUMN_SECRET_KEY: z.string().min(1),
 		QSTASH_TOKEN: z.string().min(1),
 		SLACK_BILLING_WEBHOOK_URL: z.string().url(),

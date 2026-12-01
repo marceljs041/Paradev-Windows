@@ -5,6 +5,7 @@ import { findCompletedLogin } from "./findCompletedLogin";
 const selection = "/home/test/.claude-work";
 const empty: UsageLogins = {
 	homeDir: "/home/test",
+	platform: "linux",
 	claude: [],
 	codex: [],
 	claudeDefaultEmail: null,

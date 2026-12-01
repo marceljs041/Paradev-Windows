@@ -13,6 +13,8 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",
+	agy: "agy-acp",
+	"cursor-agent": "cursor-acp",
 };
 
 export type AcpStartMode = { id: string; label: string };

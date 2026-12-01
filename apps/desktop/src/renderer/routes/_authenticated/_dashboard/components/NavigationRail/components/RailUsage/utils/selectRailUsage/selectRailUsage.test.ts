@@ -74,15 +74,20 @@ describe("selectRailUsage", () => {
 		]);
 	});
 
-	it("caps the rail at two providers in a fixed order", () => {
+	it("caps the rail at four providers in a fixed order", () => {
 		const entries = selectRailUsage([
+			account({ agent: "opencode", windows: [quotaWindow("weekly", 5)] }),
+			account({ agent: "agy", windows: [quotaWindow("gemini-5h", 5)] }),
 			account({ agent: "grok", windows: [quotaWindow("weekly", 5)] }),
+			account({ agent: "cursor", windows: [quotaWindow("monthly", 5)] }),
 			account({ agent: "codex", windows: [quotaWindow("primary", 5)] }),
 			account({}),
 		]);
 		expect(entries.map((entry) => entry.account.agent)).toEqual([
 			"claude",
 			"codex",
+			"cursor",
+			"grok",
 		]);
 	});
 });

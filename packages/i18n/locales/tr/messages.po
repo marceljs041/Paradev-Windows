@@ -188,6 +188,10 @@ msgstr "{0, plural, one {# host} other {# host}}"
 msgid "{0, plural, one {# label} other {# labels}}"
 msgstr "{0, plural, one {# etiket} other {# etiket}}"
 
+#. placeholder {0}: result.appBoundSkipped
+msgid "{0, plural, one {# login skipped because the browser locks it to itself (app-bound encryption)} other {# logins skipped because the browser locks them to itself (app-bound encryption)}}"
+msgstr "{0, plural, one {Tarayıcı kendisine kilitlediği için # oturum bilgisi atlandı (uygulamaya bağlı şifreleme)} other {Tarayıcı kendisine kilitlediği için # oturum bilgisi atlandı (uygulamaya bağlı şifreleme)}}"
+
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# oturum bilgisi} other {# oturum bilgisi}}"
@@ -1003,6 +1007,9 @@ msgstr "{count} ana makine bu uygulamadan daha eski bir ana makine hizmeti çal�
 
 msgid "{count} selected"
 msgstr "{count} seçildi"
+
+msgid "{count} unread"
+msgstr "{count} okunmamış"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} değişken kaydedilemiyor. Vurgulanan satırlara bakın"
@@ -3141,8 +3148,14 @@ msgstr "Uygulanacak yer"
 msgid "Applies to file paths in terminals, chat messages and tool calls, and task markdown."
 msgstr "Terminallerdeki, sohbet mesajlarındaki ve araç çağrılarındaki ve görev markdown'ındaki dosya yolları için geçerlidir."
 
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open File Explorer."
+msgstr "Terminal çıktısındaki ve sohbet mesajlarındaki klasör yolları için geçerlidir. Klasörler dosya görüntüleyicide açılamaz; bu yüzden tıklandığında klasör kenar çubuğunda gösterilir, harici düzenleyicide açılır ya da Dosya Gezgini'nde açılır."
+
 msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open Finder."
 msgstr "Terminal çıktısındaki ve sohbet mesajlarındaki klasör yolları için geçerlidir. Klasörler dosya görüntüleyicide açılamaz; bu yüzden tıklandığında klasör kenar çubuğunda gösterilir, harici düzenleyicide açılır ya da Finder'da açılır."
+
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open the file manager."
+msgstr "Terminal çıktısındaki ve sohbet mesajlarındaki klasör yolları için geçerlidir. Klasörler dosya görüntüleyicide açılamaz; bu yüzden tıklandığında klasör kenar çubuğunda gösterilir, harici düzenleyicide açılır ya da dosya yöneticisinde açılır."
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Dosya ağacı, değişiklik listesi ve fark başlığı için geçerlidir."
@@ -3485,8 +3498,8 @@ msgstr "Otomatik güncellemeler DISABLE_UPDATE_CHECK ortam değişkeni tarafınd
 msgid "Auto-updates are disabled in development mode."
 msgstr "Geliştirme modunda otomatik güncellemeler devre dışıdır."
 
-msgid "Auto-updates are only available on macOS and Linux."
-msgstr "Otomatik güncellemeler yalnızca macOS ve Linux'ta kullanılabilir."
+msgid "Auto-updates are only available on macOS, Windows, and Linux."
+msgstr "Otomatik güncellemeler yalnızca macOS, Windows ve Linux'ta kullanılabilir."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "Otomatik tamamlama iyileşir. Model sonraki birkaç token'ı önerir, ancak çoğunu bir insan yazmadan hiçbir şey gönderilmez."
@@ -4142,6 +4155,12 @@ msgstr "Şu anda bağlanamıyoruz"
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Uzak çalışma alanı yolları harici düzenleyicide açılamaz"
+
+msgid "Can't open remote workspace paths in File Explorer"
+msgstr "Uzak çalışma alanı yolları Dosya Gezgini'nde açılamaz"
+
+msgid "Can't open remote workspace paths in Files"
+msgstr "Uzak çalışma alanı yolları Dosyalar'da açılamaz"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Uzak çalışma alanı yolları Finder'da açılamaz"
@@ -7735,6 +7754,9 @@ msgstr "Görüntü Boyutu"
 msgid "Displays the mobile sidebar."
 msgstr "Mobil kenar çubuğunu gösterir."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "wsl -l tarafından listelendiği şekliyle dağıtım adı (örneğin Ubuntu)"
+
 msgid "Do anything"
 msgstr "Ne isterseniz"
 
@@ -8800,9 +8822,14 @@ msgstr "{app} ile açılamadı: {message}"
 msgid "Failed to open in external editor"
 msgstr "Harici düzenleyicide açılamadı"
 
-#. placeholder {0}: errorMessage(error, "Unknown error")
-msgid "Failed to open in Finder: {0}"
-msgstr "Finder'da açılamadı: {0}"
+msgid "Failed to open in File Explorer: {reason}"
+msgstr "Dosya Gezgini'nde açılamadı: {reason}"
+
+msgid "Failed to open in Files: {reason}"
+msgstr "Dosyalar'da açılamadı: {reason}"
+
+msgid "Failed to open in Finder: {reason}"
+msgstr "Finder'da açılamadı: {reason}"
 
 #. placeholder {0}: error.message
 msgid "Failed to open new window: {0}"
@@ -8895,12 +8922,14 @@ msgstr "Varsayılanlar geri yüklenemedi"
 msgid "Failed to resume {0}"
 msgstr "{0} sürdürülemedi"
 
+msgid "Failed to reveal in File Explorer"
+msgstr "Dosya Gezgini'nde gösterilemedi"
+
+msgid "Failed to reveal in File Explorer: {reason}"
+msgstr "Dosya Gezgini'nde gösterilemedi: {reason}"
+
 msgid "Failed to reveal in Finder"
 msgstr "Finder'da gösterilemedi"
-
-#. placeholder {0}: errorMessage( error, t({ message: "Unknown error", }), )
-msgid "Failed to reveal in Finder: {0}"
-msgstr "Finder'da gösterilemedi: {0}"
 
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "Finder'da gösterilemedi: {reason}"
@@ -8952,6 +8981,12 @@ msgstr "Renk ayarlanamadı"
 
 msgid "Failed to set icon"
 msgstr "Simge ayarlanamadı"
+
+msgid "Failed to show in Files"
+msgstr "Dosyalar'da gösterilemedi"
+
+msgid "Failed to show in Files: {reason}"
+msgstr "Dosyalar'da gösterilemedi: {reason}"
 
 msgid "Failed to sign in. Please try again."
 msgstr "Oturum açılamadı. Lütfen yeniden deneyin."
@@ -9099,6 +9134,9 @@ msgstr "Diskteki dosya değişti"
 
 msgid "File changes undone"
 msgstr "Dosya değişiklikleri geri alındı"
+
+msgid "File Explorer"
+msgstr "Dosya Gezgini"
 
 msgid "File is too large to preview"
 msgstr "Dosya önizlenemeyecek kadar büyük"
@@ -9315,6 +9353,9 @@ msgstr "Bayraklar"
 
 msgid "Flame"
 msgstr "Alev"
+
+msgid "Flash the taskbar button"
+msgstr "Görev çubuğu düğmesini yanıp söndür"
 
 msgid "Fleets of agents plan, implement, review, and test each other's work. Humans set direction, arbitrate exceptions, and own taste. The unit of human attention is no longer the pull request. It is the decision."
 msgstr "Ajan filoları planlar, uygular, birbirinin işini inceler ve test eder. İnsanlar yönü belirler, istisnalara hakemlik eder ve zevkin sahibi olur. İnsan dikkatinin birimi artık pull request değildir. Karardır."
@@ -9748,6 +9789,9 @@ msgstr "Git bu konumda çalışamıyor. Farklı bir konum seçip tekrar deneyin.
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Xcode lisansını kabul edene kadar Git çalışamaz. Terminal'de sudo xcodebuild -license komutunu çalıştırın, ardından tekrar deneyin."
+
+msgid "Git is installed. If Paradev still cannot find it, restart Paradev."
+msgstr "Git yüklü. Paradev onu hâlâ bulamıyorsa Paradev'i yeniden başlatın."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git bu Mac'te henüz yüklü değil. Apple'ın Command Line Tools paketini yükleyin, ardından tekrar deneyin."
@@ -10695,6 +10739,9 @@ msgstr "Command Line Tools'u yükle"
 msgid "Install failed"
 msgstr "Kurulum başarısız"
 
+msgid "Install Git"
+msgstr "Git'i yükle"
+
 msgid "Install Git first. See the message above."
 msgstr "Önce Git'i yükleyin. Yukarıdaki mesaja bakın."
 
@@ -10731,11 +10778,17 @@ msgstr "Masaüstü uygulamasını kurun"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Depolarını bağlamak istediğiniz her GitHub organizasyonuna veya hesabına Paradev GitHub App'i yükleyin."
 
+msgid "Install with winget"
+msgstr "winget ile yükle"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "MCP sunucularını tek bir yerden, merkezi OAuth ile tüm çalışma alanlarınıza kurun, yetkilendirin ve kapsamlandırın."
 
 msgid "Install."
 msgstr "Kurun."
+
+msgid "Installation didn't complete"
+msgstr "Kurulum tamamlanmadı"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -11834,6 +11887,9 @@ msgstr "Oturum açma doğrulanmadı"
 msgid "Logins (cookies)"
 msgstr "Oturum bilgileri (çerezler)"
 
+msgid "logins skipped (browser key unavailable)"
+msgstr "oturum bilgileri atlandı (tarayıcı anahtarı kullanılamıyor)"
+
 msgid "logins skipped (Keychain access denied)"
 msgstr "oturum bilgileri atlandı (Anahtar Zinciri erişimi reddedildi)"
 
@@ -12090,11 +12146,14 @@ msgstr "Hazır olarak işaretleniyor…"
 msgid "Match existing patterns"
 msgstr "Mevcut desenlere uy"
 
-msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
-msgstr "Kısayolları klavyenizdeki etiketlerle eşleştirin (örn. ⌘Z her zaman \"Z\" etiketli tuşta çalışır — QWERTZ'de fiziksel KeyY). Kapalıyken kısayollar fiziksel tuş konumlarına sabitlenir ve geçerli giriş kaynağını yok sayar."
+msgid "Match shortcuts to the labels on your keyboard (e.g. {undoShortcut} always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
+msgstr "Kısayolları klavyenizdeki etiketlerle eşleştirin (örn. {undoShortcut} her zaman \"Z\" etiketli tuşta çalışır — QWERTZ'de fiziksel KeyY). Kapalıyken kısayollar fiziksel tuş konumlarına sabitlenir ve geçerli giriş kaynağını yok sayar."
 
 msgid "Max"
 msgstr "En yüksek"
+
+msgid "Maximize / Restore"
+msgstr "Büyüt / Geri yükle"
 
 msgid "Maximum"
 msgstr "En yüksek"
@@ -14054,8 +14113,8 @@ msgstr "Planı yalnızca kuruluş sahibi değiştirebilir. Yükseltme için sahi
 msgid "Only an owner or admin can link this organization."
 msgstr "Bu kuruluşu yalnızca bir sahip veya yönetici bağlayabilir."
 
-msgid "Only available on macOS."
-msgstr "Yalnızca macOS'ta kullanılabilir."
+msgid "Only available on macOS and Windows."
+msgstr "Yalnızca macOS ve Windows'ta kullanılabilir."
 
 msgid "Only channel admins can do that"
 msgstr "Bunu yalnızca kanal yöneticileri yapabilir"
@@ -14419,11 +14478,17 @@ msgstr "Düzenleyicide aç"
 msgid "Open in external browser"
 msgstr "Harici tarayıcıda aç"
 
+msgid "Open in File Explorer"
+msgstr "Dosya Gezgini'nde aç"
+
 msgid "Open in File pane"
 msgstr "Dosya bölmesinde aç"
 
 msgid "Open in file viewer"
 msgstr "Dosya görüntüleyicide aç"
+
+msgid "Open in Files"
+msgstr "Dosyalar'da aç"
 
 msgid "Open in Finder"
 msgstr "Finder'da aç"
@@ -16210,6 +16275,9 @@ msgstr "{displayName}'ten tamamen çık"
 msgid "Quit Completely"
 msgstr "Tamamen çık"
 
+msgid "Quit the source browser first so its logins are saved to disk. Recent Chrome and Edge versions lock most logins to the browser, and those cannot be imported."
+msgstr "Oturum bilgilerinin diske kaydedilmesi için önce kaynak tarayıcıdan çıkın. Chrome ve Edge'in son sürümleri çoğu oturum bilgisini tarayıcıya kilitler ve bunlar içe aktarılamaz."
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Oturum bilgilerinin diske kaydedilmesi için önce kaynak tarayıcıdan çıkın. Anahtar Zinciri erişimine izin vermeniz istenecek."
 
@@ -16547,6 +16615,9 @@ msgstr "Pull request'i yenile"
 
 msgid "Refresh pull requests"
 msgstr "Pull request'leri yenile"
+
+msgid "Refreshes when Antigravity next runs."
+msgstr "Antigravity bir sonraki çalıştığında yenilenir."
 
 msgid "Refreshes when Claude Code next runs."
 msgstr "Claude Code bir sonraki çalıştığında yenilenir."
@@ -17348,6 +17419,9 @@ msgstr "Yeniden kullanılabilir terminal başlatmaları. Düzenlemek için bir b
 msgid "Reusing {keptName}"
 msgstr "{keptName} yeniden kullanılıyor"
 
+msgid "Reveal in File Explorer"
+msgstr "Dosya Gezgini'nde göster"
+
 msgid "Reveal in Finder"
 msgstr "Finder'da göster"
 
@@ -17699,6 +17773,9 @@ msgstr "O cihazdaki Paradev uygulamasının içinde çalışır; bu yüzden gün
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Çalıştırmalar bir çalışma alanına düşer. Farkı inceleyin, iyi olanı birleştirin."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Paradev'i bu bilgisayardaki bir WSL dağıtımında çalıştırır; böylece Linux'taki projeler Linux terminallerini, git'i ve ajanları kullanır. Uygulama açık olduğu sürece dağıtım çalışmaya devam eder."
+
 msgid "Runs that found no host online"
 msgstr "Çevrimiçi ana makine bulamayan çalıştırmalar"
 
@@ -17759,8 +17836,8 @@ msgstr "Kontrol noktası kaydet"
 msgid "Save edits"
 msgstr "Düzenlemeleri kaydet"
 
-msgid "Save edits (⌘S)"
-msgstr "Düzenlemeleri kaydet (⌘S)"
+msgid "Save edits ({saveShortcut})"
+msgstr "Düzenlemeleri kaydet ({saveShortcut})"
 
 msgid "Save environment"
 msgstr "Ortamı kaydet"
@@ -18569,6 +18646,9 @@ msgstr "{0} kurulumu"
 msgid "Set up a host over SSH"
 msgstr "SSH ile host kur"
 
+msgid "Set up a WSL distro"
+msgstr "Bir WSL dağıtımı kur"
+
 msgid "Set up an automation"
 msgstr "Bir otomasyon kur"
 
@@ -18821,6 +18901,9 @@ msgstr "Çubukta göster"
 
 msgid "Show in chart"
 msgstr "Grafikte göster"
+
+msgid "Show in Files"
+msgstr "Dosyalar'da göster"
 
 msgid "Show in folder"
 msgstr "Klasörde göster"
@@ -21120,6 +21203,9 @@ msgstr "bu dosya"
 msgid "This file is empty or was deleted."
 msgstr "Bu dosya boş veya silinmiş."
 
+msgid "This folder is in WSL {distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again."
+msgstr "Bu klasör WSL {distro} içinde, ancak bu dağıtım henüz ana bilgisayar olarak kurulmadı. Ayarlar > Ana bilgisayarlar > Bir WSL dağıtımı kur bölümünden kurun, ardından klasörü yeniden açın."
+
 msgid "This GitHub installation is already connected to another Paradev organization. Disconnect it there, or uninstall the Paradev GitHub App, then try again."
 msgstr "Bu GitHub kurulumu zaten başka bir Paradev kuruluşuna bağlı. Oradaki bağlantıyı kesin veya Paradev GitHub App'i kaldırın, sonra yeniden deneyin."
 
@@ -22102,6 +22188,9 @@ msgstr "Sırasız"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "{0} gün kullanım birikene kadar sıralama dışısın."
+
+msgid "Unread activity"
+msgstr "Okunmamış etkinlik"
 
 msgid "Unresolve"
 msgstr "Çözümü geri al"
@@ -23332,6 +23421,9 @@ msgstr "Yazıldı"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Yazıldı"
+
+msgid "WSL distro"
+msgstr "WSL dağıtımı"
 
 msgid "X handle"
 msgstr "X kullanıcı adı"

@@ -2,7 +2,9 @@
  * Shares session state between a secondary provider profile dir and that
  * provider's default home (`~/.claude`, `~/.codex`) via symlinks, so every
  * login sees one conversation history — switching accounts stops meaning
- * losing `--resume` and the prompt history.
+ * losing `--resume` and the prompt history. Windows creates symlinks only
+ * with elevation, so there directories are directory junctions and history
+ * files are hard links (same inode, so in-place appends are shared too).
  *
  * Only surfaces a symlink can survive are shared here: directories, and the
  * append-in-place history logs. Config files like settings.json,
@@ -26,6 +28,7 @@
 import {
 	appendFileSync,
 	closeSync,
+	linkSync,
 	lstatSync,
 	mkdirSync,
 	openSync,
@@ -92,6 +95,38 @@ const CODEX_SHARE: SessionShareSpec = {
 
 const MERGE_SUFFIX = ".superset-merge";
 const HISTORY_OFFSET_SUFFIX = ".offset";
+
+/** Node ignores the type outside Windows; on Windows a junction needs no
+ * elevation, a directory symlink does. */
+function linkDir(target: string, path: string): void {
+	symlinkSync(target, path, "junction");
+}
+
+type HistoryLinker = (target: string, path: string) => void;
+
+export function historyLinkerFor(os: NodeJS.Platform): HistoryLinker {
+	return os === "win32"
+		? (target, path) => linkSync(target, path)
+		: (target, path) => symlinkSync(target, path);
+}
+
+/** A symlink, or on Windows a hard link: the same inode as `dst`. */
+function isLinkedHistory(src: string, dst: string): boolean {
+	const info = lstatOrNull(src);
+	if (!info) return false;
+	if (info.isSymbolicLink()) return true;
+	try {
+		const target = statSync(dst);
+		return (
+			info.isFile() &&
+			info.nlink > 1 &&
+			info.ino === target.ino &&
+			info.dev === target.dev
+		);
+	} catch {
+		return false;
+	}
+}
 
 /** Real path when the dir exists (a symlink alias of a protected dir must
  * compare equal to it), plain resolution otherwise. */
@@ -203,7 +238,7 @@ export function mergeAndLinkSessionDir(
 	if (info && !info.isDirectory()) return;
 	mkdirSync(dst, { recursive: true });
 	if (!info) {
-		symlinkSync(dst, src);
+		linkDir(dst, src);
 		return;
 	}
 	if (!onSameFilesystem(src, dst)) {
@@ -218,7 +253,7 @@ export function mergeAndLinkSessionDir(
 	// between rename and symlink, and open file handles ride the renames.
 	renameSync(src, pending);
 	try {
-		symlinkSync(dst, src);
+		linkDir(dst, src);
 	} catch {
 		// A live CLI recreated the dir in the gap — restore and skip.
 		moveTreeInto(pending, src);
@@ -316,10 +351,11 @@ function appendHistoryRecords(dst: string, content: Buffer): void {
 	);
 }
 
-function mergeAndLinkHistory(
+export function mergeAndLinkHistory(
 	profile: string,
 	main: string,
 	name: string,
+	linkHistory: HistoryLinker = historyLinkerFor(platform()),
 ): void {
 	const src = join(profile, name);
 	const dst = join(main, name);
@@ -328,17 +364,17 @@ function mergeAndLinkHistory(
 	for (const pending of historyPendingPaths(profile, name)) {
 		drainPendingHistory(pending, dst);
 	}
+	if (isLinkedHistory(src, dst)) return;
 	const info = lstatOrNull(src);
-	if (info?.isSymbolicLink()) return;
 	if (info && !info.isFile()) return;
 	if (!info) {
-		symlinkSync(dst, src);
+		linkHistory(dst, src);
 		return;
 	}
 	const pending = nextHistoryPendingPath(src);
 	renameSync(src, pending);
 	try {
-		symlinkSync(dst, src);
+		linkHistory(dst, src);
 	} catch {
 		renameSync(pending, src);
 		return;
@@ -355,8 +391,6 @@ function shareSessionState(
 	mainHome: string,
 	spec: SessionShareSpec,
 ): void {
-	// Windows symlinks need elevation; profiles are a macOS/Linux feature.
-	if (platform() === "win32") return;
 	const profile = shareableProfileDir(configDir, mainHome, spec.providerHomes);
 	if (!profile) return;
 	const main = resolve(mainHome);

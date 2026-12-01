@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
 	collectProcessSignalTargets,
+	collectProcessTree,
 	hasRunningForegroundProcess,
 	parseForegroundProcessState,
 	parseProcessTable,
+	parseWindowsProcessTable,
 } from "./process-tree.ts";
 
 describe("parseProcessTable", () => {
@@ -64,7 +66,10 @@ describe("collectProcessSignalTargets — caller-ancestry protection", () => {
 			row(101, 100, 4500), // tree member colliding with ancestor's group
 			row(102, 100, 102), // tree member in its own group
 		];
-		const targets = collectProcessSignalTargets(100, { table });
+		const targets = collectProcessSignalTargets(100, {
+			table,
+			signalGroups: true,
+		});
 		const pgids = targets.filter((t) => t.target === "pgid").map((t) => t.id);
 		const pids = targets.filter((t) => t.target === "pid").map((t) => t.id);
 		expect(pgids).not.toContain(4500);
@@ -108,5 +113,29 @@ describe("hasRunningForegroundProcess", () => {
 		expect(await hasRunningForegroundProcess(-5)).toBe(false);
 		expect(await hasRunningForegroundProcess(Number.NaN)).toBe(false);
 		expect(await hasRunningForegroundProcess(1.5)).toBe(false);
+	});
+});
+
+describe("parseWindowsProcessTable", () => {
+	test("maps each process to its own group with no tty", () => {
+		expect(
+			parseWindowsProcessTable(
+				["0 0 100", "4 0 ", "4200 4100 300", "garbage"].join("\r\n"),
+			),
+		).toEqual([
+			{ pid: 4, ppid: 0, pgid: 4, tty: null },
+			{ pid: 4200, ppid: 4100, pgid: 4200, tty: null, startedAt: 300 },
+		]);
+	});
+});
+
+describe("collectProcessTree", () => {
+	test("skips a child whose parent pid was reused by a newer process", () => {
+		const tree = collectProcessTree(100, [
+			{ pid: 100, ppid: 1, pgid: 100, tty: null, startedAt: 500 },
+			{ pid: 200, ppid: 100, pgid: 200, tty: null, startedAt: 600 },
+			{ pid: 300, ppid: 100, pgid: 300, tty: null, startedAt: 400 },
+		]);
+		expect([...tree].sort()).toEqual([100, 200]);
 	});
 });

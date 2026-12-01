@@ -218,10 +218,16 @@ export function ChannelNotificationSettings() {
 				</div>
 			)}
 
-			{PLATFORM.IS_MAC && (
+			{(PLATFORM.IS_MAC || PLATFORM.IS_WINDOWS) && (
 				<SettingRow
 					id="channel-bounce"
-					label={<Trans>Bounce the Dock icon</Trans>}
+					label={
+						PLATFORM.IS_MAC ? (
+							<Trans>Bounce the Dock icon</Trans>
+						) : (
+							<Trans>Flash the taskbar button</Trans>
+						)
+					}
 					description={<Trans>When a channel notifies you</Trans>}
 				>
 					<Select

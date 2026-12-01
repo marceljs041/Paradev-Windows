@@ -18,7 +18,10 @@ import {
 	deriveWorkspaceTitleFromPrompt,
 } from "@superset/shared/workspace-launch";
 import { z } from "zod";
+import { resolveWindowsProgram } from "../../../../chat-v3/agentCli";
 import type { HostDb } from "../../../../db";
+import { getToolEnvironment } from "../../../../terminal/clean-shell-env";
+import { parsePosixLaunch } from "../../../../terminal/powershell-launch";
 import { resolveHostAgentConfig } from "../../../../terminal-agents/agent-config";
 import type { HostServiceContext } from "../../../../types";
 import { updateLocalWorkspace } from "../../../../workspaces/local-workspace-store";
@@ -258,6 +261,27 @@ function extractNamesJson(
 	return null;
 }
 
+/** Windows has no login shell to run the POSIX command line, so the agent starts directly. */
+async function windowsNamingLaunch(
+	command: string,
+	prompt: string,
+): Promise<{
+	file: string;
+	args: string[];
+	env: Record<string, string>;
+} | null> {
+	const launch = parsePosixLaunch(command);
+	const [binary, ...args] = launch?.argv ?? [];
+	if (!launch || !binary) return null;
+	const program = resolveWindowsProgram(binary, await getToolEnvironment());
+	if (!program) return null;
+	return {
+		file: program.file,
+		args: [...program.args, ...args, prompt],
+		env: launch.env,
+	};
+}
+
 async function generateNamesViaAgentCli(
 	command: string,
 	prompt: string,
@@ -292,13 +316,31 @@ async function generateNamesViaAgentCli(
 	delete env.ANTHROPIC_API_KEY;
 	delete env.OPENAI_API_KEY;
 
+	const windowsLaunch =
+		process.platform === "win32"
+			? await windowsNamingLaunch(command, namingPrompt)
+			: null;
+	if (process.platform === "win32" && !windowsLaunch) {
+		console.debug(
+			`[generateNamesViaAgentCli] no Windows program for: ${command}`,
+		);
+		return null;
+	}
+
 	const output = await new Promise<string | null>((resolve) => {
-		const child = spawn(shell, ["-lc", shellCommand], {
-			cwd: tmpdir(),
-			env,
-			detached: process.platform !== "win32",
-			stdio: ["ignore", "pipe", "pipe"],
-		});
+		const child = windowsLaunch
+			? spawn(windowsLaunch.file, windowsLaunch.args, {
+					cwd: tmpdir(),
+					env: { ...env, ...windowsLaunch.env },
+					stdio: ["ignore", "pipe", "pipe"],
+					windowsHide: true,
+				})
+			: spawn(shell, ["-lc", shellCommand], {
+					cwd: tmpdir(),
+					env,
+					detached: true,
+					stdio: ["ignore", "pipe", "pipe"],
+				});
 		let stdout = "";
 		let stderr = "";
 		let settled = false;

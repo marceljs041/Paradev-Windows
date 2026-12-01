@@ -5,5 +5,6 @@ export const QUOTA_AGENT_LABELS: Record<UsageAccount["agent"], string> = {
 	codex: "Codex",
 	grok: "Grok",
 	agy: "Antigravity",
+	cursor: "Cursor",
 	opencode: "OpenCode",
 };

@@ -188,6 +188,10 @@ msgstr "{0, plural, one {# host} other {# host}}"
 msgid "{0, plural, one {# label} other {# labels}}"
 msgstr "{0, plural, other {# label}}"
 
+#. placeholder {0}: result.appBoundSkipped
+msgid "{0, plural, one {# login skipped because the browser locks it to itself (app-bound encryption)} other {# logins skipped because the browser locks them to itself (app-bound encryption)}}"
+msgstr "{0, plural, one {# login dilewati karena browser menguncinya untuk dirinya sendiri (enkripsi terikat aplikasi)} other {# login dilewati karena browser menguncinya untuk dirinya sendiri (enkripsi terikat aplikasi)}}"
+
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# login} other {# login}}"
@@ -1003,6 +1007,9 @@ msgstr "{count} host menjalankan layanan host yang lebih lama dari aplikasi ini"
 
 msgid "{count} selected"
 msgstr "{count} dipilih"
+
+msgid "{count} unread"
+msgstr "{count} belum dibaca"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} variabel tidak dapat disimpan. Lihat baris yang disorot"
@@ -3141,8 +3148,14 @@ msgstr "Berlaku untuk"
 msgid "Applies to file paths in terminals, chat messages and tool calls, and task markdown."
 msgstr "Berlaku untuk path file di terminal, pesan dan panggilan alat chat, serta markdown tugas."
 
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open File Explorer."
+msgstr "Berlaku untuk path folder di output terminal dan pesan chat. Folder tidak bisa dibuka di penampil file, jadi klik akan menampilkannya di sidebar, membuka editor eksternal, atau membuka File Explorer."
+
 msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open Finder."
 msgstr "Berlaku untuk path folder di output terminal dan pesan chat. Folder tidak bisa dibuka di penampil file, jadi klik akan menampilkannya di sidebar, membuka editor eksternal, atau membuka Finder."
+
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open the file manager."
+msgstr "Berlaku untuk path folder di output terminal dan pesan chat. Folder tidak bisa dibuka di penampil file, jadi klik akan menampilkannya di sidebar, membuka editor eksternal, atau membuka pengelola file."
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Berlaku untuk pohon file, daftar perubahan, dan header diff."
@@ -3485,8 +3498,8 @@ msgstr "Pembaruan otomatis dinonaktifkan oleh variabel lingkungan DISABLE_UPDATE
 msgid "Auto-updates are disabled in development mode."
 msgstr "Pembaruan otomatis dinonaktifkan di mode development."
 
-msgid "Auto-updates are only available on macOS and Linux."
-msgstr "Pembaruan otomatis hanya tersedia di macOS dan Linux."
+msgid "Auto-updates are only available on macOS, Windows, and Linux."
+msgstr "Pembaruan otomatis hanya tersedia di macOS, Windows, dan Linux."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "Autocomplete jadi bagus. Model menyarankan beberapa token berikutnya, tapi tidak ada yang dirilis tanpa manusia mengetik sebagian besarnya."
@@ -4142,6 +4155,12 @@ msgstr "Belum bisa terhubung"
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Tidak bisa membuka path workspace jarak jauh di editor eksternal"
+
+msgid "Can't open remote workspace paths in File Explorer"
+msgstr "Tidak bisa membuka path workspace jarak jauh di File Explorer"
+
+msgid "Can't open remote workspace paths in Files"
+msgstr "Tidak bisa membuka path workspace jarak jauh di Berkas"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Tidak bisa membuka path workspace jarak jauh di Finder"
@@ -7735,6 +7754,9 @@ msgstr "Ukuran Tampilan"
 msgid "Displays the mobile sidebar."
 msgstr "Menampilkan sidebar mobile."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "Nama distro, seperti yang ditampilkan wsl -l (misalnya Ubuntu)"
+
 msgid "Do anything"
 msgstr "Lakukan apa saja"
 
@@ -8800,9 +8822,14 @@ msgstr "Gagal membuka di {app}: {message}"
 msgid "Failed to open in external editor"
 msgstr "Gagal membuka di editor eksternal"
 
-#. placeholder {0}: errorMessage(error, "Unknown error")
-msgid "Failed to open in Finder: {0}"
-msgstr "Gagal membuka di Finder: {0}"
+msgid "Failed to open in File Explorer: {reason}"
+msgstr "Gagal membuka di File Explorer: {reason}"
+
+msgid "Failed to open in Files: {reason}"
+msgstr "Gagal membuka di Berkas: {reason}"
+
+msgid "Failed to open in Finder: {reason}"
+msgstr "Gagal membuka di Finder: {reason}"
 
 #. placeholder {0}: error.message
 msgid "Failed to open new window: {0}"
@@ -8895,12 +8922,14 @@ msgstr "Gagal memulihkan setelan bawaan"
 msgid "Failed to resume {0}"
 msgstr "Gagal melanjutkan {0}"
 
+msgid "Failed to reveal in File Explorer"
+msgstr "Gagal menampilkan di File Explorer"
+
+msgid "Failed to reveal in File Explorer: {reason}"
+msgstr "Gagal menampilkan di File Explorer: {reason}"
+
 msgid "Failed to reveal in Finder"
 msgstr "Gagal menampilkan di Finder"
-
-#. placeholder {0}: errorMessage( error, t({ message: "Unknown error", }), )
-msgid "Failed to reveal in Finder: {0}"
-msgstr "Gagal menampilkan di Finder: {0}"
 
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "Gagal menampilkan di Finder: {reason}"
@@ -8952,6 +8981,12 @@ msgstr "Gagal menyetel warna"
 
 msgid "Failed to set icon"
 msgstr "Gagal menyetel ikon"
+
+msgid "Failed to show in Files"
+msgstr "Gagal menampilkan di Berkas"
+
+msgid "Failed to show in Files: {reason}"
+msgstr "Gagal menampilkan di Berkas: {reason}"
 
 msgid "Failed to sign in. Please try again."
 msgstr "Gagal masuk. Silakan coba lagi."
@@ -9099,6 +9134,9 @@ msgstr "File di disk telah berubah"
 
 msgid "File changes undone"
 msgstr "Perubahan file dibatalkan"
+
+msgid "File Explorer"
+msgstr "File Explorer"
 
 msgid "File is too large to preview"
 msgstr "File terlalu besar untuk dipratinjau"
@@ -9315,6 +9353,9 @@ msgstr "Bendera"
 
 msgid "Flame"
 msgstr "Api"
+
+msgid "Flash the taskbar button"
+msgstr "Kedipkan tombol taskbar"
 
 msgid "Fleets of agents plan, implement, review, and test each other's work. Humans set direction, arbitrate exceptions, and own taste. The unit of human attention is no longer the pull request. It is the decision."
 msgstr "Armada agen merencanakan, mengimplementasi, mereview, dan menguji pekerjaan satu sama lain. Manusia menetapkan arah, menengahi pengecualian, dan memegang selera. Satuan perhatian manusia bukan lagi pull request, melainkan keputusan."
@@ -9748,6 +9789,9 @@ msgstr "Git tidak dapat berjalan di lokasi ini. Pilih lokasi lain, lalu coba lag
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git tidak dapat berjalan sampai Anda menerima lisensi Xcode. Jalankan sudo xcodebuild -license di Terminal, lalu coba lagi."
+
+msgid "Git is installed. If Paradev still cannot find it, restart Paradev."
+msgstr "Git sudah terinstal. Jika Paradev masih tidak dapat menemukannya, mulai ulang Paradev."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git belum terpasang di Mac ini. Pasang Command Line Tools dari Apple, lalu coba lagi."
@@ -10695,6 +10739,9 @@ msgstr "Instal Command Line Tools"
 msgid "Install failed"
 msgstr "Pemasangan gagal"
 
+msgid "Install Git"
+msgstr "Instal Git"
+
 msgid "Install Git first. See the message above."
 msgstr "Instal Git terlebih dahulu. Lihat pesan di atas."
 
@@ -10731,11 +10778,17 @@ msgstr "Pasang aplikasi desktop"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Pasang Paradev GitHub App di setiap organisasi atau akun GitHub yang repositorinya ingin Anda hubungkan."
 
+msgid "Install with winget"
+msgstr "Instal dengan winget"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Pasang, otorisasi, dan atur cakupan server MCP di semua workspace Anda dari satu tempat, dengan OAuth terpusat."
 
 msgid "Install."
 msgstr "Instal."
+
+msgid "Installation didn't complete"
+msgstr "Instalasi tidak selesai"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -11834,6 +11887,9 @@ msgstr "Login belum diverifikasi"
 msgid "Logins (cookies)"
 msgstr "Login (cookie)"
 
+msgid "logins skipped (browser key unavailable)"
+msgstr "login dilewati (kunci browser tidak tersedia)"
+
 msgid "logins skipped (Keychain access denied)"
 msgstr "login dilewati (akses Keychain ditolak)"
 
@@ -12090,11 +12146,14 @@ msgstr "Menandai siap…"
 msgid "Match existing patterns"
 msgstr "Ikuti pola yang ada"
 
-msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
-msgstr "Cocokkan pintasan dengan label pada keyboard Anda (mis. ⌘Z selalu aktif pada tombol berlabel \"Z\" — KeyY fisik di QWERTZ). Saat mati, pintasan terikat pada posisi tombol fisik dan mengabaikan sumber input saat ini."
+msgid "Match shortcuts to the labels on your keyboard (e.g. {undoShortcut} always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
+msgstr "Cocokkan pintasan dengan label pada keyboard Anda (mis. {undoShortcut} selalu aktif pada tombol berlabel \"Z\" — KeyY fisik di QWERTZ). Saat mati, pintasan terikat pada posisi tombol fisik dan mengabaikan sumber input saat ini."
 
 msgid "Max"
 msgstr "Maks"
+
+msgid "Maximize / Restore"
+msgstr "Maksimalkan / Pulihkan"
 
 msgid "Maximum"
 msgstr "Maksimum"
@@ -14054,8 +14113,8 @@ msgstr "Hanya pemilik organisasi yang bisa mengubah paket. Minta pemilik Anda un
 msgid "Only an owner or admin can link this organization."
 msgstr "Hanya pemilik atau admin yang dapat menghubungkan organisasi ini."
 
-msgid "Only available on macOS."
-msgstr "Hanya tersedia di macOS."
+msgid "Only available on macOS and Windows."
+msgstr "Hanya tersedia di macOS dan Windows."
 
 msgid "Only channel admins can do that"
 msgstr "Hanya admin kanal yang dapat melakukannya"
@@ -14419,11 +14478,17 @@ msgstr "Buka di Editor"
 msgid "Open in external browser"
 msgstr "Buka di browser eksternal"
 
+msgid "Open in File Explorer"
+msgstr "Buka di File Explorer"
+
 msgid "Open in File pane"
 msgstr "Buka di panel File"
 
 msgid "Open in file viewer"
 msgstr "Buka di penampil file"
+
+msgid "Open in Files"
+msgstr "Buka di Berkas"
 
 msgid "Open in Finder"
 msgstr "Buka di Finder"
@@ -16210,6 +16275,9 @@ msgstr "Keluar dari {displayName} Sepenuhnya"
 msgid "Quit Completely"
 msgstr "Keluar Sepenuhnya"
 
+msgid "Quit the source browser first so its logins are saved to disk. Recent Chrome and Edge versions lock most logins to the browser, and those cannot be imported."
+msgstr "Tutup dulu browser sumbernya agar login-nya tersimpan ke disk. Versi terbaru Chrome dan Edge mengunci sebagian besar login ke browser, dan login tersebut tidak dapat diimpor."
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Tutup dulu browser sumbernya agar login-nya tersimpan ke disk. Anda akan diminta mengizinkan akses Keychain."
 
@@ -16547,6 +16615,9 @@ msgstr "Segarkan pull request"
 
 msgid "Refresh pull requests"
 msgstr "Segarkan pull request"
+
+msgid "Refreshes when Antigravity next runs."
+msgstr "Diperbarui saat Antigravity berikutnya dijalankan."
 
 msgid "Refreshes when Claude Code next runs."
 msgstr "Diperbarui saat Claude Code berikutnya dijalankan."
@@ -17348,6 +17419,9 @@ msgstr "Peluncuran terminal pakai ulang. Klik sebuah skrip untuk mengedit atau s
 msgid "Reusing {keptName}"
 msgstr "Memakai ulang {keptName}"
 
+msgid "Reveal in File Explorer"
+msgstr "Tampilkan di File Explorer"
+
 msgid "Reveal in Finder"
 msgstr "Tampilkan di Finder"
 
@@ -17699,6 +17773,9 @@ msgstr "Berjalan di dalam aplikasi Paradev di perangkat itu, jadi memperbaruinya
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Run mendarat di sebuah workspace. Review diff-nya, merge yang bagus."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Menjalankan Paradev di dalam distro WSL di PC ini, sehingga proyek di Linux mendapatkan terminal, git, dan agen Linux. Aplikasi menjaga distro tetap berjalan selama aplikasi terbuka."
+
 msgid "Runs that found no host online"
 msgstr "Run yang tidak menemukan host online"
 
@@ -17759,8 +17836,8 @@ msgstr "Simpan checkpoint"
 msgid "Save edits"
 msgstr "Simpan suntingan"
 
-msgid "Save edits (⌘S)"
-msgstr "Simpan suntingan (⌘S)"
+msgid "Save edits ({saveShortcut})"
+msgstr "Simpan suntingan ({saveShortcut})"
 
 msgid "Save environment"
 msgstr "Simpan environment"
@@ -18569,6 +18646,9 @@ msgstr "Siapkan {0}"
 msgid "Set up a host over SSH"
 msgstr "Siapkan host lewat SSH"
 
+msgid "Set up a WSL distro"
+msgstr "Siapkan distro WSL"
+
 msgid "Set up an automation"
 msgstr "Siapkan otomatisasi"
 
@@ -18821,6 +18901,9 @@ msgstr "Tampilkan di bilah"
 
 msgid "Show in chart"
 msgstr "Tampilkan di grafik"
+
+msgid "Show in Files"
+msgstr "Tampilkan di Berkas"
 
 msgid "Show in folder"
 msgstr "Tampilkan di folder"
@@ -21120,6 +21203,9 @@ msgstr "file ini"
 msgid "This file is empty or was deleted."
 msgstr "File ini kosong atau sudah dihapus."
 
+msgid "This folder is in WSL {distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again."
+msgstr "Folder ini ada di WSL {distro}, yang belum disiapkan sebagai host. Siapkan di Pengaturan > Host > Siapkan distro WSL, lalu buka folder ini lagi."
+
 msgid "This GitHub installation is already connected to another Paradev organization. Disconnect it there, or uninstall the Paradev GitHub App, then try again."
 msgstr "Instalasi GitHub ini sudah terhubung ke organisasi Paradev lain. Putuskan di sana, atau copot GitHub App Paradev, lalu coba lagi."
 
@@ -22102,6 +22188,9 @@ msgstr "Belum berperingkat"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "Tanpa peringkat sampai ada {0} hari dengan penggunaan."
+
+msgid "Unread activity"
+msgstr "Aktivitas belum dibaca"
 
 msgid "Unresolve"
 msgstr "Buka lagi"
@@ -23332,6 +23421,9 @@ msgstr "Menulis"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Ditulis"
+
+msgid "WSL distro"
+msgstr "Distro WSL"
 
 msgid "X handle"
 msgstr "Handle X"

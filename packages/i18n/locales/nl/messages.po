@@ -188,6 +188,10 @@ msgstr "{0, plural, one {# host} other {# hosts}}"
 msgid "{0, plural, one {# label} other {# labels}}"
 msgstr "{0, plural, one {# label} other {# labels}}"
 
+#. placeholder {0}: result.appBoundSkipped
+msgid "{0, plural, one {# login skipped because the browser locks it to itself (app-bound encryption)} other {# logins skipped because the browser locks them to itself (app-bound encryption)}}"
+msgstr "{0, plural, one {# login overgeslagen omdat de browser die aan zichzelf vastzet (app-gebonden versleuteling)} other {# logins overgeslagen omdat de browser die aan zichzelf vastzet (app-gebonden versleuteling)}}"
+
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# login} other {# logins}}"
@@ -1003,6 +1007,9 @@ msgstr "{count} hosts draaien een oudere hostservice dan deze app"
 
 msgid "{count} selected"
 msgstr "{count} geselecteerd"
+
+msgid "{count} unread"
+msgstr "{count} ongelezen"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "{count} variabelen kunnen niet worden opgeslagen. Zie de gemarkeerde rijen"
@@ -3141,8 +3148,14 @@ msgstr "Geldt voor"
 msgid "Applies to file paths in terminals, chat messages and tool calls, and task markdown."
 msgstr "Geldt voor bestandspaden in terminals, chatberichten en tool-aanroepen in chat, en taak-markdown."
 
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open File Explorer."
+msgstr "Geldt voor mappaden in terminaluitvoer en chatberichten. Mappen kunnen niet in de bestandsviewer openen, dus een klik toont ze in de zijbalk, opent de externe editor of opent Verkenner."
+
 msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open Finder."
 msgstr "Geldt voor mappaden in terminaluitvoer en chatberichten. Mappen kunnen niet in de bestandsviewer openen, dus een klik toont ze in de zijbalk, opent de externe editor of opent Finder."
+
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open the file manager."
+msgstr "Geldt voor mappaden in terminaluitvoer en chatberichten. Mappen kunnen niet in de bestandsviewer openen, dus een klik toont ze in de zijbalk, opent de externe editor of opent de bestandsbeheerder."
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Geldt voor de bestandsboom, de lijst met wijzigingen en de diff-header."
@@ -3485,8 +3498,8 @@ msgstr "Automatische updates zijn uitgeschakeld door de omgevingsvariabele DISAB
 msgid "Auto-updates are disabled in development mode."
 msgstr "Automatische updates zijn uitgeschakeld in de ontwikkelmodus."
 
-msgid "Auto-updates are only available on macOS and Linux."
-msgstr "Automatische updates zijn alleen beschikbaar op macOS en Linux."
+msgid "Auto-updates are only available on macOS, Windows, and Linux."
+msgstr "Automatische updates zijn alleen beschikbaar op macOS, Windows en Linux."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "Autocomplete wordt goed. Een model stelt de volgende tokens voor, maar er gaat niets live zonder dat een mens het meeste typt."
@@ -4142,6 +4155,12 @@ msgstr "Verbinden lukt nu even niet"
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Paden van externe werkruimtes kunnen niet in een externe editor worden geopend"
+
+msgid "Can't open remote workspace paths in File Explorer"
+msgstr "Paden van externe werkruimtes kunnen niet in Verkenner worden geopend"
+
+msgid "Can't open remote workspace paths in Files"
+msgstr "Paden van externe werkruimtes kunnen niet in Bestanden worden geopend"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Paden van externe werkruimtes kunnen niet in Finder worden geopend"
@@ -7735,6 +7754,9 @@ msgstr "Weergavegrootte"
 msgid "Displays the mobile sidebar."
 msgstr "Toont de mobiele zijbalk."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "Naam van de distributie, zoals wsl -l die toont (bijvoorbeeld Ubuntu)"
+
 msgid "Do anything"
 msgstr "Doe wat je wilt"
 
@@ -8800,9 +8822,14 @@ msgstr "Openen in {app} mislukt: {message}"
 msgid "Failed to open in external editor"
 msgstr "Openen in externe editor mislukt"
 
-#. placeholder {0}: errorMessage(error, "Unknown error")
-msgid "Failed to open in Finder: {0}"
-msgstr "Openen in Finder mislukt: {0}"
+msgid "Failed to open in File Explorer: {reason}"
+msgstr "Openen in Verkenner mislukt: {reason}"
+
+msgid "Failed to open in Files: {reason}"
+msgstr "Openen in Bestanden mislukt: {reason}"
+
+msgid "Failed to open in Finder: {reason}"
+msgstr "Openen in Finder mislukt: {reason}"
 
 #. placeholder {0}: error.message
 msgid "Failed to open new window: {0}"
@@ -8895,12 +8922,14 @@ msgstr "Herstellen van standaardwaarden mislukt"
 msgid "Failed to resume {0}"
 msgstr "Hervatten van {0} mislukt"
 
+msgid "Failed to reveal in File Explorer"
+msgstr "Tonen in Verkenner mislukt"
+
+msgid "Failed to reveal in File Explorer: {reason}"
+msgstr "Tonen in Verkenner mislukt: {reason}"
+
 msgid "Failed to reveal in Finder"
 msgstr "Tonen in Finder mislukt"
-
-#. placeholder {0}: errorMessage( error, t({ message: "Unknown error", }), )
-msgid "Failed to reveal in Finder: {0}"
-msgstr "Tonen in Finder mislukt: {0}"
 
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "Tonen in Finder mislukt: {reason}"
@@ -8952,6 +8981,12 @@ msgstr "Instellen van kleur mislukt"
 
 msgid "Failed to set icon"
 msgstr "Instellen van icoon mislukt"
+
+msgid "Failed to show in Files"
+msgstr "Tonen in Bestanden mislukt"
+
+msgid "Failed to show in Files: {reason}"
+msgstr "Tonen in Bestanden mislukt: {reason}"
 
 msgid "Failed to sign in. Please try again."
 msgstr "Inloggen mislukt. Probeer het opnieuw."
@@ -9099,6 +9134,9 @@ msgstr "Bestand op schijf is gewijzigd"
 
 msgid "File changes undone"
 msgstr "Bestandswijzigingen ongedaan gemaakt"
+
+msgid "File Explorer"
+msgstr "Verkenner"
 
 msgid "File is too large to preview"
 msgstr "Bestand is te groot voor een voorbeeld"
@@ -9315,6 +9353,9 @@ msgstr "Vlaggen"
 
 msgid "Flame"
 msgstr "Vlam"
+
+msgid "Flash the taskbar button"
+msgstr "Taakbalkknop laten knipperen"
 
 msgid "Fleets of agents plan, implement, review, and test each other's work. Humans set direction, arbitrate exceptions, and own taste. The unit of human attention is no longer the pull request. It is the decision."
 msgstr "Vloten van agents plannen, bouwen, reviewen en testen elkaars werk. Mensen bepalen de richting, beslechten uitzonderingen en bewaken de smaak. De eenheid van menselijke aandacht is niet langer de pull request. Het is de beslissing."
@@ -9748,6 +9789,9 @@ msgstr "Git kan op deze locatie niet worden uitgevoerd. Kies een andere locatie 
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git kan pas worden uitgevoerd als je de Xcode-licentie accepteert. Voer sudo xcodebuild -license uit in Terminal en probeer het daarna opnieuw."
+
+msgid "Git is installed. If Paradev still cannot find it, restart Paradev."
+msgstr "Git is geïnstalleerd. Als Paradev het nog steeds niet vindt, start Paradev dan opnieuw."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git is nog niet geïnstalleerd op deze Mac. Installeer de Command Line Tools van Apple en probeer het daarna opnieuw."
@@ -10695,6 +10739,9 @@ msgstr "Command Line Tools installeren"
 msgid "Install failed"
 msgstr "Installeren mislukt"
 
+msgid "Install Git"
+msgstr "Git installeren"
+
 msgid "Install Git first. See the message above."
 msgstr "Installeer eerst Git. Zie het bericht hierboven."
 
@@ -10731,11 +10778,17 @@ msgstr "Installeer de desktop-app"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Installeer de Paradev GitHub-app op elke GitHub-organisatie of elk account waarvan je de repositories wilt koppelen."
 
+msgid "Install with winget"
+msgstr "Installeren met winget"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Installeer, autoriseer en begrens MCP-servers voor al je werkruimtes vanaf één plek, met centrale OAuth."
 
 msgid "Install."
 msgstr "Installeer."
+
+msgid "Installation didn't complete"
+msgstr "Installatie niet voltooid"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -11834,6 +11887,9 @@ msgstr "Aanmelding niet geverifieerd"
 msgid "Logins (cookies)"
 msgstr "Logins (cookies)"
 
+msgid "logins skipped (browser key unavailable)"
+msgstr "logins overgeslagen (browsersleutel niet beschikbaar)"
+
 msgid "logins skipped (Keychain access denied)"
 msgstr "logins overgeslagen (toegang tot Sleutelhanger geweigerd)"
 
@@ -12090,11 +12146,14 @@ msgstr "Markeren als klaar…"
 msgid "Match existing patterns"
 msgstr "Volg bestaande patronen"
 
-msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
-msgstr "Koppel sneltoetsen aan de opschriften op je toetsenbord (bijv. ⌘Z werkt altijd op de toets met \"Z\" — fysiek KeyY op QWERTZ). Staat dit uit, dan zijn sneltoetsen aan fysieke toetsposities gekoppeld en negeren ze de huidige invoerbron."
+msgid "Match shortcuts to the labels on your keyboard (e.g. {undoShortcut} always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
+msgstr "Koppel sneltoetsen aan de opschriften op je toetsenbord (bijv. {undoShortcut} werkt altijd op de toets met \"Z\" — fysiek KeyY op QWERTZ). Staat dit uit, dan zijn sneltoetsen aan fysieke toetsposities gekoppeld en negeren ze de huidige invoerbron."
 
 msgid "Max"
 msgstr "Max"
+
+msgid "Maximize / Restore"
+msgstr "Maximaliseren / Vorig formaat"
 
 msgid "Maximum"
 msgstr "Maximaal"
@@ -14054,8 +14113,8 @@ msgstr "Alleen een eigenaar van de organisatie kan het plan wijzigen. Vraag de j
 msgid "Only an owner or admin can link this organization."
 msgstr "Alleen een eigenaar of beheerder kan deze organisatie koppelen."
 
-msgid "Only available on macOS."
-msgstr "Alleen beschikbaar op macOS."
+msgid "Only available on macOS and Windows."
+msgstr "Alleen beschikbaar op macOS en Windows."
 
 msgid "Only channel admins can do that"
 msgstr "Alleen kanaalbeheerders kunnen dat doen"
@@ -14419,11 +14478,17 @@ msgstr "Openen in editor"
 msgid "Open in external browser"
 msgstr "Openen in externe browser"
 
+msgid "Open in File Explorer"
+msgstr "Openen in Verkenner"
+
 msgid "Open in File pane"
 msgstr "Openen in bestandspaneel"
 
 msgid "Open in file viewer"
 msgstr "Openen in bestandsviewer"
+
+msgid "Open in Files"
+msgstr "Openen in Bestanden"
 
 msgid "Open in Finder"
 msgstr "Openen in Finder"
@@ -16210,6 +16275,9 @@ msgstr "{displayName} volledig afsluiten"
 msgid "Quit Completely"
 msgstr "Volledig afsluiten"
 
+msgid "Quit the source browser first so its logins are saved to disk. Recent Chrome and Edge versions lock most logins to the browser, and those cannot be imported."
+msgstr "Sluit eerst de bronbrowser af, zodat de logins op schijf worden opgeslagen. Recente versies van Chrome en Edge zetten de meeste logins vast aan de browser, en die kunnen niet worden geïmporteerd."
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Sluit eerst de bronbrowser af zodat de logins naar schijf worden weggeschreven. Er wordt om toegang tot de Sleutelhanger gevraagd."
 
@@ -16547,6 +16615,9 @@ msgstr "Pull request vernieuwen"
 
 msgid "Refresh pull requests"
 msgstr "Pull requests vernieuwen"
+
+msgid "Refreshes when Antigravity next runs."
+msgstr "Wordt vernieuwd zodra Antigravity opnieuw draait."
 
 msgid "Refreshes when Claude Code next runs."
 msgstr "Wordt vernieuwd zodra Claude Code opnieuw draait."
@@ -17348,6 +17419,9 @@ msgstr "Herbruikbare terminalstarts. Klik op een script om het te bewerken of sl
 msgid "Reusing {keptName}"
 msgstr "Hergebruikt {keptName}"
 
+msgid "Reveal in File Explorer"
+msgstr "Tonen in Verkenner"
+
 msgid "Reveal in Finder"
 msgstr "Tonen in Finder"
 
@@ -17699,6 +17773,9 @@ msgstr "Draait in de Paradev-app op dat apparaat, dus bijwerken betekent de app 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Runs komen in een werkruimte terecht. Bekijk de diff, merge wat goed is."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Voert Paradev uit in een WSL-distributie op deze pc, zodat projecten in Linux Linux-terminals, git en agents krijgen. De app houdt de distributie actief zolang die geopend is."
+
 msgid "Runs that found no host online"
 msgstr "Runs die geen host online vonden"
 
@@ -17759,8 +17836,8 @@ msgstr "Checkpoint opslaan"
 msgid "Save edits"
 msgstr "Bewerkingen opslaan"
 
-msgid "Save edits (⌘S)"
-msgstr "Bewerkingen opslaan (⌘S)"
+msgid "Save edits ({saveShortcut})"
+msgstr "Bewerkingen opslaan ({saveShortcut})"
 
 msgid "Save environment"
 msgstr "Omgeving opslaan"
@@ -18569,6 +18646,9 @@ msgstr "{0} instellen"
 msgid "Set up a host over SSH"
 msgstr "Host instellen via SSH"
 
+msgid "Set up a WSL distro"
+msgstr "Een WSL-distributie instellen"
+
 msgid "Set up an automation"
 msgstr "Stel een automatisering in"
 
@@ -18821,6 +18901,9 @@ msgstr "Tonen in balk"
 
 msgid "Show in chart"
 msgstr "Tonen in grafiek"
+
+msgid "Show in Files"
+msgstr "Tonen in Bestanden"
 
 msgid "Show in folder"
 msgstr "Tonen in map"
@@ -21120,6 +21203,9 @@ msgstr "dit bestand"
 msgid "This file is empty or was deleted."
 msgstr "Dit bestand is leeg of is verwijderd."
 
+msgid "This folder is in WSL {distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again."
+msgstr "Deze map staat in WSL {distro}, dat nog niet als host is ingesteld. Stel het in via Instellingen > Hosts > Een WSL-distributie instellen en open de map daarna opnieuw."
+
 msgid "This GitHub installation is already connected to another Paradev organization. Disconnect it there, or uninstall the Paradev GitHub App, then try again."
 msgstr "Deze GitHub-installatie is al gekoppeld aan een andere Paradev-organisatie. Verbreek de verbinding daar of verwijder de Paradev GitHub App, en probeer het opnieuw."
 
@@ -22102,6 +22188,9 @@ msgstr "Geen positie"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "Geen positie tot {0} dagen gebruik tonen."
+
+msgid "Unread activity"
+msgstr "Ongelezen activiteit"
 
 msgid "Unresolve"
 msgstr "Heropenen"
@@ -23332,6 +23421,9 @@ msgstr "Geschreven"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Geschreven"
+
+msgid "WSL distro"
+msgstr "WSL-distributie"
 
 msgid "X handle"
 msgstr "X-handle"

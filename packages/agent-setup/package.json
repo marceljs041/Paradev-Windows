@@ -16,6 +16,10 @@
 			"types": "./src/paths.ts",
 			"default": "./src/paths.ts"
 		},
+		"./wsl-hosts": {
+			"types": "./src/wsl-hosts.ts",
+			"default": "./src/wsl-hosts.ts"
+		},
 		"./claude-project-links": {
 			"types": "./src/claude-project-links.ts",
 			"default": "./src/claude-project-links.ts"

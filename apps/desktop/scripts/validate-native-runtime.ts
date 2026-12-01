@@ -9,7 +9,7 @@
 
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import ts from "@typescript/typescript6";
 import {
 	mainExternalizedDependencies,
@@ -172,7 +172,7 @@ function collectBareRequireSpecifiers(filePath: string): string[] {
 	visit(sourceFile);
 
 	return specifiers.filter(
-		(specifier) => !specifier.startsWith(".") && !specifier.startsWith("/"),
+		(specifier) => !specifier.startsWith(".") && !isAbsolute(specifier),
 	);
 }
 

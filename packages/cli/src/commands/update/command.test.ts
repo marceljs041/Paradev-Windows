@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import cliConfig from "../../../cli.config";
-import updateCommand from "./command";
+import updateCommand, { detectTarget } from "./command";
 
 function invoke() {
 	return updateCommand.run({
@@ -51,6 +51,19 @@ describe("channel build wiring", () => {
 		);
 		expect(buildScript).toMatch(
 			/SUPERSET_CLI_CHANNEL\s*[:=]\s*"desktop-bundled"/,
+		);
+	});
+});
+
+describe("detectTarget", () => {
+	test("maps macOS and Linux to release targets", () => {
+		expect(detectTarget("darwin", "arm64")).toBe("darwin-arm64");
+		expect(detectTarget("linux", "x64")).toBe("linux-x64");
+	});
+
+	test("explains that Windows updates come with the desktop app", () => {
+		expect(() => detectTarget("win32", "x64")).toThrow(
+			/not available on Windows/,
 		);
 	});
 });

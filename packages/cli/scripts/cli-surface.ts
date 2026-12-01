@@ -68,7 +68,7 @@ async function loadTree(): Promise<{
 		Array.from(
 			new Glob(pattern).scanSync({ cwd: COMMANDS_DIR, onlyFiles: true }),
 		).sort();
-	const pathOf = (file: string) => file.split("/").slice(0, -1);
+	const pathOf = (file: string) => file.split(/[\\/]/).slice(0, -1);
 
 	const commands = await Promise.all(
 		scan("**/command.ts").map(async (file) => ({

@@ -1,4 +1,4 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
+import { billingDisabled, billingUsesAutumn } from "@superset/auth/autumn";
 import { organizationPlanFromAutumn } from "@superset/auth/billing";
 import { db, dbWs } from "@superset/db/client";
 import {
@@ -120,9 +120,10 @@ async function requireAutomationsPlan(
 ): Promise<string> {
 	const { organizationId, subscription } =
 		await requireActiveOrgMembershipWithSubscription(ctx);
-	const plan = billingUsesAutumn
-		? await organizationPlanFromAutumn(organizationId)
-		: planTierFromSubscription(subscription);
+	const plan =
+		billingDisabled || billingUsesAutumn
+			? await organizationPlanFromAutumn(organizationId)
+			: planTierFromSubscription(subscription);
 	if (!planAllowsAutomations(plan)) {
 		throw planRequiredError({
 			message: "Automations require the Pro plan.",

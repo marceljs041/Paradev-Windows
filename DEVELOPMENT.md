@@ -11,7 +11,7 @@ This guide is for contributors building Paradev from source. If you just want to
 | `jq` | `brew install jq` |
 | Git 2.20+ and [`gh`](https://cli.github.com/) | `brew install gh` |
 
-macOS is the primary supported platform. Windows / Linux are untested.
+macOS is the primary supported platform. Linux is untested. Windows support is in progress: see [Windows](#windows).
 
 ## Run it from a Paradev workspace
 
@@ -77,6 +77,40 @@ bun run dev
 bun run build
 open apps/desktop/release
 ```
+
+## Windows
+
+The desktop app builds and runs on Windows: terminals use ConPTY with PowerShell, and WSL distros can be added as hosts. A `desktop-windows-v<version>` tag runs `.github/workflows/release-desktop-windows.yml`, which builds the NSIS installer and publishes it as the repository's latest release. Installed apps check that release for updates: the build sets `DESKTOP_UPDATE_REPO` to the repository it runs in. The installer is unsigned unless signing variables are set (see `apps/desktop/scripts/windows-signing.ts`).
+
+### Prerequisites
+
+| Tool | Install |
+|:-----|:--------|
+| [Bun](https://bun.sh/) (version in `.bun-version`) | `powershell -c "irm bun.sh/install.ps1 \| iex"` |
+| [Git for Windows](https://git-scm.com/download/win) | Includes Git Bash |
+| Visual Studio 2022 Build Tools | Workload "Desktop development with C++", plus the "MSVC Spectre-mitigated libs" component for your toolset (needed by `node-pty`) |
+| Python 3 | Used by `node-gyp` to build native modules |
+| Docker Desktop | Only for `setup.local.sh` |
+
+Turn on long paths before you clone. Some source paths are longer than 260 characters:
+
+```powershell
+git config --global core.longpaths true
+```
+
+If you already cloned without it, run `git config core.longpaths true` in the clone, then `git restore --source=HEAD :/`.
+
+If more than one Visual Studio is installed, node-gyp picks the newest one, which may not have the Spectre-mitigated libs. Point it at the one that does before `bun install`:
+
+```powershell
+$env:npm_config_msvs_version = "2022"
+```
+
+### Setup and build
+
+Run `.paradev/setup.local.sh` from Git Bash. On Windows, `bash` on `PATH` can be WSL's `C:\Windows\System32\bash.exe`, which does not see your Windows tools. `bun install`, `bun run dev` and `bun run build` work from PowerShell.
+
+`bun run build` must run on Windows to build the Windows app; it cannot be cross-compiled from macOS. The NSIS installer is written to `apps/desktop/release/`.
 
 ## Common commands
 

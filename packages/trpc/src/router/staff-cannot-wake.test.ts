@@ -4,7 +4,13 @@ import { dirname, relative, resolve } from "node:path";
 
 const SRC = resolve(import.meta.dir, "..");
 const WAKE_PATH = resolve(SRC, "router/cloud-workspace/wake.ts");
-const SANDBOX_PROVIDER = resolve(SRC, "lib/sandbox/vercel.ts");
+const SANDBOX_PROVIDERS = new Set(
+	[
+		"lib/sandbox/vercel.ts",
+		"lib/sandbox/provider.ts",
+		"lib/sandbox/aws/provider.ts",
+	].map((path) => resolve(SRC, path)),
+);
 const STARTS_A_BOX =
 	/\b(wakeCloudWorkspace|restartCloudWorkspace|wakeAfterStop|wakeSandbox|provisionSandbox)\(/;
 
@@ -54,7 +60,7 @@ describe("staff tooling", () => {
 		const reached = reachableFrom(staffEntries);
 		expect(reached.has(WAKE_PATH)).toBe(false);
 		const starters = [...reached]
-			.filter((file) => file !== SANDBOX_PROVIDER)
+			.filter((file) => !SANDBOX_PROVIDERS.has(file))
 			.filter((file) => STARTS_A_BOX.test(readFileSync(file, "utf8")))
 			.map((file) => relative(SRC, file));
 		expect(starters).toEqual([]);

@@ -9,13 +9,13 @@ import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import { and, eq, gt, isNull, lt } from "drizzle-orm";
 import { start } from "workflow/api";
 import { organizationPlan } from "../../billing/plan";
+import { deleteSandbox } from "../provider";
 import { environmentHooks } from "../repo-hooks";
 import {
 	environmentRepositoryRows,
 	installationTokenFor,
 	primaryRepository,
 } from "../repositories";
-import { deleteSandbox } from "../vercel";
 import { environmentBuildWorkflow } from "./build-workflow";
 import { isProductionDeployment } from "./deployment";
 import { buildBoxName, freshBuildBoxName } from "./environment-build";

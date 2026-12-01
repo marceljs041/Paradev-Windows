@@ -19,6 +19,8 @@ export type AcpHarness = {
 	/** Forks a session up to a given message (JetBrains AIR fork point), so a rewind keeps the agent's own history. */
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
+	/** `authenticate` method the agent needs before `session/new`. */
+	authMethodId?: string;
 	note: string;
 } & AcpTranslator;
 
@@ -69,6 +71,25 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		upgrade: "npm i -g opencode-ai@latest",
 		note: "1.15.5 verified: initialize reports OpenCode 1.15.5 and session/new returns a session with model options.",
 	},
+	"agy-acp": {
+		registryId: "antigravity",
+		binary: "agy",
+		args: ["acp"],
+		minVersion: "1.5.0",
+		protocolVersion: 1,
+		upgrade: "agy update",
+		note: "1.5.20 verified on Windows: initialize reports Antigravity ACP Server, session/new returns modes default, accept-edits and plan, and permission requests offer `allow`/`deny`. The floor is the release that added `agy acp`. There is no full-access mode: auto-approval is only the `--dangerously-skip-permissions` launch flag, which chat does not pass.",
+	},
+	"cursor-acp": {
+		registryId: "cursor",
+		binary: "cursor-agent",
+		args: ["acp"],
+		minVersion: "2026.5.7",
+		protocolVersion: 1,
+		upgrade: "cursor-agent update",
+		authMethodId: "cursor_login",
+		note: "2026.05.07 verified on Windows: session/new fails with Authentication required until `authenticate` with cursor_login, then returns modes agent, plan and ask. Conservative: the first release with `acp` is not pinned. Blocking `cursor/ask_question` and `cursor/create_plan` requests are answered by the adapter.",
+	},
 	"pi-acp": {
 		registryId: "pi-acp",
 		binary: "pi",
@@ -111,6 +132,8 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",
+	agy: "agy-acp",
+	"cursor-agent": "cursor-acp",
 };
 
 export function acpHarnessForPreset(presetId: string): string | undefined {

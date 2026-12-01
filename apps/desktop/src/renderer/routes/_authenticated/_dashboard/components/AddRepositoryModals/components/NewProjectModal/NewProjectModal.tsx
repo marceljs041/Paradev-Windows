@@ -14,6 +14,7 @@ import { Label } from "@superset/ui/label";
 import { toast } from "@superset/ui/sonner";
 import { useEffect, useRef, useState } from "react";
 import { LuFolderOpen, LuLoaderCircle } from "react-icons/lu";
+import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
@@ -46,7 +47,9 @@ export function NewProjectModal({
 }: NewProjectModalProps) {
 	const { t } = useLingui();
 	const hostService = useLocalHostService();
-	const { activeHostUrl } = hostService;
+	/** Set when the location is inside a WSL distro: the project goes to its host. */
+	const [wslHostId, setWslHostId] = useState<string | null>(null);
+	const activeHostUrl = useHostUrl(wslHostId) ?? null;
 	const finalizeSetup = useFinalizeProjectSetup();
 	const selectDirectory = electronTrpc.window.selectDirectory.useMutation();
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
@@ -95,9 +98,18 @@ export function NewProjectModal({
 				}),
 				defaultPath: parentDir || undefined,
 			});
-			if (!result.canceled && result.path) {
-				setParentDir(result.path);
+			if (result.canceled || !result.path) return;
+			if (result.wsl && !result.wsl.hostId) {
+				const distro = result.wsl.distro;
+				toast.error(
+					t({
+						message: `This folder is in WSL ${distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again.`,
+					}),
+				);
+				return;
 			}
+			setWslHostId(result.wsl?.hostId ?? null);
+			setParentDir(result.wsl?.linuxPath ?? result.path);
 		} catch (err) {
 			toast.error(errorMessage(err));
 		}
@@ -255,7 +267,10 @@ export function NewProjectModal({
 							<Input
 								id="project-path"
 								value={parentDir}
-								onChange={(e) => setParentDir(e.target.value)}
+								onChange={(e) => {
+									setWslHostId(null);
+									setParentDir(e.target.value);
+								}}
 								disabled={working}
 								className="flex-1 font-mono text-xs"
 							/>

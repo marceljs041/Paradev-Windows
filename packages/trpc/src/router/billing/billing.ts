@@ -1,4 +1,4 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
+import { billingDisabled, billingUsesAutumn } from "@superset/auth/autumn";
 import { type CloudUsage, organizationBilling } from "@superset/auth/billing";
 import { stripeClient } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
@@ -158,10 +158,15 @@ export const billingRouter = {
 			? ("autumn" as const)
 			: ("stripe" as const);
 		if (!activeOrgId) {
-			return { ...EMPTY_ACTIVE_PLAN, organizationId: null, billingProvider };
+			return {
+				...EMPTY_ACTIVE_PLAN,
+				organizationId: null,
+				billingProvider,
+				billingDisabled,
+			};
 		}
 
-		if (billingUsesAutumn) {
+		if (billingDisabled || billingUsesAutumn) {
 			const billing = await organizationBilling(activeOrgId);
 			const date = (value: string | null) => (value ? new Date(value) : null);
 			return {
@@ -179,6 +184,7 @@ export const billingRouter = {
 				lapsed: billing.lapsed,
 				paymentState: billing.paymentState,
 				billingProvider,
+				billingDisabled,
 			};
 		}
 
@@ -207,6 +213,7 @@ export const billingRouter = {
 				lapsed:
 					previous?.status === "canceled" || previous?.status === "unpaid",
 				billingProvider,
+				billingDisabled,
 			};
 		}
 
@@ -224,6 +231,7 @@ export const billingRouter = {
 			billingInterval: subscription.billingInterval,
 			lapsed: false,
 			billingProvider,
+			billingDisabled,
 		};
 	}),
 

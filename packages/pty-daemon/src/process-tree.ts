@@ -6,7 +6,11 @@ export interface ProcessInfo {
 	pgid: number;
 	/** Controlling terminal name as ps reports it (e.g. "ttys012"), or null for none ("??"). */
 	tty: string | null;
+	/** Creation time. Windows reuses pids and keeps stale parent pids, so a tree walk checks it. */
+	startedAt?: number;
 }
+
+const IS_WINDOWS = process.platform === "win32";
 
 export interface ProcessSignalError {
 	target: "pid" | "pgid";
@@ -68,7 +72,7 @@ export function collectProcessSignalTargets(
 	if (!isPositiveInteger(rootPid)) return [];
 
 	const includeRoot = options.includeRoot ?? true;
-	const signalGroups = options.signalGroups ?? true;
+	const signalGroups = options.signalGroups ?? !IS_WINDOWS;
 	const signalPids = options.signalPids ?? true;
 	const excludeCurrentProcessGroup = options.excludeCurrentProcessGroup ?? true;
 	const table = options.table ?? readProcessTable();
@@ -150,13 +154,38 @@ const PS_TABLE_ARGS = ["-axo", "pid=,ppid=,pgid=,tty=,stat="];
 // the read, not wedge the kill chain or the daemon shutdown drain.
 const PS_TIMEOUT_MS = 5_000;
 
+const WINDOWS_TABLE_COMMAND = "powershell.exe";
+const WINDOWS_TABLE_ARGS = [
+	"-NoLogo",
+	"-NoProfile",
+	"-NonInteractive",
+	"-Command",
+	"Get-CimInstance Win32_Process | ForEach-Object { '{0} {1} {2}' -f $_.ProcessId, $_.ParentProcessId, $(if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc() } else { '' }) }",
+];
+const WINDOWS_TABLE_TIMEOUT_MS = 10_000;
+
+const TABLE_READER = IS_WINDOWS
+	? {
+			command: WINDOWS_TABLE_COMMAND,
+			args: WINDOWS_TABLE_ARGS,
+			timeout: WINDOWS_TABLE_TIMEOUT_MS,
+			parse: parseWindowsProcessTable,
+		}
+	: {
+			command: "ps",
+			args: PS_TABLE_ARGS,
+			timeout: PS_TIMEOUT_MS,
+			parse: parseProcessTable,
+		};
+
 export function readProcessTable(): ProcessInfo[] {
-	const result = spawnSync("ps", PS_TABLE_ARGS, {
+	const result = spawnSync(TABLE_READER.command, TABLE_READER.args, {
 		encoding: "utf8",
-		timeout: PS_TIMEOUT_MS,
+		timeout: TABLE_READER.timeout,
+		windowsHide: true,
 	});
 	if (result.error || result.status !== 0) return [];
-	return parseProcessTable(result.stdout);
+	return TABLE_READER.parse(result.stdout);
 }
 
 /**
@@ -167,14 +196,40 @@ export function readProcessTable(): ProcessInfo[] {
 export function readProcessTableAsync(): Promise<ProcessInfo[] | null> {
 	return new Promise((resolve) => {
 		execFile(
-			"ps",
-			PS_TABLE_ARGS,
-			{ encoding: "utf8", timeout: PS_TIMEOUT_MS },
+			TABLE_READER.command,
+			TABLE_READER.args,
+			{ encoding: "utf8", timeout: TABLE_READER.timeout, windowsHide: true },
 			(error, stdout) => {
-				resolve(error ? null : parseProcessTable(stdout));
+				resolve(error ? null : TABLE_READER.parse(stdout));
 			},
 		);
 	});
+}
+
+/** Windows has no process groups or ttys; each process is its own group. */
+export function parseWindowsProcessTable(stdout: string): ProcessInfo[] {
+	return stdout
+		.split(/\r?\n/)
+		.map((line) => line.trim())
+		.filter(Boolean)
+		.flatMap((line) => {
+			const [pidText, ppidText, startedText] = line.split(/\s+/);
+			const pid = Number(pidText);
+			const ppid = Number(ppidText);
+			const startedAt = Number(startedText);
+			if (!isPositiveInteger(pid) || !Number.isInteger(ppid) || ppid < 0) {
+				return [];
+			}
+			return [
+				{
+					pid,
+					ppid,
+					pgid: pid,
+					tty: null,
+					...(Number.isFinite(startedAt) ? { startedAt } : {}),
+				},
+			];
+		});
 }
 
 export function parseProcessTable(stdout: string): ProcessInfo[] {
@@ -217,7 +272,7 @@ export function parseProcessTable(stdout: string): ProcessInfo[] {
 export function getProcessGroupAndTty(
 	pid: number,
 ): Promise<{ pgid: number | null; tty: string | null }> {
-	if (!isPositiveInteger(pid))
+	if (IS_WINDOWS || !isPositiveInteger(pid))
 		return Promise.resolve({ pgid: null, tty: null });
 	return new Promise((resolve) => {
 		execFile(
@@ -267,10 +322,41 @@ export function parseForegroundProcessState(stdout: string): boolean {
  * Async so callers (notably host-service's tRPC handler) never block their
  * event loop on a `ps` spawn.
  */
+/**
+ * A ConPTY shell has no foreground process group; any child it started is the
+ * command it is running. Children older than the shell hold a reused pid.
+ */
+export function windowsShellChildCountCommand(shellPid: number): string {
+	return [
+		`$shell = Get-CimInstance Win32_Process -Filter 'ProcessId=${shellPid}'`,
+		`if (-not $shell) { 0 } else { @(Get-CimInstance Win32_Process -Filter 'ParentProcessId=${shellPid}' | Where-Object { $_.CreationDate -ge $shell.CreationDate -and $_.Name -notin @('conhost.exe', 'OpenConsole.exe') }).Count }`,
+	].join("; ");
+}
+
 export function hasRunningForegroundProcess(
 	shellPid: number,
 ): Promise<boolean> {
 	if (!isPositiveInteger(shellPid)) return Promise.resolve(false);
+	if (IS_WINDOWS) {
+		return new Promise((resolve) => {
+			execFile(
+				"powershell.exe",
+				[
+					"-NoLogo",
+					"-NoProfile",
+					"-NonInteractive",
+					"-Command",
+					windowsShellChildCountCommand(shellPid),
+				],
+				{
+					encoding: "utf8",
+					timeout: WINDOWS_TABLE_TIMEOUT_MS,
+					windowsHide: true,
+				},
+				(error, stdout) => resolve(!error && Number(stdout.trim()) > 0),
+			);
+		});
+	}
 
 	return new Promise((resolve) => {
 		execFile(
@@ -297,10 +383,19 @@ export function collectProcessTree(
 		childrenByParent.set(row.ppid, children);
 	}
 
+	const startedAtByPid = new Map(table.map((row) => [row.pid, row.startedAt]));
 	const queue = [rootPid];
 	for (const pid of queue) {
+		const parentStartedAt = startedAtByPid.get(pid);
 		for (const child of childrenByParent.get(pid) ?? []) {
 			if (pids.has(child.pid)) continue;
+			if (
+				parentStartedAt !== undefined &&
+				child.startedAt !== undefined &&
+				child.startedAt < parentStartedAt
+			) {
+				continue;
+			}
 			pids.add(child.pid);
 			queue.push(child.pid);
 		}

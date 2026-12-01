@@ -11,14 +11,17 @@ export function createUserSimpleGit(
 	baseDir?: string,
 	options?: Pick<SimpleGitOptions, "timeout" | "abort"> & {
 		env?: Record<string, string | undefined>;
+		platform?: NodeJS.Platform;
 	},
 ): SimpleGit {
-	const { env, ...rest } = options ?? {};
+	const { env, platform = process.platform, ...rest } = options ?? {};
 	const gitOptions = {
 		...(userGitSimpleGitOptions(
 			env ?? process.env,
 		) satisfies Partial<SimpleGitOptions>),
 		binary: resolveCommand("git", { env: env ?? process.env }),
+		// Worktree paths under the app's home dir pass MAX_PATH in deep repos.
+		config: platform === "win32" ? ["core.longpaths=true"] : [],
 		...rest,
 	};
 	const git = baseDir ? simpleGit(baseDir, gitOptions) : simpleGit(gitOptions);

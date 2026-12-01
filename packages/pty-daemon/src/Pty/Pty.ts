@@ -12,6 +12,7 @@ import {
 	signalProcessTargets,
 } from "../process-tree.ts";
 import type { SessionMeta } from "../protocol/index.ts";
+import { ptySpawnArgs } from "../pty-args.ts";
 
 const KILL_ESCALATION_TIMEOUT_MS = 1000;
 /**
@@ -231,7 +232,11 @@ export interface Pty {
 	 * in package.json and the spawn-time assert below.
 	 */
 	getMasterFd(): number;
+	/** Settles once `pid` is known. ConPTY reports the shell pid after spawn returns. */
+	readonly ready?: Promise<void>;
 }
+
+export const SUPPORTS_FD_HANDOFF = process.platform !== "win32";
 
 export interface SpawnOptions {
 	meta: SessionMeta;
@@ -351,6 +356,125 @@ class NodePtyAdapter implements Pty {
 	}
 }
 
+const WINDOWS_PID_POLL_MS = 10;
+const WINDOWS_PID_TIMEOUT_MS = 5_000;
+
+/**
+ * ConPTY has no master fd and no signals. node-pty kills every process
+ * attached to the pseudoconsole; taskkill /T also reaches descendants that
+ * detached from it.
+ */
+class WindowsPtyAdapter implements Pty {
+	meta: SessionMeta;
+	readonly ready: Promise<void>;
+	private readonly term: nodePty.IPty;
+	private exited = false;
+	private disposed = false;
+	private killStarted = false;
+	private exitInfo: { code: number | null; signal: number | null } | null =
+		null;
+	private exitCallbacks: PtyOnExit[] = [];
+
+	constructor(term: nodePty.IPty, meta: SessionMeta) {
+		this.term = term;
+		this.meta = meta;
+		this.ready = waitForWindowsPid(term, () => this.exited);
+		this.term.onExit(({ exitCode, signal }) => {
+			if (this.exited) return;
+			this.exited = true;
+			this.exitInfo = { code: exitCode ?? null, signal: signal ?? null };
+			this.dispose();
+			for (const cb of this.exitCallbacks) cb(this.exitInfo);
+		});
+	}
+
+	get pid(): number {
+		return this.term.pid;
+	}
+
+	dispose(_options?: DisposeOptions): void {
+		if (this.disposed) return;
+		this.disposed = true;
+		try {
+			(this.term as unknown as { destroy(): void }).destroy();
+		} catch {
+			// The pseudoconsole may already be closed.
+		}
+	}
+
+	getMasterFd(): number {
+		throw new Error("PTY fd handoff is not supported on Windows");
+	}
+
+	write(data: Buffer): void {
+		this.term.write(data as unknown as string);
+	}
+
+	resize(cols: number, rows: number): void {
+		validateDims(cols, rows);
+		this.term.resize(cols, rows);
+		this.meta = { ...this.meta, cols, rows };
+	}
+
+	kill(_signal?: NodeJS.Signals): void {
+		if (this.killStarted) return;
+		this.killStarted = true;
+		const pid = this.pid;
+		if (pid > 0) registerPendingKill(killWindowsProcessTree(pid));
+		try {
+			this.term.kill();
+		} catch {
+			// The shell may already have exited.
+		}
+	}
+
+	onData(cb: PtyOnData): void {
+		this.term.onData((d) => {
+			cb(typeof d === "string" ? Buffer.from(d, "utf8") : d);
+		});
+	}
+
+	onExit(cb: PtyOnExit): void {
+		if (this.exitInfo) {
+			cb(this.exitInfo);
+			return;
+		}
+		this.exitCallbacks.push(cb);
+	}
+
+	pause(): void {
+		if (this.exited || this.disposed) return;
+		this.term.pause();
+	}
+
+	resume(): void {
+		if (this.exited || this.disposed) return;
+		this.term.resume();
+	}
+}
+
+async function waitForWindowsPid(
+	term: nodePty.IPty,
+	hasExited: () => boolean,
+): Promise<void> {
+	const deadline = Date.now() + WINDOWS_PID_TIMEOUT_MS;
+	while (term.pid <= 0 && !hasExited() && Date.now() < deadline) {
+		await delay(WINDOWS_PID_POLL_MS);
+	}
+}
+
+function killWindowsProcessTree(pid: number): Promise<void> {
+	return new Promise((resolve) => {
+		const child = childProcess.spawn(
+			"taskkill",
+			["/PID", String(pid), "/T", "/F"],
+			{ stdio: "ignore", windowsHide: true },
+		);
+		child.once("error", () => resolve());
+		child.once("exit", () => resolve());
+	});
+}
+
 function validateDims(cols: number, rows: number): void {
 	if (!Number.isInteger(cols) || cols <= 0) {
 		throw new Error(`invalid cols: ${cols}`);
@@ -401,7 +525,7 @@ export function spawn({ meta }: SpawnOptions): Pty {
 	}
 	let term: nodePty.IPty;
 	try {
-		term = nodePty.spawn(meta.shell, meta.argv, {
+		term = nodePty.spawn(meta.shell, ptySpawnArgs(meta.shell, meta.argv), {
 			name: "xterm-256color",
 			cols: meta.cols,
 			rows: meta.rows,
@@ -418,6 +542,7 @@ export function spawn({ meta }: SpawnOptions): Pty {
 			`spawn failed (shell=${meta.shell} cwd=${meta.cwd ?? "(none)"} errno=${reprobeErrno(meta)}): ${(err as Error).message}`,
 		);
 	}
+	if (!SUPPORTS_FD_HANDOFF) return new WindowsPtyAdapter(term, meta);
 	let adapter: NodePtyAdapter | null = null;
 	try {
 		adapter = new NodePtyAdapter(term, meta);

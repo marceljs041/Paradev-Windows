@@ -39,6 +39,7 @@ import { ParadevShellSync } from "renderer/routes/_authenticated/components/Para
 import { PendingDeletionScreen } from "renderer/routes/_authenticated/components/PendingDeletionScreen";
 import { PostHogPlanFlags } from "renderer/routes/_authenticated/components/PostHogPlanFlags";
 import { RealtimeNudges } from "renderer/routes/_authenticated/components/RealtimeNudges";
+import { SelfHostedFlagOverrides } from "renderer/routes/_authenticated/components/SelfHostedFlagOverrides";
 import { StarNagObserver } from "renderer/routes/_authenticated/components/StarNagObserver";
 import {
 	V1AutoMigration,
@@ -282,6 +283,7 @@ function AuthenticatedLayout() {
 			<CollectionsProvider>
 				<WindowTitle />
 				<PostHogPlanFlags />
+				<SelfHostedFlagOverrides />
 				<ParadevShellSync />
 				<GlobalBrowserLifecycle />
 				<GlobalPaneLayoutRequests />

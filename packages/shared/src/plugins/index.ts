@@ -639,7 +639,12 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	},
 ];
 
-export const SUPERSET_API_URL = "https://api.superset.sh";
+// The process's own API (host-service always has it), so a self-hosted
+// server's plugin proxy is used; a renderer has no process.env here.
+export const SUPERSET_API_URL = (
+	(typeof process !== "undefined" && process.env?.SUPERSET_API_URL) ||
+	"https://api.superset.sh"
+).replace(/\/+$/, "");
 
 /**
  * Where an agent reaches a plugin whose tools run on someone's credential.

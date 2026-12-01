@@ -1089,8 +1089,11 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 			expect(__testDestroysInFlight.has("ws-1")).toBe(true);
 
 			setup.finishRemoval();
-			for (let i = 0; i < 20; i += 1) await Promise.resolve();
-			await new Promise((resolve) => setTimeout(resolve, 0));
+			// The rest of the reclaim does real disk I/O after the removal ends.
+			const deadline = Date.now() + 2_000;
+			while (__testDestroysInFlight.has("ws-1") && Date.now() < deadline) {
+				await new Promise((resolve) => setTimeout(resolve, 5));
+			}
 			expect(__testDestroysInFlight.has("ws-1")).toBe(false);
 		} finally {
 			setup.cleanUp();

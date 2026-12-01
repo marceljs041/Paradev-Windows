@@ -99,11 +99,18 @@ export function permissionDeniedPath(error: unknown): string | undefined {
 	return undefined;
 }
 
-export function inaccessiblePathMessage(path?: string): string {
-	const hint =
-		process.platform === "darwin"
-			? " Allow Paradev to access this location in System Settings > Privacy & Security > Files & Folders, then restart Paradev."
-			: "";
+const PERMISSION_HINTS: Partial<Record<NodeJS.Platform, string>> = {
+	darwin:
+		" Allow Paradev to access this location in System Settings > Privacy & Security > Files & Folders, then restart Paradev.",
+	win32:
+		" Check that your Windows account can read this folder (Properties > Security). If Controlled folder access is on, allow Paradev in Windows Security > Virus & threat protection > Ransomware protection.",
+};
+
+export function inaccessiblePathMessage(
+	path?: string,
+	platform: NodeJS.Platform = process.platform,
+): string {
+	const hint = PERMISSION_HINTS[platform] ?? "";
 	const subject = path ?? "a folder this action needs";
 	return `Paradev does not have permission to read ${subject}.${hint}`;
 }

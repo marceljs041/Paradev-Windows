@@ -26,13 +26,20 @@ import { atomicReplace, backupRootFor } from "./atomic-replace";
 const ROLLING_DOWNLOAD_BASE =
 	"https://github.com/paradevai/paradev/releases/download/cli-latest";
 
-function detectTarget(): string {
-	const arch = process.arch === "arm64" ? "arm64" : "x64";
-	if (process.platform === "darwin") return `darwin-${arch}`;
-	if (process.platform === "linux") return `linux-${arch}`;
-	throw new CLIError(
-		`Unsupported platform: ${process.platform}/${process.arch}`,
-	);
+export function detectTarget(
+	platform: NodeJS.Platform = process.platform,
+	cpu: string = process.arch,
+): string {
+	const arch = cpu === "arm64" ? "arm64" : "x64";
+	if (platform === "darwin") return `darwin-${arch}`;
+	if (platform === "linux") return `linux-${arch}`;
+	if (platform === "win32") {
+		throw new CLIError(
+			"`paradev update` is not available on Windows: no Windows CLI build is published.",
+			"Update the Paradev desktop app instead. It ships the CLI and updates it together with the app.",
+		);
+	}
+	throw new CLIError(`Unsupported platform: ${platform}/${cpu}`);
 }
 
 function getCurrentVersion(): string {
@@ -131,7 +138,6 @@ export default command({
 			);
 		}
 
-		const target = detectTarget();
 		const currentVersion = getCurrentVersion();
 		if (currentVersion === "0.0.0-dev") {
 			throw new CLIError(
@@ -139,6 +145,7 @@ export default command({
 				"You're running a dev build (`bun run dev`). Re-run with the released binary.",
 			);
 		}
+		const target = detectTarget();
 
 		const pinnedVersion = options.version?.replace(/^cli-v/, "");
 		if (pinnedVersion && !SEMVER_RE.test(pinnedVersion)) {

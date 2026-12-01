@@ -11,6 +11,7 @@ import {
 } from "@superset/ui/dropdown-menu";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import {
 	LuCheck,
@@ -32,6 +33,8 @@ import { QuotaWindowRow } from "renderer/components/QuotaWindowRow";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { QUOTA_AGENT_ICON_KEYS } from "renderer/utils/usage/quotaAgentIconKeys";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { useRemoveUsageAccount } from "../../hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "../../hooks/useRestartAgentSessions";
@@ -48,6 +51,7 @@ import { dedupeUsageAccounts } from "./utils/dedupeUsageAccounts";
 import { switchSignInCommand } from "./utils/switchSignInCommand";
 import type { ManagedAgent, QuotaAgent } from "./utils/visibleQuotaAgents";
 import { isManagedAgent, visibleQuotaAgents } from "./utils/visibleQuotaAgents";
+import type { LoginHost } from "./utils/windowsLoginCommand";
 
 /** Re-auth command for agents whose logins Superset only reads. */
 const READ_ONLY_LOGIN_COMMANDS: Record<
@@ -56,6 +60,7 @@ const READ_ONLY_LOGIN_COMMANDS: Record<
 > = {
 	grok: "grok login",
 	agy: "agy",
+	cursor: "cursor-agent login",
 	opencode: "opencode auth login",
 };
 
@@ -93,6 +98,7 @@ function AccountCard({
 	isSwitching,
 	selectable,
 	hideEmails,
+	loginHost,
 }: {
 	account: UsageAccount;
 	onMakeDefault: (() => void) | null;
@@ -106,6 +112,8 @@ function AccountCard({
 	selectable: boolean;
 	/** Replaces account emails so screenshots do not retain identifying pixels. */
 	hideEmails: boolean;
+	/** Picks the shell syntax of the sign-in command; POSIX when unknown. */
+	loginHost?: LoginHost;
 }) {
 	const { t } = useLingui();
 	const credits = creditsLine(account);
@@ -113,7 +121,10 @@ function AccountCard({
 	const expiredCommand =
 		account.status === "token_expired"
 			? isManagedAgent(account.agent)
-				? switchSignInCommand(account as UsageAccount & { agent: ManagedAgent })
+				? switchSignInCommand(
+						account as UsageAccount & { agent: ManagedAgent },
+						loginHost,
+					)
 				: READ_ONLY_LOGIN_COMMANDS[account.agent]
 			: null;
 	return (
@@ -241,6 +252,8 @@ function AccountCard({
 				<div className="mt-1.5 text-[11px] text-muted-foreground">
 					{account.agent === "opencode" ? (
 						<Trans>Refreshes when OpenCode next runs.</Trans>
+					) : account.agent === "agy" ? (
+						<Trans>Refreshes when Antigravity next runs.</Trans>
 					) : (
 						<Trans>Refreshes when Claude Code next runs.</Trans>
 					)}
@@ -350,6 +363,17 @@ export function UsageView({
 		useRestartAgentSessions(hostUrl);
 
 	const accounts = dedupeUsageAccounts(quotaQuery.data ?? []);
+	const hasExpiredAccount = accounts.some(
+		(account) => account.status === "token_expired",
+	);
+	const loginHostQuery = useQuery({
+		queryKey: ["host-usage-login-host", hostUrl],
+		enabled: !!hostUrl && hasExpiredAccount,
+		staleTime: Number.POSITIVE_INFINITY,
+		queryFn: () =>
+			hostUrl ? getHostServiceClientByUrl(hostUrl).usage.logins.query() : null,
+	});
+	const loginHost: LoginHost | undefined = loginHostQuery.data ?? undefined;
 	useEffect(() => {
 		const key = `${hostUrl}:${focusedAgent}:${focusedAccountKey}`;
 		if (
@@ -520,7 +544,7 @@ export function UsageView({
 				const agentAccounts = accounts.filter(
 					(account) => account.agent === agent,
 				);
-				const icon = getPresetIcon(agent, isDark);
+				const icon = getPresetIcon(QUOTA_AGENT_ICON_KEYS[agent], isDark);
 				return (
 					<section key={agent} className="flex flex-col gap-1.5">
 						<div className="flex items-center gap-1.5">
@@ -574,6 +598,7 @@ export function UsageView({
 									>
 										<AccountCard
 											account={account}
+											loginHost={loginHost}
 											onMakeDefault={
 												isManagedAgent(account.agent)
 													? () => makeDefaultAccount(account)

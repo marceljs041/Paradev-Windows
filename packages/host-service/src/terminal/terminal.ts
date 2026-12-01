@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync, writeFileSync } from "node:fs";
 import { readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, isAbsolute, join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import type { NodeWebSocket } from "@hono/node-ws";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
@@ -26,6 +26,7 @@ import {
 	createScanState,
 	type ShellReadyScanState,
 	scanForShellReady,
+	shellNameOf,
 } from "@superset/shared/shell-ready-scanner";
 import {
 	type TerminalColors,
@@ -38,6 +39,7 @@ import {
 } from "@superset/shared/terminal-title-scanner";
 import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import type { Hono } from "hono";
+import { resolveWindowsProgram } from "../chat-v3/agentCli.ts";
 import { getSupervisor } from "../daemon/index.ts";
 import { isProcessAlive, readPtyDaemonManifest } from "../daemon/manifest.ts";
 import type { HostDb } from "../db/index.ts";
@@ -79,6 +81,12 @@ import {
 	TerminalLifecycleOperations,
 	terminalLifecycleState,
 } from "./lifecycle/lifecycle.ts";
+import {
+	buildPowerShellLaunchScript,
+	parsePosixLaunch,
+	powerShellRunScriptLine,
+	quotePowerShell,
+} from "./powershell-launch.ts";
 import { repaintNudgeIntermediateSize } from "./repaint-nudge.ts";
 import { listTerminalResourceSessions } from "./resource-sessions.ts";
 import {
@@ -2207,20 +2215,23 @@ function stageInitialCommandScript(
 	commandText: string,
 ): { typedLine: string; scriptPath: string } | null {
 	const safeId = session.terminalId.replace(/[^\w-]/g, "_").slice(0, 60);
+	const powerShell = isPowerShellSession(session);
 	const scriptPath = join(
 		tmpdir(),
-		`superset-launch-${safeId}-${randomBytes(4).toString("hex")}.sh`,
+		`superset-launch-${safeId}-${randomBytes(4).toString("hex")}.${powerShell ? "ps1" : "sh"}`,
 	);
 	// tmpdir paths never contain quotes, so this quoting is identical in
 	// POSIX shells and fish.
 	const quotedPath = `'${scriptPath.replaceAll("'", "'\\''")}'`;
 	const sourceKeyword = session.launchShellName === "fish" ? "source" : ".";
+	const removeSelf = powerShell
+		? `Remove-Item -LiteralPath ${quotePowerShell(scriptPath)} -Force -ErrorAction SilentlyContinue`
+		: `command rm -f -- ${quotedPath}`;
 	try {
-		writeFileSync(
-			scriptPath,
-			`command rm -f -- ${quotedPath}\n${commandText}\n`,
-			{ mode: 0o600, flag: "wx" },
-		);
+		writeFileSync(scriptPath, `${removeSelf}\n${commandText}\n`, {
+			mode: 0o600,
+			flag: "wx",
+		});
 	} catch (error) {
 		console.warn("[terminal] failed to stage long initial command; typing it", {
 			terminalId: session.terminalId,
@@ -2228,7 +2239,12 @@ function stageInitialCommandScript(
 		});
 		return null;
 	}
-	return { typedLine: `${sourceKeyword} ${quotedPath}`, scriptPath };
+	return {
+		typedLine: powerShell
+			? powerShellRunScriptLine(scriptPath)
+			: `${sourceKeyword} ${quotedPath}`,
+		scriptPath,
+	};
 }
 
 /**
@@ -2573,6 +2589,66 @@ function stageFishPromptTransport(
 	};
 }
 
+function isPowerShellSession(session: TerminalSession): boolean {
+	return (
+		process.platform === "win32" &&
+		(session.launchShellName === "powershell" ||
+			session.launchShellName === "pwsh")
+	);
+}
+
+/**
+ * Rewrite a POSIX launch (env prefix, heredoc prompt) for a PowerShell launch
+ * shell as a staged script that starts the program directly. Returns null for
+ * a plain command PowerShell can run as typed, and "failed" when the launch
+ * cannot run on Windows; the caller must not type the POSIX text then.
+ */
+function stagePowerShellLaunch(
+	session: TerminalSession,
+	commandText: string,
+): { typedLine: string; scriptPath: string } | null | "failed" {
+	const parsed = parsePromptHeredocCommand(commandText);
+	const launch = parsePosixLaunch(parsed?.command ?? commandText);
+	if (!parsed && (!launch || Object.keys(launch.env).length === 0)) return null;
+	const suffix = parsed?.suffix ? parsePosixLaunch(parsed.suffix) : null;
+	const [binary, ...args] = launch?.argv ?? [];
+	if (!launch || !binary || (parsed?.suffix && !suffix)) return "failed";
+	const program = resolveWindowsProgram(binary, getTerminalBaseEnv());
+	if (!program) return "failed";
+
+	if (parsed?.transport === "argv") {
+		args.push(parsed.prompt.replace(/\n+$/, ""));
+	}
+	args.push(...(suffix?.argv ?? []));
+	const safeId = session.terminalId.replace(/[^\w-]/g, "_").slice(0, 60);
+	const scriptPath = join(
+		tmpdir(),
+		`superset-launch-${safeId}-${randomBytes(4).toString("hex")}.ps1`,
+	);
+	const script = buildPowerShellLaunchScript({
+		scriptPath,
+		program,
+		args,
+		env: launch.env,
+		stdin: parsed?.transport === "stdin" ? `${parsed.prompt}\n` : undefined,
+	});
+	if (!script) return "failed";
+	try {
+		writeFileSync(scriptPath, script, { mode: 0o600, flag: "wx" });
+	} catch (error) {
+		console.error("[terminal] failed to stage PowerShell launch", {
+			terminalId: session.terminalId,
+			error,
+		});
+		return "failed";
+	}
+	return { typedLine: powerShellRunScriptLine(scriptPath), scriptPath };
+}
+
+const POWERSHELL_LAUNCH_FAILED_NOTICE = new TextEncoder().encode(
+	"\r\n\x1b[31m[superset] This launch command cannot run in PowerShell, so the agent was not started. Check that the agent is installed and on PATH; see host-service logs for the cause.\x1b[0m\r\n",
+);
+
 // Shown in the terminal when a fish prompt launch can't be staged — the
 // alternative (typing the bash heredoc into fish) is guaranteed garbage.
 const FISH_PROMPT_STAGE_FAILED_NOTICE = new TextEncoder().encode(
@@ -2624,6 +2700,16 @@ function queueInitialCommand(
 				}
 				effectiveCommand = fishStaged.commandText;
 				stagedPaths.push(fishStaged.promptPath);
+			}
+		} else if (isPowerShellSession(session)) {
+			const powerShellStaged = stagePowerShellLaunch(session, commandText);
+			if (powerShellStaged === "failed") {
+				deliverOutput(session, POWERSHELL_LAUNCH_FAILED_NOTICE);
+				return;
+			}
+			if (powerShellStaged) {
+				effectiveCommand = powerShellStaged.typedLine;
+				stagedPaths.push(powerShellStaged.scriptPath);
 			}
 		}
 		// Even after the marker, the TTY is still in canonical mode (the marker
@@ -3408,7 +3494,7 @@ async function createTerminalSessionUnlocked({
 		initialCommandQueued: isAdopted,
 		trackCommandCompletion,
 		commandCompletionArmed: false,
-		launchShellName: basename(shell),
+		launchShellName: shellNameOf(shell),
 		portHintDecoder: new StringDecoder("utf8"),
 		modeTracker,
 		adoptionReplaySettled: Promise.resolve(),

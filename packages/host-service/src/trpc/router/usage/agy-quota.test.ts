@@ -1,5 +1,18 @@
 import { describe, expect, it } from "bun:test";
-import { mapAgyQuotaWindows } from "./agy-quota";
+import { mapAgyQuotaWindows, parseAgyKeyringValue } from "./agy-quota";
+
+describe("parseAgyKeyringValue", () => {
+	it("reads raw JSON and the go-keyring base64 form", () => {
+		const json = '{"token":{"access_token":"t"},"id_token_email":"a@b.c"}';
+		expect(parseAgyKeyringValue(json)?.token?.access_token).toBe("t");
+		expect(
+			parseAgyKeyringValue(
+				`go-keyring-base64:${Buffer.from(json).toString("base64")}\n`,
+			)?.id_token_email,
+		).toBe("a@b.c");
+		expect(parseAgyKeyringValue("not json")).toBeNull();
+	});
+});
 
 describe("mapAgyQuotaWindows", () => {
 	it("maps the four stable session and weekly buckets", () => {

@@ -30,6 +30,10 @@ export const env = createEnv({
 		RELAY_URL: z.url().default("https://relay.superset.sh"),
 		REALTIME_URL: z.url().default("https://realtime.superset.sh"),
 		DESKTOP_DISPLAY_NAME: z.string().default("Paradev"),
+		DESKTOP_UPDATE_REPO: z
+			.string()
+			.regex(/^[\w.-]+\/[\w.-]+$/)
+			.default("paradevai/paradev"),
 	},
 
 	runtimeEnv: {
@@ -49,6 +53,7 @@ export const env = createEnv({
 		RELAY_URL: process.env.RELAY_URL,
 		REALTIME_URL: process.env.REALTIME_URL,
 		DESKTOP_DISPLAY_NAME: process.env.DESKTOP_DISPLAY_NAME,
+		DESKTOP_UPDATE_REPO: process.env.DESKTOP_UPDATE_REPO,
 	},
 	emptyStringAsUndefined: true,
 	// Only allow skipping validation in development (never in production)

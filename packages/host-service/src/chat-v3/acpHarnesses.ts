@@ -32,6 +32,7 @@ export function acpHarnessFactory(
 			...(entry.protocolVersion
 				? { protocolVersion: entry.protocolVersion }
 				: {}),
+			...(entry.authMethodId ? { authMethodId: entry.authMethodId } : {}),
 			onSpawn: (pid) => agents?.spawned(options.sessionId, pid),
 			launch: async () => {
 				const launch =

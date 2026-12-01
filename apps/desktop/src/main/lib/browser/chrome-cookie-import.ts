@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createDecipheriv, pbkdf2Sync } from "node:crypto";
 import { copyFileSync, existsSync, mkdtempSync } from "node:fs";
-import { rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -10,6 +10,13 @@ import { OWN_ROOT_DOMAINS } from "@superset/shared/own-domains";
 import Database from "better-sqlite3";
 import type { Session } from "electron";
 import { browserLocations } from "./chromium-profiles";
+import { cookieValueFromPlaintext } from "./cookie-plaintext";
+import {
+	decryptWindowsCookieValue,
+	isAppBoundCookieValue,
+	parseLocalStateEncryptedKey,
+	readWindowsCookieKey,
+} from "./windows-cookie-crypto";
 
 const execFileAsync = promisify(execFile);
 
@@ -27,8 +34,6 @@ const KDF_SALT = "saltysalt";
 const KDF_ITERATIONS = 1003;
 const KDF_KEY_LENGTH = 16;
 const AES_IV = Buffer.alloc(16, 0x20); // 16 spaces
-/** Newer Chrome prepends a 32-byte SHA-256(host) to the plaintext. */
-const HOST_HASH_PREFIX_LENGTH = 32;
 
 export interface ImportedCookie {
 	url: string;
@@ -69,12 +74,31 @@ export function safeStorageServiceFor(browserKey: string): string | null {
 	);
 }
 
+function windowsLocalStatePath(browserKey: string): string | null {
+	const location = browserLocations("win32").find(
+		(candidate) => candidate.key === browserKey,
+	);
+	return location
+		? path.join(os.homedir(), location.relativePath, "Local State")
+		: null;
+}
+
 /**
- * True when the browser's Keychain item exists. Reads only its attributes, so
- * it never shows a Keychain prompt. A browser that was uninstalled can leave
- * its profiles on disk after its Keychain item is gone.
+ * True when the browser's Keychain item exists (macOS), or its `Local State`
+ * holds a DPAPI-wrapped key (Windows). Never shows a prompt. A browser that
+ * was uninstalled can leave its profiles on disk after its key is gone.
  */
 export async function hasSafeStorageKey(browserKey: string): Promise<boolean> {
+	if (process.platform === "win32") {
+		const localStatePath = windowsLocalStatePath(browserKey);
+		if (!localStatePath) return false;
+		try {
+			const localState = await readFile(localStatePath, "utf8");
+			return parseLocalStateEncryptedKey(localState) !== null;
+		} catch {
+			return false;
+		}
+	}
 	if (process.platform !== "darwin") return false;
 	const service = safeStorageServiceFor(browserKey);
 	if (!service) return false;
@@ -148,28 +172,12 @@ export function decryptCookieValue(
 		const padLength = padded[padded.length - 1];
 		if (padLength < 1 || padLength > 16 || padLength > padded.length)
 			return null;
-		const unpadded = padded.subarray(0, padded.length - padLength);
-		// Older Chrome stores the plaintext directly; newer Chrome prepends a
-		// 32-byte SHA-256(host). The prefix is random bytes, so the raw decode
-		// fails the text check and we fall through to stripping it.
-		const raw = unpadded.toString("utf8");
-		if (isLikelyText(raw)) return raw;
-		if (unpadded.length >= HOST_HASH_PREFIX_LENGTH) {
-			const withoutPrefix = unpadded
-				.subarray(HOST_HASH_PREFIX_LENGTH)
-				.toString("utf8");
-			if (isLikelyText(withoutPrefix)) return withoutPrefix;
-		}
-		return null;
+		return cookieValueFromPlaintext(
+			padded.subarray(0, padded.length - padLength),
+		);
 	} catch {
 		return null;
 	}
-}
-
-/** Rejects strings containing control bytes — a sign we stripped the wrong prefix. */
-function isLikelyText(value: string): boolean {
-	// biome-ignore lint/suspicious/noControlCharactersInRegex: detecting them is the point.
-	return !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value);
 }
 
 function chromeTimeToUnixSeconds(expiresUtc: number): number | undefined {
@@ -206,12 +214,18 @@ function cookieUrl(
  * Maps a raw cookie row to an importable cookie, decrypting its value. Returns
  * null when the value can't be decrypted (e.g. app-bound encryption).
  */
+export type CookieValueDecryptor = (
+	encryptedValue: Buffer,
+	key: Buffer,
+) => string | null;
+
 export function mapCookieRow(
 	row: ChromeCookieRow,
 	key: Buffer,
+	decrypt: CookieValueDecryptor = decryptCookieValue,
 ): ImportedCookie | null {
 	const value = row.encrypted_value?.length
-		? decryptCookieValue(row.encrypted_value, key)
+		? decrypt(row.encrypted_value, key)
 		: row.value;
 	if (value === null || value === undefined) return null;
 
@@ -241,34 +255,72 @@ export function mapCookieRow(
 /**
  * Decrypts a profile's cookie rows. Returns null when there are rows but none
  * decrypt, which means the key is wrong rather than that the profile is empty.
+ * App-bound rows never decrypt with any key, so they do not count here.
  */
 export function mapCookieRows(
 	rows: ChromeCookieRow[],
 	key: Buffer,
+	decrypt: CookieValueDecryptor = decryptCookieValue,
 ): ImportedCookie[] | null {
 	const cookies: ImportedCookie[] = [];
+	let candidates = 0;
 	for (const row of rows) {
-		const cookie = mapCookieRow(row, key);
+		if (isAppBoundCookieValue(row.encrypted_value)) continue;
+		candidates++;
+		const cookie = mapCookieRow(row, key, decrypt);
 		if (cookie) cookies.push(cookie);
 	}
-	return rows.length > 0 && cookies.length === 0 ? null : cookies;
+	return candidates > 0 && cookies.length === 0 ? null : cookies;
+}
+
+interface CookieKey {
+	key: Buffer;
+	decrypt: CookieValueDecryptor;
+}
+
+async function readCookieKey(browserKey: string): Promise<CookieKey | null> {
+	if (process.platform === "win32") {
+		const localStatePath = windowsLocalStatePath(browserKey);
+		const key = localStatePath
+			? await readWindowsCookieKey(localStatePath)
+			: null;
+		return key ? { key, decrypt: decryptWindowsCookieValue } : null;
+	}
+	const safeStorageKey = await readSafeStorageKey(browserKey);
+	return safeStorageKey
+		? { key: deriveCookieKey(safeStorageKey), decrypt: decryptCookieValue }
+		: null;
+}
+
+/** Chrome 96+ on Windows moved the cookie DB into the profile's `Network` dir. */
+function cookieDbPath(profileDir: string): string | null {
+	const candidates =
+		process.platform === "win32"
+			? [path.join(profileDir, "Network", "Cookies")]
+			: [];
+	candidates.push(path.join(profileDir, "Cookies"));
+	return candidates.find((candidate) => existsSync(candidate)) ?? null;
+}
+
+interface ProfileCookies {
+	cookies: ImportedCookie[];
+	appBoundSkipped: number;
 }
 
 /**
  * Reads and decrypts cookies from a Chromium profile. Chrome locks the live
- * `Cookies` DB while running, so we read a copy. Returns an empty array when
- * the profile has no cookies, and null when the Keychain key is unavailable.
+ * `Cookies` DB while running, so we read a copy. Returns no cookies when the
+ * profile has none, and null when the browser's key is unavailable.
  */
 async function readCookiesFromProfile(
 	profileDir: string,
 	browserKey: string,
-): Promise<ImportedCookie[] | null> {
-	const source = path.join(profileDir, "Cookies");
-	if (!existsSync(source)) return [];
+): Promise<ProfileCookies | null> {
+	const source = cookieDbPath(profileDir);
+	if (!source) return { cookies: [], appBoundSkipped: 0 };
 
-	const safeStorageKey = await readSafeStorageKey(browserKey);
-	if (!safeStorageKey) return null;
-	const key = deriveCookieKey(safeStorageKey);
+	const cookieKey = await readCookieKey(browserKey);
+	if (!cookieKey) return null;
 
 	const tempDir = mkdtempSync(
 		path.join(os.tmpdir(), "superset-cookie-import-"),
@@ -289,7 +341,12 @@ async function readCookiesFromProfile(
 					 FROM cookies`,
 				)
 				.all() as ChromeCookieRow[];
-			return mapCookieRows(rows, key);
+			const cookies = mapCookieRows(rows, cookieKey.key, cookieKey.decrypt);
+			if (!cookies) return null;
+			const appBoundSkipped = rows.filter((row) =>
+				isAppBoundCookieValue(row.encrypted_value),
+			).length;
+			return { cookies, appBoundSkipped };
 		} finally {
 			db.close();
 		}
@@ -301,8 +358,10 @@ async function readCookiesFromProfile(
 interface CookieImportResult {
 	imported: number;
 	skipped: number;
-	/** True when the Keychain key was denied, missing, or could not decrypt the cookies. */
+	/** True when the browser's key was denied, missing, or could not decrypt the cookies. */
 	keyUnavailable: boolean;
+	/** Chrome 127+ app-bound ("v20") cookies, which no other app can decrypt. */
+	appBoundSkipped: number;
 }
 
 // Session cookies on the old domain outlive a root-domain change.
@@ -475,7 +534,7 @@ function dottedTwinSlots(cookies: Electron.Cookie[]): Set<string> {
 export async function importCookies(
 	targetSession: Session,
 	cookies: ImportedCookie[],
-): Promise<Omit<CookieImportResult, "keyUnavailable">> {
+): Promise<Omit<CookieImportResult, "keyUnavailable" | "appBoundSkipped">> {
 	const accepted = cookies.filter(
 		(cookie) => !isProtectedCookieHost(cookieHost(cookie)),
 	);
@@ -525,10 +584,19 @@ export async function importCookiesIntoSession(
 	profileDir: string,
 	browserKey: string,
 ): Promise<CookieImportResult> {
-	const cookies = await readCookiesFromProfile(profileDir, browserKey);
-	if (cookies === null) {
-		return { imported: 0, skipped: 0, keyUnavailable: true };
+	const profileCookies = await readCookiesFromProfile(profileDir, browserKey);
+	if (profileCookies === null) {
+		return {
+			imported: 0,
+			skipped: 0,
+			keyUnavailable: true,
+			appBoundSkipped: 0,
+		};
 	}
-	const result = await importCookies(targetSession, cookies);
-	return { ...result, keyUnavailable: false };
+	const result = await importCookies(targetSession, profileCookies.cookies);
+	return {
+		...result,
+		keyUnavailable: false,
+		appBoundSkipped: profileCookies.appBoundSkipped,
+	};
 }

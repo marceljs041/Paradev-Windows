@@ -10,6 +10,7 @@
 
 import { type ChildProcess, spawn } from "node:child_process";
 import type { Socket } from "node:net";
+import * as os from "node:os";
 import * as path from "node:path";
 import {
 	getCommandShellArgs,
@@ -20,6 +21,7 @@ import {
 	SHELLS_WITH_READY_MARKER,
 	type ShellReadyScanState,
 	scanForShellReady,
+	shellNameOf,
 } from "@superset/shared/shell-ready-scanner";
 import { DEFAULT_TERMINAL_SCROLLBACK } from "shared/constants";
 import { raceWithAbort, throwIfAborted } from "../lib/terminal/abort";
@@ -52,6 +54,8 @@ import {
  * Prevents indefinite hang when continuous output (e.g., tail -f) keeps the queue non-empty.
  */
 const ATTACH_FLUSH_TIMEOUT_MS = 500;
+
+const POSIX_SHELLS = new Set(["bash", "zsh", "sh", "fish"]);
 
 /**
  * Maximum bytes allowed in subprocess stdin queue.
@@ -215,7 +219,15 @@ export class Session {
 		this.workspaceId = options.workspaceId;
 		this.paneId = options.paneId;
 		this.tabId = options.tabId;
-		this.shell = options.shell || this.getDefaultShell();
+		// Commands built for a Windows host use cmd.exe syntax; a POSIX shell
+		// asked for by name keeps its own.
+		const requestedShell = options.shell || this.getDefaultShell();
+		this.shell =
+			options.command &&
+			process.platform === "win32" &&
+			!POSIX_SHELLS.has(shellNameOf(requestedShell))
+				? process.env.COMSPEC || "cmd.exe"
+				: requestedShell;
 		this.command = options.command;
 		this.createdAt = new Date();
 		this.lastAttachedAt = new Date();
@@ -229,7 +241,7 @@ export class Session {
 
 		// zsh/bash/fish get shell-ready markers via our wrappers in
 		// shell-wrappers.ts. Other shells skip the gating entirely.
-		const shellName = this.shell.split("/").pop() || this.shell;
+		const shellName = shellNameOf(this.shell);
 		this.shellReadyState = SHELLS_WITH_READY_MARKER.has(shellName)
 			? "pending"
 			: "unsupported";
@@ -1076,7 +1088,7 @@ export class Session {
 		this.subprocess = null;
 		this.subprocessReady = false;
 		this.subprocessDecoder = null;
-		const shellName = this.shell.split("/").pop() || this.shell;
+		const shellName = shellNameOf(this.shell);
 		this.shellReadyState = SHELLS_WITH_READY_MARKER.has(shellName)
 			? "pending"
 			: "unsupported";
@@ -1236,15 +1248,18 @@ export class Session {
 		stdout.resume();
 	}
 
-	/**
-	 * Get default shell for the platform
-	 */
 	private getDefaultShell(): string {
-		if (process.platform === "win32") {
-			return process.env.COMSPEC || "cmd.exe";
-		}
-		return process.env.SHELL || "/bin/zsh";
+		return getDefaultShell();
 	}
+}
+
+export function getDefaultShell(
+	platform: NodeJS.Platform = process.platform,
+	env: NodeJS.ProcessEnv = process.env,
+): string {
+	if (platform === "win32") return env.COMSPEC || "cmd.exe";
+	if (env.SHELL) return env.SHELL;
+	return platform === "darwin" ? "/bin/zsh" : "/bin/sh";
 }
 
 // =============================================================================
@@ -1262,7 +1277,7 @@ export function createSession(request: CreateOrAttachRequest): Session {
 		tabId: request.tabId,
 		cols: request.cols,
 		rows: request.rows,
-		cwd: request.cwd || process.env.HOME || "/",
+		cwd: request.cwd || os.homedir(),
 		env: request.env,
 		shell: request.shell,
 		workspaceName: request.workspaceName,

@@ -10,6 +10,7 @@ import {
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
 import { QuotaWindowRow } from "renderer/components/QuotaWindowRow";
+import { QUOTA_AGENT_ICON_KEYS } from "renderer/utils/usage/quotaAgentIconKeys";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import {
 	type QuotaMeterTone,
@@ -43,7 +44,7 @@ export function RailUsageRing({
 	const isDark = useIsDarkTheme();
 	const { account, rings } = entry;
 	const label = QUOTA_AGENT_LABELS[account.agent];
-	const icon = getPresetIcon(account.agent, isDark);
+	const icon = getPresetIcon(QUOTA_AGENT_ICON_KEYS[account.agent], isDark);
 	const geometry = rings.length > 1 ? DOUBLE_RING : SINGLE_RING;
 	const center = geometry.size / 2;
 	const outerRadius = (geometry.size - geometry.stroke) / 2;

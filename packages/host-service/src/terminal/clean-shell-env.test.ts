@@ -14,6 +14,7 @@ import {
 	buildMinimalEnv,
 	clearStrictShellEnvCache,
 	getStrictShellEnvironment,
+	mergeWindowsPath,
 	parseEnvOutput,
 } from "./clean-shell-env.ts";
 import { __setAccountShellForTesting } from "./user-shell.ts";
@@ -203,3 +204,14 @@ describe.skipIf(!canRunRealShell)(
 		}, 15_000);
 	},
 );
+
+describe("mergeWindowsPath", () => {
+	test("puts registry entries first and drops repeats", () => {
+		expect(
+			mergeWindowsPath(
+				"C:\\Windows;C:\\nvm4w\\nodejs;;",
+				"c:\\windows\\;D:\\app\\bin;C:\\nvm4w\\nodejs",
+			),
+		).toBe("C:\\Windows;C:\\nvm4w\\nodejs;D:\\app\\bin");
+	});
+});

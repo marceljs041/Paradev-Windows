@@ -106,6 +106,10 @@ import {
 } from "./lib/terminal-host/client";
 import { disposeTray, initTray } from "./lib/tray";
 import { getFocusedOrLastWindow } from "./lib/window-registry/window-registry";
+import {
+	startWslHostKeepAlive,
+	stopWslHostKeepAlive,
+} from "./lib/wsl-host-keepalive";
 import { sweepNetworkLogs } from "./network-logger-sweep";
 import {
 	createPlatformWindow,
@@ -398,6 +402,7 @@ app.on("before-quit", async (event) => {
 	// Local port-forward listeners hold no state worth draining; drop them so
 	// nothing keeps 127.0.0.1:<port> bound after the app is gone.
 	portForwardManager.stopAll();
+	stopWslHostKeepAlive();
 	// Snapshot all open windows (bounds + org) before they close, so relaunch
 	// restores them. markAppQuitting() stops per-window close handlers from
 	// shrinking the set as windows close one-by-one.
@@ -683,6 +688,7 @@ if (!gotTheLock) {
 			}
 		};
 		void reconcileHostServices();
+		startWslHostKeepAlive();
 		// A new token can belong to a different account. Stop immediately and wait
 		// for that account's session membership before starting anything.
 		authEvents.on("token-saved", () => {

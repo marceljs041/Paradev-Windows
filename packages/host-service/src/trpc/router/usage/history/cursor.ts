@@ -7,7 +7,8 @@
  *
  * The token comes from where the CLI stores it: the macOS keychain item
  * `cursor-access-token` / `cursor-user`, else an `auth.json` fallback
- * (`~/.cursor/auth.json`, `$XDG_CONFIG_HOME/cursor/auth.json`).
+ * (`%APPDATA%\Cursor\auth.json` on Windows, `~/.cursor/auth.json`,
+ * `$XDG_CONFIG_HOME/cursor/auth.json`).
  *
  * Events carry no cwd — attribution goes through the local chats dir, whose
  * first path segment is md5(cwd): hash the caller's known workspace/project
@@ -42,6 +43,40 @@ export function cursorChatsDir(): string {
 	return join(homedir(), ".cursor", "chats");
 }
 
+/** Chats run over ACP (Paradev chat) are stored apart from terminal chats. */
+export function cursorAcpSessionsDir(): string {
+	return join(homedir(), ".cursor", "acp-sessions");
+}
+
+export async function indexAcpSessions(
+	dir: string,
+): Promise<Map<string, { cwd: string | null; title: string | null }>> {
+	const sessions = new Map<
+		string,
+		{ cwd: string | null; title: string | null }
+	>();
+	let ids: string[];
+	try {
+		ids = (await readdir(dir, { withFileTypes: true }))
+			.filter((entry) => entry.isDirectory())
+			.map((entry) => entry.name);
+	} catch {
+		return sessions;
+	}
+	for (const id of ids) {
+		try {
+			const meta = JSON.parse(
+				await readFile(join(dir, id, "meta.json"), "utf-8"),
+			) as { cwd?: unknown; title?: unknown };
+			sessions.set(id, {
+				cwd: typeof meta.cwd === "string" ? meta.cwd : null,
+				title: typeof meta.title === "string" && meta.title ? meta.title : null,
+			});
+		} catch {}
+	}
+	return sessions;
+}
+
 async function readAuthJsonToken(path: string): Promise<string | null> {
 	try {
 		const parsed = JSON.parse(await readFile(path, "utf-8")) as {
@@ -52,6 +87,27 @@ async function readAuthJsonToken(path: string): Promise<string | null> {
 	} catch {
 		return null;
 	}
+}
+
+// cursor-agent uses the keychain only on macOS; on Windows it writes
+// %APPDATA%\Cursor\auth.json, not a Credential Manager entry.
+export function cursorAuthJsonPaths({
+	platform = process.platform,
+	env = process.env,
+	home = homedir(),
+}: {
+	platform?: NodeJS.Platform;
+	env?: NodeJS.ProcessEnv;
+	home?: string;
+} = {}): string[] {
+	const configHome = env.XDG_CONFIG_HOME?.trim() || join(home, ".config");
+	const paths = [
+		join(home, ".cursor", "auth.json"),
+		join(configHome, "cursor", "auth.json"),
+	];
+	if (platform !== "win32") return paths;
+	const appData = env.APPDATA?.trim() || join(home, "AppData", "Roaming");
+	return [join(appData, "Cursor", "auth.json"), ...paths];
 }
 
 /** The CLI's stored login, read the way cursor-agent itself stores it. */
@@ -72,12 +128,7 @@ export async function readCursorAccessToken(): Promise<string | null> {
 			// No keychain item — fall through to the file fallbacks.
 		}
 	}
-	const configHome =
-		process.env.XDG_CONFIG_HOME?.trim() || join(homedir(), ".config");
-	for (const path of [
-		join(homedir(), ".cursor", "auth.json"),
-		join(configHome, "cursor", "auth.json"),
-	]) {
+	for (const path of cursorAuthJsonPaths()) {
 		const token = await readAuthJsonToken(path);
 		if (token) return token;
 	}
@@ -208,6 +259,7 @@ export async function collectCursorEntries(
 	sessionLabels?: Map<string, string>,
 	cwdCandidates: readonly string[] = [],
 	chatsDir: string = cursorChatsDir(),
+	acpSessionsDir: string = cursorAcpSessionsDir(),
 ): Promise<void> {
 	const token = await readCursorAccessToken();
 	if (!token) return;
@@ -229,6 +281,7 @@ export async function collectCursorEntries(
 
 	const { hashByConversation, dbByConversation } =
 		await indexChatsDir(chatsDir);
+	const acpSessions = await indexAcpSessions(acpSessionsDir);
 	const cwdByHash = new Map<string, string>();
 	for (const cwd of cwdCandidates) {
 		cwdByHash.set(createHash("md5").update(cwd).digest("hex"), cwd);
@@ -238,8 +291,14 @@ export async function collectCursorEntries(
 	const labeled = new Set<string>();
 	for (const entry of entries) {
 		const hash = hashByConversation.get(entry.sessionId);
+		const acp = acpSessions.get(entry.sessionId);
 		if (hash) {
 			entry.cwd = cwdByHash.get(hash) ?? null;
+		} else if (acp?.cwd) {
+			entry.cwd = cwdCandidates.find((cwd) => samePath(cwd, acp.cwd)) ?? null;
+		}
+		if (acp?.title && sessionLabels && !sessionLabels.has(entry.sessionId)) {
+			sessionLabels.set(entry.sessionId, acp.title);
 		}
 		if (
 			sessionLabels &&
@@ -257,4 +316,13 @@ export async function collectCursorEntries(
 		}
 		out.push(entry);
 	}
+}
+
+function samePath(a: string, b: string | null): boolean {
+	if (!b) return false;
+	const normalize = (path: string) =>
+		process.platform === "win32"
+			? path.replace(/\//g, "\\").replace(/\\+$/, "").toLowerCase()
+			: path.replace(/\/+$/, "");
+	return normalize(a) === normalize(b);
 }

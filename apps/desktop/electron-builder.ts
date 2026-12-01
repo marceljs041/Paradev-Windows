@@ -16,6 +16,8 @@ import {
 } from "./runtime-dependencies";
 import { builderProductName } from "./scripts/builder-product-name";
 import { localizeMacDisplayName } from "./scripts/localize-display-name";
+import { windowsSigningOptions } from "./scripts/windows-signing";
+import { STABLE_APP_ID } from "./src/shared/app-ids";
 
 const currentYear = new Date().getFullYear();
 const productName = pkg.productName;
@@ -29,6 +31,14 @@ export const toInstallerFileName = (name: string) =>
 const macIconPath = join(pkg.resources, "build/icons/icon.icns");
 const linuxIconPath = join(pkg.resources, "build/icons");
 const winIconPath = join(pkg.resources, "build/icons/icon.ico");
+const [updateRepoOwner = "paradevai", updateRepoName = "paradev"] = (
+	process.env.DESKTOP_UPDATE_REPO || "paradevai/paradev"
+).split("/");
+export const updatePublishTarget = {
+	provider: "github",
+	owner: updateRepoOwner,
+	repo: updateRepoName,
+} as const;
 const dmgBackgroundPath = join(
 	pkg.resources,
 	"build/installer/background.tiff",
@@ -51,7 +61,7 @@ const macElectronLanguages = SUPPORTED_LOCALES.flatMap((locale) => {
 });
 
 const config: Configuration = {
-	appId: "com.superset.desktop",
+	appId: STABLE_APP_ID,
 	productName: builderProductName({
 		productName,
 		legacyProductName: legacyAppName,
@@ -65,11 +75,7 @@ const config: Configuration = {
 	generateUpdatesFilesForAllChannels: true,
 
 	// Generate latest-mac.yml for auto-update (workflow handles actual upload)
-	publish: {
-		provider: "github",
-		owner: "paradevai",
-		repo: "paradev",
-	},
+	publish: updatePublishTarget,
 
 	// Directories
 	directories: {
@@ -240,6 +246,15 @@ const config: Configuration = {
 	// Windows
 	win: {
 		...(existsSync(winIconPath) ? { icon: winIconPath } : {}),
+		...windowsSigningOptions(process.env),
+		// Windows, taskbar and tray icons; the top-level files exclude .ico.
+		files: [
+			{
+				from: join(pkg.resources, "build/icons"),
+				to: "resources/build/icons",
+				filter: ["icon.ico", "icon-canary.ico"],
+			},
+		],
 		target: [
 			{
 				target: "nsis",

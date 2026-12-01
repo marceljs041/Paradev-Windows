@@ -14,6 +14,7 @@ import { FaGithub } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { env } from "@/env";
 import { resolveCallbackUrl } from "../../../../utils/resolveCallbackUrl";
+import { EmailPasswordForm } from "./components/EmailPasswordForm";
 
 const LAST_USED_METHOD_KEY = "superset-last-auth-method";
 const ERROR_CODE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -223,34 +224,40 @@ export function SignInForm({
 						{lastUsedMethod === "dev" && lastUsedBadge}
 					</Button>
 				)}
-				<Button
-					variant="outline"
-					disabled={isLoading}
-					onClick={signInWithGithub}
-					className="relative w-full"
-				>
-					<FaGithub className="mr-2 size-4" />
-					{isLoadingGithub ? (
-						<Trans>Loading...</Trans>
-					) : (
-						<Trans>Sign in with GitHub</Trans>
-					)}
-					{lastUsedMethod === "github" && lastUsedBadge}
-				</Button>
-				<Button
-					variant="outline"
-					disabled={isLoading}
-					onClick={signInWithGoogle}
-					className="relative w-full"
-				>
-					<FcGoogle className="mr-2 size-4" />
-					{isLoadingGoogle ? (
-						<Trans>Loading...</Trans>
-					) : (
-						<Trans>Sign in with Google</Trans>
-					)}
-					{lastUsedMethod === "google" && lastUsedBadge}
-				</Button>
+				{env.NEXT_PUBLIC_SELF_HOSTED === "true" ? (
+					<EmailPasswordForm callbackURL={callbackURL} />
+				) : (
+					<>
+						<Button
+							variant="outline"
+							disabled={isLoading}
+							onClick={signInWithGithub}
+							className="relative w-full"
+						>
+							<FaGithub className="mr-2 size-4" />
+							{isLoadingGithub ? (
+								<Trans>Loading...</Trans>
+							) : (
+								<Trans>Sign in with GitHub</Trans>
+							)}
+							{lastUsedMethod === "github" && lastUsedBadge}
+						</Button>
+						<Button
+							variant="outline"
+							disabled={isLoading}
+							onClick={signInWithGoogle}
+							className="relative w-full"
+						>
+							<FcGoogle className="mr-2 size-4" />
+							{isLoadingGoogle ? (
+								<Trans>Loading...</Trans>
+							) : (
+								<Trans>Sign in with Google</Trans>
+							)}
+							{lastUsedMethod === "google" && lastUsedBadge}
+						</Button>
+					</>
+				)}
 				<p className="text-muted-foreground px-8 text-center text-sm">
 					<Trans>
 						By clicking continue, you agree to our{" "}

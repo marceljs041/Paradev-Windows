@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
 	getPathState,
+	inaccessiblePathMessage,
 	isMissingPath,
 	isPermissionDenied,
 	permissionDeniedPath,
@@ -131,5 +132,19 @@ describe("isPermissionDenied", () => {
 				Object.assign(new Error("kill EPERM"), { code: "EPERM" }),
 			),
 		).toBe(false);
+	});
+});
+
+describe("inaccessiblePathMessage", () => {
+	test("adds a platform hint on macOS and Windows only", () => {
+		expect(inaccessiblePathMessage("/x", "darwin")).toContain(
+			"Files & Folders",
+		);
+		expect(inaccessiblePathMessage("C:/x", "win32")).toContain(
+			"Controlled folder access",
+		);
+		expect(inaccessiblePathMessage("/x", "linux")).toBe(
+			"Paradev does not have permission to read /x.",
+		);
 	});
 });

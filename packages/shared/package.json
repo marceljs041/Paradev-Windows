@@ -25,6 +25,7 @@
 			"default": "./src/oauth-refresh.ts"
 		},
 		"./terminal-colors": "./src/terminal-colors.ts",
+		"./self-hosted-flags": "./src/self-hosted-flags.ts",
 		"./cloud-usage-display": "./src/cloud-usage-display.ts",
 		"./slack-links": {
 			"types": "./src/slack-links.ts",

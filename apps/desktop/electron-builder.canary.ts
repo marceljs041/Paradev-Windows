@@ -14,10 +14,12 @@ import baseConfig, {
 	displayName as baseDisplayName,
 	legacyAppName,
 	toInstallerFileName,
+	updatePublishTarget,
 } from "./electron-builder";
 import pkg from "./package.json";
 import { builderProductName } from "./scripts/builder-product-name";
 import { localizeMacDisplayName } from "./scripts/localize-display-name";
+import { CANARY_APP_ID } from "./src/shared/app-ids";
 
 const productName = `${pkg.productName} Canary`;
 const legacyProductName = `${legacyAppName} Canary`;
@@ -28,14 +30,12 @@ const canaryWinIconPath = join(pkg.resources, "build/icons/icon-canary.ico");
 
 const config: Configuration = {
 	...baseConfig,
-	appId: "com.superset.desktop.canary",
+	appId: CANARY_APP_ID,
 	productName: builderProductName({ productName, legacyProductName }),
 	afterPack: localizeMacDisplayName(displayName, legacyProductName),
 
 	publish: {
-		provider: "github",
-		owner: "paradevai",
-		repo: "paradev",
+		...updatePublishTarget,
 		releaseType: "prerelease",
 	},
 

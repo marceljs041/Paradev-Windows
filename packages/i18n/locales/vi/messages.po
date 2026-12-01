@@ -188,6 +188,10 @@ msgstr "{0, plural, one {# host} other {# host}}"
 msgid "{0, plural, one {# label} other {# labels}}"
 msgstr "{0, plural, other {# nhãn}}"
 
+#. placeholder {0}: result.appBoundSkipped
+msgid "{0, plural, one {# login skipped because the browser locks it to itself (app-bound encryption)} other {# logins skipped because the browser locks them to itself (app-bound encryption)}}"
+msgstr "{0, plural, one {Đã bỏ qua # đăng nhập vì trình duyệt khóa riêng cho chính nó (mã hóa gắn với ứng dụng)} other {Đã bỏ qua # đăng nhập vì trình duyệt khóa riêng cho chính nó (mã hóa gắn với ứng dụng)}}"
+
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# đăng nhập} other {# đăng nhập}}"
@@ -1003,6 +1007,9 @@ msgstr "{count} máy chủ đang chạy dịch vụ máy chủ cũ hơn ứng d�
 
 msgid "{count} selected"
 msgstr "Đã chọn {count}"
+
+msgid "{count} unread"
+msgstr "{count} chưa đọc"
 
 msgid "{count} variables can't be saved. See the highlighted rows"
 msgstr "Không thể lưu {count} biến. Xem các dòng được đánh dấu"
@@ -3141,8 +3148,14 @@ msgstr "Áp dụng cho"
 msgid "Applies to file paths in terminals, chat messages and tool calls, and task markdown."
 msgstr "Áp dụng cho đường dẫn tệp trong terminal, tin nhắn và lệnh gọi công cụ trong chat, và markdown của tác vụ."
 
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open File Explorer."
+msgstr "Áp dụng cho đường dẫn thư mục trong kết quả terminal và tin nhắn chat. Thư mục không mở được trong trình xem tệp, nên khi nhấp sẽ hiện trong thanh bên, mở trình soạn thảo ngoài hoặc mở File Explorer."
+
 msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open Finder."
 msgstr "Áp dụng cho đường dẫn thư mục trong kết quả terminal và tin nhắn chat. Thư mục không mở được trong trình xem tệp, nên khi nhấp sẽ hiện trong thanh bên, mở trình soạn thảo ngoài hoặc mở Finder."
+
+msgid "Applies to folder paths in terminal output and chat messages. Folders can't open in the file viewer, so clicks reveal in the sidebar, open the external editor, or open the file manager."
+msgstr "Áp dụng cho đường dẫn thư mục trong kết quả terminal và tin nhắn chat. Thư mục không mở được trong trình xem tệp, nên khi nhấp sẽ hiện trong thanh bên, mở trình soạn thảo ngoài hoặc mở trình quản lý tệp."
 
 msgid "Applies to the file tree, changes list, and diff header."
 msgstr "Áp dụng cho cây tệp, danh sách thay đổi và tiêu đề diff."
@@ -3485,8 +3498,8 @@ msgstr "Tự động cập nhật bị tắt bởi biến môi trường DISABLE
 msgid "Auto-updates are disabled in development mode."
 msgstr "Tự động cập nhật bị tắt ở chế độ phát triển."
 
-msgid "Auto-updates are only available on macOS and Linux."
-msgstr "Tự động cập nhật chỉ có trên macOS và Linux."
+msgid "Auto-updates are only available on macOS, Windows, and Linux."
+msgstr "Tự động cập nhật chỉ có trên macOS, Windows và Linux."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "Tự động hoàn thành trở nên khá. Mô hình gợi ý vài token kế tiếp, nhưng không gì được ship mà không do con người gõ phần lớn."
@@ -4142,6 +4155,12 @@ msgstr "Chưa thể kết nối lúc này"
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "Không thể mở đường dẫn workspace từ xa trong trình soạn thảo ngoài"
+
+msgid "Can't open remote workspace paths in File Explorer"
+msgstr "Không thể mở đường dẫn workspace từ xa trong File Explorer"
+
+msgid "Can't open remote workspace paths in Files"
+msgstr "Không thể mở đường dẫn workspace từ xa trong Tập tin"
 
 msgid "Can't open remote workspace paths in Finder"
 msgstr "Không thể mở đường dẫn workspace từ xa trong Finder"
@@ -7735,6 +7754,9 @@ msgstr "Kích thước hiển thị"
 msgid "Displays the mobile sidebar."
 msgstr "Hiển thị thanh bên trên di động."
 
+msgid "Distro name, as wsl -l lists it (for example Ubuntu)"
+msgstr "Tên bản phân phối, như wsl -l liệt kê (ví dụ Ubuntu)"
+
 msgid "Do anything"
 msgstr "Làm bất cứ điều gì"
 
@@ -8800,9 +8822,14 @@ msgstr "Không thể mở trong {app}: {message}"
 msgid "Failed to open in external editor"
 msgstr "Không thể mở trong trình soạn thảo ngoài"
 
-#. placeholder {0}: errorMessage(error, "Unknown error")
-msgid "Failed to open in Finder: {0}"
-msgstr "Không thể mở trong Finder: {0}"
+msgid "Failed to open in File Explorer: {reason}"
+msgstr "Không thể mở trong File Explorer: {reason}"
+
+msgid "Failed to open in Files: {reason}"
+msgstr "Không thể mở trong Tập tin: {reason}"
+
+msgid "Failed to open in Finder: {reason}"
+msgstr "Không thể mở trong Finder: {reason}"
 
 #. placeholder {0}: error.message
 msgid "Failed to open new window: {0}"
@@ -8895,12 +8922,14 @@ msgstr "Không thể khôi phục mặc định"
 msgid "Failed to resume {0}"
 msgstr "Không thể resume {0}"
 
+msgid "Failed to reveal in File Explorer"
+msgstr "Không thể hiện trong File Explorer"
+
+msgid "Failed to reveal in File Explorer: {reason}"
+msgstr "Không thể hiện trong File Explorer: {reason}"
+
 msgid "Failed to reveal in Finder"
 msgstr "Không thể hiện trong Finder"
-
-#. placeholder {0}: errorMessage( error, t({ message: "Unknown error", }), )
-msgid "Failed to reveal in Finder: {0}"
-msgstr "Không thể hiện trong Finder: {0}"
 
 msgid "Failed to reveal in Finder: {reason}"
 msgstr "Không thể hiện trong Finder: {reason}"
@@ -8952,6 +8981,12 @@ msgstr "Không thể đặt màu"
 
 msgid "Failed to set icon"
 msgstr "Không thể đặt biểu tượng"
+
+msgid "Failed to show in Files"
+msgstr "Không thể hiện trong Tập tin"
+
+msgid "Failed to show in Files: {reason}"
+msgstr "Không thể hiện trong Tập tin: {reason}"
 
 msgid "Failed to sign in. Please try again."
 msgstr "Không thể đăng nhập. Vui lòng thử lại."
@@ -9099,6 +9134,9 @@ msgstr "Tệp trên đĩa đã thay đổi"
 
 msgid "File changes undone"
 msgstr "Đã hoàn tác thay đổi tệp"
+
+msgid "File Explorer"
+msgstr "File Explorer"
 
 msgid "File is too large to preview"
 msgstr "Tệp quá lớn để xem trước"
@@ -9315,6 +9353,9 @@ msgstr "Cờ"
 
 msgid "Flame"
 msgstr "Ngọn lửa"
+
+msgid "Flash the taskbar button"
+msgstr "Nhấp nháy nút trên thanh tác vụ"
 
 msgid "Fleets of agents plan, implement, review, and test each other's work. Humans set direction, arbitrate exceptions, and own taste. The unit of human attention is no longer the pull request. It is the decision."
 msgstr "Các đội agent lên kế hoạch, triển khai, review và kiểm thử công việc của nhau. Con người định hướng, phân xử ngoại lệ và giữ gu thẩm mỹ. Đơn vị chú ý của con người không còn là pull request. Đó là quyết định."
@@ -9748,6 +9789,9 @@ msgstr "Git không thể chạy ở vị trí này. Hãy chọn vị trí khác 
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git chỉ chạy được sau khi bạn chấp nhận giấy phép Xcode. Hãy chạy sudo xcodebuild -license trong Terminal rồi thử lại."
+
+msgid "Git is installed. If Paradev still cannot find it, restart Paradev."
+msgstr "Git đã được cài đặt. Nếu Paradev vẫn không tìm thấy, hãy khởi động lại Paradev."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git chưa được cài trên máy Mac này. Hãy cài Command Line Tools của Apple rồi thử lại."
@@ -10695,6 +10739,9 @@ msgstr "Cài đặt Command Line Tools"
 msgid "Install failed"
 msgstr "Cài đặt thất bại"
 
+msgid "Install Git"
+msgstr "Cài đặt Git"
+
 msgid "Install Git first. See the message above."
 msgstr "Hãy cài đặt Git trước. Xem thông báo ở trên."
 
@@ -10731,11 +10778,17 @@ msgstr "Cài ứng dụng máy tính"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Cài đặt Paradev GitHub App trên từng tổ chức hoặc tài khoản GitHub có kho mã bạn muốn kết nối."
 
+msgid "Install with winget"
+msgstr "Cài đặt bằng winget"
+
 msgid "Install, authorize, and scope MCP servers across all your workspaces from one place, with centralized OAuth."
 msgstr "Cài đặt, ủy quyền và giới hạn phạm vi server MCP trên mọi workspace từ một chỗ, với OAuth tập trung."
 
 msgid "Install."
 msgstr "Cài đặt."
+
+msgid "Installation didn't complete"
+msgstr "Cài đặt chưa hoàn tất"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -11834,6 +11887,9 @@ msgstr "Đăng nhập chưa được xác minh"
 msgid "Logins (cookies)"
 msgstr "Đăng nhập (cookie)"
 
+msgid "logins skipped (browser key unavailable)"
+msgstr "đã bỏ qua đăng nhập (không có khóa trình duyệt)"
+
 msgid "logins skipped (Keychain access denied)"
 msgstr "đã bỏ qua đăng nhập (bị từ chối truy cập Keychain)"
 
@@ -12090,11 +12146,14 @@ msgstr "Đang đánh dấu sẵn sàng…"
 msgid "Match existing patterns"
 msgstr "Bám theo mẫu hiện có"
 
-msgid "Match shortcuts to the labels on your keyboard (e.g. ⌘Z always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
-msgstr "Khớp phím tắt với ký tự in trên bàn phím của bạn (ví dụ ⌘Z luôn kích hoạt ở phím có nhãn \"Z\" — tức phím vật lý KeyY trên QWERTZ). Khi tắt, phím tắt gắn với vị trí phím vật lý và bỏ qua nguồn nhập hiện tại."
+msgid "Match shortcuts to the labels on your keyboard (e.g. {undoShortcut} always fires on the key labeled \"Z\" — physical KeyY on QWERTZ). When off, shortcuts are anchored to physical key positions and ignore the current input source."
+msgstr "Khớp phím tắt với ký tự in trên bàn phím của bạn (ví dụ {undoShortcut} luôn kích hoạt ở phím có nhãn \"Z\" — tức phím vật lý KeyY trên QWERTZ). Khi tắt, phím tắt gắn với vị trí phím vật lý và bỏ qua nguồn nhập hiện tại."
 
 msgid "Max"
 msgstr "Tối đa"
+
+msgid "Maximize / Restore"
+msgstr "Phóng to / Khôi phục"
 
 msgid "Maximum"
 msgstr "Tối đa"
@@ -14054,8 +14113,8 @@ msgstr "Chỉ chủ sở hữu tổ chức mới đổi được gói. Hãy nh�
 msgid "Only an owner or admin can link this organization."
 msgstr "Chỉ chủ sở hữu hoặc quản trị viên mới có thể liên kết tổ chức này."
 
-msgid "Only available on macOS."
-msgstr "Chỉ có trên macOS."
+msgid "Only available on macOS and Windows."
+msgstr "Chỉ có trên macOS và Windows."
 
 msgid "Only channel admins can do that"
 msgstr "Chỉ quản trị viên kênh mới có thể làm việc này"
@@ -14419,11 +14478,17 @@ msgstr "Mở trong editor"
 msgid "Open in external browser"
 msgstr "Mở trong trình duyệt ngoài"
 
+msgid "Open in File Explorer"
+msgstr "Mở trong File Explorer"
+
 msgid "Open in File pane"
 msgstr "Mở trong khung Tệp"
 
 msgid "Open in file viewer"
 msgstr "Mở trong trình xem tệp"
+
+msgid "Open in Files"
+msgstr "Mở trong Tập tin"
 
 msgid "Open in Finder"
 msgstr "Mở trong Finder"
@@ -16210,6 +16275,9 @@ msgstr "Thoát hẳn {displayName}"
 msgid "Quit Completely"
 msgstr "Thoát hẳn"
 
+msgid "Quit the source browser first so its logins are saved to disk. Recent Chrome and Edge versions lock most logins to the browser, and those cannot be imported."
+msgstr "Thoát trình duyệt nguồn trước để thông tin đăng nhập được lưu xuống đĩa. Các phiên bản Chrome và Edge gần đây khóa hầu hết thông tin đăng nhập vào trình duyệt, và không thể nhập những thông tin đó."
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "Thoát trình duyệt nguồn trước để thông tin đăng nhập được lưu xuống đĩa. Bạn sẽ được hỏi cho phép truy cập Keychain."
 
@@ -16547,6 +16615,9 @@ msgstr "Làm mới pull request"
 
 msgid "Refresh pull requests"
 msgstr "Làm mới pull request"
+
+msgid "Refreshes when Antigravity next runs."
+msgstr "Làm mới khi Antigravity chạy lần tiếp theo."
 
 msgid "Refreshes when Claude Code next runs."
 msgstr "Làm mới khi Claude Code chạy lần tiếp theo."
@@ -17348,6 +17419,9 @@ msgstr "Các lệnh terminal dùng lại được. Nhấp vào một script đ�
 msgid "Reusing {keptName}"
 msgstr "Đang dùng lại {keptName}"
 
+msgid "Reveal in File Explorer"
+msgstr "Hiện trong File Explorer"
+
 msgid "Reveal in Finder"
 msgstr "Hiện trong Finder"
 
@@ -17699,6 +17773,9 @@ msgstr "Chạy bên trong ứng dụng Paradev trên thiết bị đó, nên c�
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Kết quả chạy nằm trong một workspace. Xem diff, merge những gì tốt."
 
+msgid "Runs Paradev inside a WSL distro on this PC, so projects in Linux get Linux terminals, git and agents. The app keeps the distro running while it is open."
+msgstr "Chạy Paradev bên trong một bản phân phối WSL trên máy tính này, để các dự án trong Linux có terminal, git và agent của Linux. Ứng dụng giữ bản phân phối chạy khi ứng dụng đang mở."
+
 msgid "Runs that found no host online"
 msgstr "Các lượt chạy không tìm được host trực tuyến"
 
@@ -17759,8 +17836,8 @@ msgstr "Lưu checkpoint"
 msgid "Save edits"
 msgstr "Lưu chỉnh sửa"
 
-msgid "Save edits (⌘S)"
-msgstr "Lưu chỉnh sửa (⌘S)"
+msgid "Save edits ({saveShortcut})"
+msgstr "Lưu chỉnh sửa ({saveShortcut})"
 
 msgid "Save environment"
 msgstr "Lưu môi trường"
@@ -18569,6 +18646,9 @@ msgstr "Thiết lập {0}"
 msgid "Set up a host over SSH"
 msgstr "Thiết lập host qua SSH"
 
+msgid "Set up a WSL distro"
+msgstr "Thiết lập bản phân phối WSL"
+
 msgid "Set up an automation"
 msgstr "Thiết lập tự động hóa"
 
@@ -18821,6 +18901,9 @@ msgstr "Hiện trên thanh"
 
 msgid "Show in chart"
 msgstr "Hiện trên biểu đồ"
+
+msgid "Show in Files"
+msgstr "Hiện trong Tập tin"
 
 msgid "Show in folder"
 msgstr "Hiện trong thư mục"
@@ -21120,6 +21203,9 @@ msgstr "tệp này"
 msgid "This file is empty or was deleted."
 msgstr "Tệp này rỗng hoặc đã bị xóa."
 
+msgid "This folder is in WSL {distro}, which is not set up as a host yet. Set it up in Settings > Hosts > Set up a WSL distro, then open the folder again."
+msgstr "Thư mục này nằm trong WSL {distro}, bản phân phối này chưa được thiết lập làm máy chủ. Hãy thiết lập trong Cài đặt > Máy chủ > Thiết lập bản phân phối WSL, rồi mở lại thư mục."
+
 msgid "This GitHub installation is already connected to another Paradev organization. Disconnect it there, or uninstall the Paradev GitHub App, then try again."
 msgstr "Bản cài đặt GitHub này đã kết nối với một tổ chức Paradev khác. Hãy ngắt kết nối ở đó, hoặc gỡ Paradev GitHub App, rồi thử lại."
 
@@ -22102,6 +22188,9 @@ msgstr "Chưa xếp hạng"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "Chưa xếp hạng cho đến khi có {0} ngày hoạt động."
+
+msgid "Unread activity"
+msgstr "Hoạt động chưa đọc"
 
 msgid "Unresolve"
 msgstr "Bỏ giải quyết"
@@ -23332,6 +23421,9 @@ msgstr "Đã ghi"
 msgctxt "shell intent"
 msgid "Wrote"
 msgstr "Đã ghi"
+
+msgid "WSL distro"
+msgstr "Bản phân phối WSL"
 
 msgid "X handle"
 msgstr "Handle X"

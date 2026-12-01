@@ -15,6 +15,7 @@ import {
 	signalProcessTargets,
 	signalProcessTreeAndGroups,
 } from "@superset/pty-daemon/process-tree";
+import { ptySpawnArgs } from "@superset/pty-daemon/pty-args";
 import type { IPty } from "node-pty";
 import * as pty from "node-pty";
 import treeKill from "tree-kill";
@@ -317,7 +318,7 @@ function handleSpawn(payload: Buffer): void {
 	}
 
 	try {
-		ptyProcess = pty.spawn(msg.shell, msg.args, {
+		ptyProcess = pty.spawn(msg.shell, ptySpawnArgs(msg.shell, msg.args), {
 			name: "xterm-256color",
 			cols: msg.cols,
 			rows: msg.rows,
@@ -351,9 +352,7 @@ function handleSpawn(payload: Buffer): void {
 			}, 100);
 		});
 
-		const pidPayload = Buffer.allocUnsafe(4);
-		pidPayload.writeUInt32LE(ptyProcess.pid ?? 0, 0);
-		send(PtySubprocessIpcType.Spawned, pidPayload);
+		sendSpawnedOncePidKnown(ptyProcess, Date.now());
 	} catch (error) {
 		sendError(
 			`Spawn failed: ${error instanceof Error ? error.message : String(error)}`,
@@ -361,6 +360,21 @@ function handleSpawn(payload: Buffer): void {
 		// Exit so the daemon does not keep a live subprocess with no PTY.
 		setTimeout(() => process.exit(1), 100);
 	}
+}
+
+const PID_WAIT_TIMEOUT_MS = 5000;
+const CTRL_C = String.fromCharCode(3);
+
+/** ConPTY reports the shell pid shortly after spawn returns; Unix PTYs have it at once. */
+function sendSpawnedOncePidKnown(term: IPty, startedAt: number): void {
+	if (ptyProcess !== term) return;
+	if (term.pid <= 0 && Date.now() - startedAt < PID_WAIT_TIMEOUT_MS) {
+		setTimeout(() => sendSpawnedOncePidKnown(term, startedAt), 10);
+		return;
+	}
+	const pidPayload = Buffer.allocUnsafe(4);
+	pidPayload.writeUInt32LE(Math.max(term.pid, 0), 0);
+	send(PtySubprocessIpcType.Spawned, pidPayload);
 }
 
 function handleWrite(payload: Buffer): void {
@@ -453,7 +467,8 @@ function handleSignal(payload: Buffer): void {
 	}
 
 	try {
-		ptyProcess.kill(signal);
+		if (process.platform !== "win32") ptyProcess.kill(signal);
+		else if (signal === "SIGINT") ptyProcess.write(CTRL_C);
 	} catch {
 		// Process may already be dead
 	}

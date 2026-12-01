@@ -15,6 +15,10 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { isDefaultAppHomeDir } from "@superset/agent-setup/paths";
 import {
+	isNamedPipePath,
+	namedPipePath,
+} from "@superset/pty-daemon/ipc-endpoint";
+import {
 	isPositiveInteger,
 	signalProcessTreeAndGroups,
 } from "@superset/pty-daemon/process-tree";
@@ -175,21 +179,39 @@ export function shouldKillStaleDaemonForDev(
 export function ptyDaemonSocketPath(
 	organizationId: string,
 	env: NodeJS.ProcessEnv = process.env,
+	platform: NodeJS.Platform = process.platform,
 ): string {
 	assertIsolatedDaemonNamespaceInTests(env);
+	if (platform === "win32") {
+		const key = env.SUPERSET_RUN_DIR
+			? `${organizationId}:run:${path.resolve(env.SUPERSET_RUN_DIR)}`
+			: daemonNamespaceKey(organizationId, env);
+		return namedPipePath(`superset-ptyd-${shortHash(key)}`);
+	}
 	// A cloud workspace sandbox keeps every per-boot file under one directory
 	// the boot runner clears, so a socket from the previous session never
 	// looks live on a restored disk.
 	if (env.SUPERSET_RUN_DIR) return path.join(env.SUPERSET_RUN_DIR, "ptyd.sock");
+	return path.join(
+		os.tmpdir(),
+		`superset-ptyd-${shortHash(daemonNamespaceKey(organizationId, env))}.sock`,
+	);
+}
+
+function daemonNamespaceKey(
+	organizationId: string,
+	env: NodeJS.ProcessEnv,
+): string {
 	const home = env.SUPERSET_HOME_DIR;
 	// Hash the RESOLVED home so equivalent spellings of one custom home
 	// (trailing slash, relative segments) land on the same socket.
-	const key =
-		!home || isDefaultAppHomeDir(home)
-			? organizationId
-			: `${organizationId}:${path.resolve(home)}`;
-	const shortId = createHash("sha256").update(key).digest("hex").slice(0, 12);
-	return path.join(os.tmpdir(), `superset-ptyd-${shortId}.sock`);
+	return !home || isDefaultAppHomeDir(home)
+		? organizationId
+		: `${organizationId}:${path.resolve(home)}`;
+}
+
+function shortHash(key: string): string {
+	return createHash("sha256").update(key).digest("hex").slice(0, 12);
 }
 
 /**
@@ -1461,8 +1483,9 @@ async function waitForSocket(
 	timeoutMs: number,
 ): Promise<boolean> {
 	const deadline = Date.now() + timeoutMs;
+	const namedPipe = isNamedPipePath(socketPath);
 	while (Date.now() < deadline) {
-		if (fs.existsSync(socketPath)) {
+		if (namedPipe || fs.existsSync(socketPath)) {
 			if (await isSocketConnectable(socketPath, 200)) return true;
 		}
 		await new Promise((r) => setTimeout(r, 50));

@@ -1,7 +1,11 @@
 import Stripe from "stripe";
+import { billingDisabled } from "./autumn";
 import { env } from "./env";
 
-export const stripeClient = new Stripe(env.STRIPE_SECRET_KEY);
+// With billing off nothing calls Stripe, but the SDK refuses to start keyless.
+export const stripeClient = new Stripe(
+	env.STRIPE_SECRET_KEY || (billingDisabled ? "sk_billing_disabled" : ""),
+);
 
 export async function syncCustomerName(customerId: string, name: string) {
 	const [customer, taxIds] = await Promise.all([
