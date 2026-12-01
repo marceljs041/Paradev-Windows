@@ -22,10 +22,12 @@ const BUCKETS: Record<string, string> = {
 interface AgyAuth {
 	token?: {
 		access_token?: string;
+		refresh_token?: string;
 		expiry?: string | number;
 	};
 	email?: string;
 	id_token_email?: string;
+	tier_display_name?: string;
 }
 
 function expiryMs(value: string | number | undefined): number {
@@ -138,7 +140,7 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 		accountKey: "keychain:gemini:antigravity",
 		sourceLabel: platform() === "win32" ? "Credential Manager" : "Keychain",
 		email: auth?.email ?? auth?.id_token_email ?? null,
-		plan: null,
+		plan: auth?.tier_display_name || null,
 		creditsBalance: null,
 		extraUsage: null,
 		selection: null,
@@ -147,10 +149,11 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 	};
 	const expiry = expiryMs(auth?.token?.expiry);
 	if (Number.isFinite(expiry) && expiry <= Date.now()) {
+		const renewable = Boolean(auth?.token?.refresh_token);
 		return [
 			{
 				...base,
-				status: "token_expired",
+				status: renewable ? "token_stale" : "token_expired",
 				statusDetail: "Antigravity sign-in expired — run `agy` to refresh it.",
 				windows: [],
 			},
@@ -173,7 +176,7 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 				},
 			);
 			lastStatus = response.status;
-			if (response.status === 401 || response.status === 403) {
+			if (response.status === 401) {
 				return [
 					{
 						...base,
@@ -188,6 +191,17 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 			const windows = mapAgyQuotaWindows(await response.json());
 			if (windows.length > 0)
 				return [{ ...base, status: "ok", statusDetail: null, windows }];
+		}
+		if (lastStatus === 403) {
+			return [
+				{
+					...base,
+					status: "unavailable",
+					statusDetail:
+						"Google does not report quota for this plan. Token usage is in the history below.",
+					windows: [],
+				},
+			];
 		}
 		throw new Error(`Usage endpoint returned ${lastStatus || "no data"}.`);
 	} catch (error) {

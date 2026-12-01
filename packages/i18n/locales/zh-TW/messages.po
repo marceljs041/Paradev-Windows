@@ -16616,6 +16616,9 @@ msgstr "重新整理拉取請求"
 msgid "Refresh pull requests"
 msgstr "重新整理拉取請求"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "下次執行 Antigravity 時重新整理。"
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "下次執行 Claude Code 時重新整理。"
 

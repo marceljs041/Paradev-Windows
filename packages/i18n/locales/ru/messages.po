@@ -16616,6 +16616,9 @@ msgstr "Обновить пул-реквест"
 msgid "Refresh pull requests"
 msgstr "Обновить пул-реквесты"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Обновится при следующем запуске Antigravity."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Обновится при следующем запуске Claude Code."
 

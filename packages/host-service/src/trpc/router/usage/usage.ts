@@ -31,6 +31,7 @@ import {
 	readDefaultLoginEmail,
 } from "./claude";
 import { fetchCodexAccounts } from "./codex";
+import { fetchCursorAccounts } from "./cursor-quota";
 import {
 	getDefaultAccountSelections,
 	setDefaultAccountSelection,
@@ -66,6 +67,7 @@ function loadAccounts(): Promise<UsageAccount[]> {
 		fetchCodexAccounts(),
 		fetchGrokAccounts(),
 		fetchAgyAccounts(),
+		fetchCursorAccounts(),
 		fetchOpencodeAccounts(),
 	]).then((groups) => groups.flat());
 }

@@ -27,6 +27,7 @@ export type QuotaCapableAgent =
 	| "codex"
 	| "grok"
 	| "agy"
+	| "cursor"
 	| "opencode";
 
 /** How the provider bills work launched from this login: a subscription

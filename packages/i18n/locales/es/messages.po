@@ -16616,6 +16616,9 @@ msgstr "Actualizar la pull request"
 msgid "Refresh pull requests"
 msgstr "Actualizar las pull requests"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Se actualiza la próxima vez que se ejecute Antigravity."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Se actualiza la próxima vez que se ejecute Claude Code."
 

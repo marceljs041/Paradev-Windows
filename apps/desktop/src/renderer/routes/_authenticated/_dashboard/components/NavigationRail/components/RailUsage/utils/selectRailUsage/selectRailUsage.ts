@@ -7,12 +7,13 @@ import { isModelScopedWindow } from "../isModelScopedWindow";
 const RAIL_AGENT_ORDER: UsageAccount["agent"][] = [
 	"claude",
 	"codex",
+	"cursor",
 	"grok",
 	"agy",
 	"opencode",
 ];
 
-export const MAX_RAIL_USAGE_ACCOUNTS = 2;
+export const MAX_RAIL_USAGE_ACCOUNTS = 4;
 const MAX_RINGS_PER_ACCOUNT = 2;
 
 export interface RailUsageEntry {

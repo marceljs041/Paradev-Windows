@@ -16616,6 +16616,9 @@ msgstr "プルリクエストを更新"
 msgid "Refresh pull requests"
 msgstr "プルリクエストを更新"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "次に Antigravity を実行すると更新されます。"
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "次に Claude Code を実行すると更新されます。"
 
