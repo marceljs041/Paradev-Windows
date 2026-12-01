@@ -16,6 +16,7 @@ import {
 } from "./runtime-dependencies";
 import { builderProductName } from "./scripts/builder-product-name";
 import { localizeMacDisplayName } from "./scripts/localize-display-name";
+import { windowsSigningOptions } from "./scripts/windows-signing";
 import { STABLE_APP_ID } from "./src/shared/app-ids";
 
 const currentYear = new Date().getFullYear();
@@ -241,6 +242,7 @@ const config: Configuration = {
 	// Windows
 	win: {
 		...(existsSync(winIconPath) ? { icon: winIconPath } : {}),
+		...windowsSigningOptions(process.env),
 		target: [
 			{
 				target: "nsis",
