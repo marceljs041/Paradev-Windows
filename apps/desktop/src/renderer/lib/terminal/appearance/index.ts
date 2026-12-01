@@ -93,6 +93,9 @@ const DEFAULT_TERMINAL_FONT_FAMILIES = [
 	...NERD_FONT_FALLBACK_FAMILIES,
 	"Menlo",
 	"Monaco",
+	"Cascadia Mono",
+	"Cascadia Code",
+	"Consolas",
 	"Courier New",
 	"monospace",
 ] as const;
