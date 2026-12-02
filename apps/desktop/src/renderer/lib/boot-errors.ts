@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n, initI18n } from "@superset/i18n";
 import { failureLayoutStyles } from "../components/FailureLayout/styles";
 
 import { failureDiagnostic } from "./failure-diagnostic/failure-diagnostic";
@@ -12,6 +12,7 @@ let listenersAttached = false;
 const renderBootError = (message: string, error?: unknown) => {
 	if (bootErrorReported) return;
 	bootErrorReported = true;
+	if (!i18n.locale) initI18n();
 
 	const container = rootElement ?? document.body;
 	const wrapper = document.createElement("div");
