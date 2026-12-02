@@ -19,11 +19,12 @@ function copyDir({ src, dest }: { src: string; dest: string }): void {
 	cpSync(src, dest, { recursive: true });
 }
 
+// CI passes "" for an unset secret; treat it as unset so schema defaults apply.
 export function defineEnv(
 	value: string | undefined,
 	fallback?: string,
 ): string {
-	return JSON.stringify(fallback === undefined ? value : value || fallback);
+	return JSON.stringify(value || fallback);
 }
 
 const RESOURCES_TO_COPY = [
